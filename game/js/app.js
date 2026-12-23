@@ -89,7 +89,10 @@ function hud(o = g) {
 $('#items').innerHTML = ITEMS.map(([k, n]) => `<button class="it cloth" data-k="${k}" aria-label="${n}" aria-pressed="false"><span><img src="img/${k}.webp" alt=""></span><b></b></button>`).join('');
 document.querySelectorAll('.it').forEach(b => b.onclick = () => { if (busy || g.status !== 'play') return; wake(); setTool(tool === b.dataset.k ? null : b.dataset.k); });
 function setTool(k) { tool = k; first = sel = hint = null; lastTouch = performance.now(); live = true; const t = ITEMS.find(x => x[0] === k); $('#tip').hidden = !t; if (t) $('#tip').textContent = t[2]; hud(); }
-let sayT; function say(t) { const e = $('#say'); e.textContent = t; e.classList.add('on'); clearTimeout(sayT); sayT = setTimeout(() => e.classList.remove('on'), 1500); if (!calm) $('#mira').animate([{ transform: 'none' }, { transform: 'translateY(-4%) rotate(-2deg) scale(1.03)' }, { transform: 'rotate(1.5deg)' }, { transform: 'none' }], { duration: 520, easing: 'ease-out' }); }
+let faceT; const FACES = {}; for (const f of ['', '-happy', '-cheering', '-surprised', '-worried']) { FACES[f] = new Image(); FACES[f].src = `img/mira${f}.webp`; }
+const calmFace = () => g?.status === 'play' && g.moves <= 5 && g.goals.flower + g.goals.hydra > 0 ? '-worried' : '';
+function face(f = calmFace(), ms = 0) { const e = $('#mira img'), s = FACES[f].src; if (e.src !== s) e.src = s; clearTimeout(faceT); if (ms) faceT = setTimeout(() => face(), ms); }
+let sayT; function say(t, f) { if (f) face(f, 1900); const e = $('#say'); e.textContent = t; e.classList.add('on'); clearTimeout(sayT); sayT = setTimeout(() => e.classList.remove('on'), 1500); if (!calm) $('#mira').animate([{ transform: 'none' }, { transform: 'translateY(-4%) rotate(-2deg) scale(1.03)' }, { transform: 'rotate(1.5deg)' }, { transform: 'none' }], { duration: 520, easing: 'ease-out' }); }
 function fly(gone) {
   if (calm) return; const b = cv.getBoundingClientRect(), c = b.width / N; let n = 0;
   for (const { i, p } of gone) { const to = p.ob ? '#gh' : p.k === 0 ? '#gf' : null; if (!to || $(to).classList.contains('done') || n > 9) continue; const e = new Image(); e.className = 'fly'; e.src = `img/${p.ob ? 'hydra' : 'p0'}.webp`; const t = $(to + ' img').getBoundingClientRect(), { x, y } = xy(i), X = b.left + x * c, Y = b.top + y * c;
@@ -107,7 +110,7 @@ async function play(steps) {
   for (const st of steps) {
     if (st.type === 'nope') { const a = sprites.get(g.grid[st.a].id), b = sprites.get(g.grid[st.b].id), A = xy(st.a), B = xy(st.b); sfx.nope(); tween(a, B, 110); tween(b, A, 110); await wait(120); tween(a, A, 130); tween(b, B, 130); await wait(140); continue; }
     if (st.type === 'swap') { sfx.swap(); st.grid.forEach((p, i) => { const s = sprites.get(p.id), q = xy(i); if (s && (s.x !== q.x || s.y !== q.y)) tween(s, q, 150); }); hud(st); await wait(160); }
-    if (st.type === 'bonus') { if (g.status === 'won') { say('Finishing touches!'); hud(st); } sfx.make(); reconcile(st.grid); await wait(420); }
+    if (st.type === 'bonus') { if (g.status === 'won') { say('Finishing touches!', '-cheering'); hud(st); } sfx.make(); reconcile(st.grid); await wait(420); }
     if (st.type === 'clear') {
       best = Math.max(best, st.chain); const big = st.fx.length > 0; sfx.match(st.chain - 1 + (st.gone.length > 4 ? 1 : 0)); if (big) { sfx.boom(); navigator.vibrate?.(25); }
       st.fx.forEach((f, j) => fxs.push({ ...f, t0: performance.now() + Math.min(j, 6) * 35, ms: f.kind === 'all' ? 700 : 430 }));
@@ -119,9 +122,10 @@ async function play(steps) {
       hud(st); await wait(big ? 380 : 250);
     }
     if (st.type === 'fall') { let far = 0; st.grid.forEach((p, i) => { const q = xy(i); let s = sprites.get(p.id); if (!s) { s = sprite(p, i); s.y = st.from[p.id] ?? q.y; } const d = q.y - s.y; if (d) { far = Math.max(far, d); tween(s, q, 170 + d * 52, drop, q.x * 8); } }); await wait(200 + far * 48); }
-    if (st.type === 'shuffle') { say('Shuffling the basket'); reconcile(st.grid); st.grid.forEach((p, i) => tween(sprites.get(p.id), xy(i), 420)); await wait(480); }
+    if (st.type === 'shuffle') { say('Shuffling the basket', '-surprised'); reconcile(st.grid); st.grid.forEach((p, i) => tween(sprites.get(p.id), xy(i), 420)); await wait(480); }
   }
-  if (best > 1) say(PRAISE[Math.min(best, 6)]);
+  const boom = steps.some(s => s.fx?.some(f => 'big star all'.includes(f.kind)));
+  if (best > 1 && g.status !== 'won') say(PRAISE[Math.min(best, 6)], best > 3 ? '-cheering' : boom ? '-surprised' : '-happy'); else if (g.status === 'play') { if (boom) say('Oh my!', '-surprised'); else if (!$('#say').classList.contains('on')) face(); }
   sprites.clear(); g.grid.forEach((p, i) => sprite(p, i)); live = true;   // the rules are the truth: line up exactly
   hud(); save(); busy = false; lastTouch = performance.now();
   if (g.status === 'won') { await wait(500); won(); } else if (g.status === 'lost') { await wait(500); lost(); }
@@ -161,7 +165,7 @@ const big = (id, t) => `<button class="big cloth" id="${id}"><span>${t}</span></
 const goalRow = (a, b) => `<div class="row"><div><img src="img/p0.webp" alt="Pink flowers">${a}</div><div><img src="img/hydra.webp" alt="Hydrangeas">${b}</div></div>`;
 function start() {
   card(`<h2>Level 24</h2><p>Collect these in ${L.moves} moves</p>${goalRow(L.goals.flower, L.goals.hydra)}<p>Swipe to match 3. Match beside a hydrangea to pick it.</p>${big('go', 'Play')}`);
-  $('#go').onclick = () => { wake(); close(); say("Let's sew!"); };
+  $('#go').onclick = () => { wake(); close(); say("Let's sew!", '-happy'); };
 }
 function pause() {
   if (busy) return; setTool(null);
@@ -172,13 +176,13 @@ function pause() {
 $('#menu').onclick = () => { if ($('#over').hidden && g.status === 'play') pause(); };
 function won() {
   const n = starsFor(g), best = Math.max(g.score, store.get().best || 0); store.set({ best, losses: 0, game: null }); sfx.win();
-  card(`<img class="host" src="img/fox.webp" alt="The fox, pleased"><h2>Beautifully done!</h2><div class="row stars">${'<img src="img/gold-star.webp" alt="">'.repeat(3)}</div><p>Score ${g.score.toLocaleString('en-US')}<br>Best ${best.toLocaleString('en-US')}</p>${big('go', 'Play again')}`);
+  card(`<img class="host" src="img/mira-cheering.webp" alt="Mira cheering"><h2>Beautifully done!</h2><div class="row stars">${'<img src="img/gold-star.webp" alt="">'.repeat(3)}</div><p>Score ${g.score.toLocaleString('en-US')}<br>Best ${best.toLocaleString('en-US')}</p>${big('go', 'Play again')}`);
   $('.stars').setAttribute('aria-label', `${n} of 3 stars`); [...document.querySelectorAll('.stars img')].slice(0, n).forEach((e, i) => setTimeout(() => { e.classList.add('lit'); sfx.star(i); }, 450 + i * 350));
   $('#go').onclick = () => { fresh(); close(); };
 }
 function lost() {
   const losses = g.counted ? store.get().losses || 1 : (store.get().losses || 0) + 1, help = losses >= 3 && !g.helped, gift = losses >= 5; g.counted = true; store.set({ losses, game: null }); sfx.lose();
-  card(`<h2>${g.goals.flower + g.goals.hydra <= 6 ? 'So close!' : 'Out of moves'}</h2><p>Still to collect</p>${goalRow(g.goals.flower || '✓', g.goals.hydra || '✓')}${help ? big('more', '5 more moves, free') : ''}${gift ? '<p>The fox left you an extra Powder Puff for next time.</p>' : ''}${help ? '<button class="link" id="go">Try again</button>' : big('go', 'Try again')}`);
+  face('-worried'); card(`<img class="host" src="img/${help || gift ? 'fox' : 'mira-worried'}.webp" alt="">${help ? '<p>The fox found you something!</p>' : ''}<h2>${g.goals.flower + g.goals.hydra <= 6 ? 'So close!' : 'Out of moves'}</h2><p>Still to collect</p>${goalRow(g.goals.flower || '✓', g.goals.hydra || '✓')}${help ? big('more', '5 more moves, free') : ''}${gift ? '<p>The fox left you an extra Powder Puff for next time.</p>' : ''}${help ? '<button class="link" id="go">Try again</button>' : big('go', 'Try again')}`);
   if (help) $('#more').onclick = () => { g.helped = true; close(); const s = addMoves(g, 5); hud(); save(); play(s); };
   $('#go').onclick = () => { fresh(gift ? { puff: 1 } : {}); close(); };
 }
@@ -186,13 +190,13 @@ function lost() {
 /* ---------- saving: a level in progress comes back after the app closes ---------- */
 function save() { if (g.status === 'play') { const { level, rng, ...rest } = g; store.set({ game: rest }); } }
 function fresh(extra = {}) { g = createGame(L); for (const k in extra) g.items[k] += extra[k]; setTool(null); load(); save(); }
-function load() { sprites.clear(); fxs = []; dots = []; texts = []; g.grid.forEach((p, i) => { const s = sprite(p, i), { y } = xy(i); s.y = y - N; tween(s, { y }, 480, drop, (N - y) * 30); }); shown = {}; hud(); lastTouch = performance.now(); }
+function load() { face(); sprites.clear(); fxs = []; dots = []; texts = []; g.grid.forEach((p, i) => { const s = sprite(p, i), { y } = xy(i); s.y = y - N; tween(s, { y }, 480, drop, (N - y) * 30); }); shown = {}; hud(); lastTouch = performance.now(); }
 const old = store.get().game;
 if (old?.grid?.length === N * N && old.grid.every(p => p && Number.isInteger(p.id)) && old.status === 'play' && old.moves > 0) {
   // New pieces must never reuse a saved id, so saved ones move to negative numbers.
-  g = { ...old, level: L, rng: Math.random, grid: old.grid.map((p, i) => ({ ...p, id: -1 - i })) }; load(); say('Welcome back!');
+  g = { ...old, level: L, rng: Math.random, grid: old.grid.map((p, i) => ({ ...p, id: -1 - i })) }; load(); say('Welcome back!', '-happy');
 } else { fresh(); start(); }
 names.forEach(n => { const i = new Image(); i.onload = () => { art[n] = i; live = true; }; i.src = `img/${n}.webp`; });
 document.addEventListener('gesturestart', e => e.preventDefault());
 requestAnimationFrame(draw);
-if (location.hostname === 'localhost') window.dev = { get g() { return g; }, get busy() { return busy; }, legalMoves, play, hud };
+if (location.hostname === 'localhost') window.dev = { say, trySwap, useItem, get g() { return g; }, get busy() { return busy; }, legalMoves, play, hud };

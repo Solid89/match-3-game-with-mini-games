@@ -1,8 +1,7 @@
 :root{--gold:linear-gradient(160deg,#fbe3a0,#c98a2e 45%,#f3cf7c 70%,#9c6220);--plum:#43182f}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;background:#4c122e;touch-action:none;font-variant-numeric:lining-nums;user-select:none;-webkit-user-select:none;font:700 16px/1.2 Alegreya,Georgia,serif}
-body{display:grid;place-items:center;background:#4c122e url(img/bg.webp) center top/cover}
-body::before{content:"";position:fixed;inset:0;background:linear-gradient(#fff2 0,#4c122e33 35%,#4c122ecc 78%,#3a0c22 100%)}
+body{display:grid;place-items:center;background:#4c122e url(img/bg.webp) center bottom/cover}
 img{-webkit-user-drag:none;pointer-events:none}button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer}
 :focus-visible{outline:3px solid #7fe0de;outline-offset:2px}[hidden]{display:none!important}
 /* Everything is sized from the game's own width (cqw), so small and tall phones look the same */
@@ -35,7 +34,7 @@ canvas{display:block;width:92cqw;height:92cqw;touch-action:none}
 #over{position:absolute;inset:0;z-index:9;display:grid;place-items:center}#over::before{content:"";position:fixed;inset:-50vh -50vw;background:#2a0819b8}
 #over>*{outline:0;position:relative;width:84cqw;animation:in .35s cubic-bezier(.2,1.5,.5,1)}@keyframes in{from{scale:.6;opacity:0}}
 #card{flex-direction:column;gap:3.4cqw;padding:7cqw 6cqw;height:auto;text-align:center;font-size:5cqw}#card h2{margin:0;font:800 9cqw/1.05 Alegreya,serif}#card p{margin:0}
-#card>img.host{height:38cqw;margin-top:-26cqw;filter:drop-shadow(0 1cqw 1.6cqw #0007)}
+#card>img.host{height:38cqw;margin-top:-29cqw;max-width:60cqw;object-fit:contain;filter:drop-shadow(0 1cqw 1.6cqw #0007)}
 .row{display:flex;gap:4cqw;justify-content:center;align-items:end}.row img{width:15cqw}.stars img{width:19cqw;filter:grayscale(1) opacity(.35)}.stars img.lit{filter:drop-shadow(0 0 1.8cqw #f0a92c);animation:pop .5s}.stars img:nth-child(2){translate:0 -3cqw}
 .how{display:grid;grid-template-columns:11cqw 1fr;gap:2cqw 3cqw;align-items:center;text-align:left;font-size:4.7cqw;line-height:1.15}.how img{width:11cqw}.row div{display:grid;justify-items:center;font-size:6cqw}
 .big{width:100%;height:15cqw;font:800 6.4cqw/1 Alegreya,serif;border-radius:7.5cqw;z-index:1}.big>*,.big>*::after{border-radius:6.8cqw!important}.big:active{translate:0 .5cqw}.link{min-height:44px;padding:0 4cqw;text-decoration:underline;text-underline-offset:.2em;z-index:1}

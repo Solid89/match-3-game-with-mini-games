@@ -7,7 +7,8 @@ The owner's paintings and asset pack set the style. Everything new must look lik
 | Used for | Source | Why |
 |---|---|---|
 | Five pieces, four items, hedge, cow, balloon, chests | `art/original/pack/match-three` | Clean edges and real fabric and wood texture |
-| Mira's three outfits and seven accessories | `pack/wardrobe`, `pack/accessories` | **The definitive Mira.** Real outfits on one shared 532 x 1044 canvas |
+| Mira's seven outfits and seven accessories | `pack/wardrobe`, `pack/accessories` | **The definitive Mira.** Real outfits on one shared 532 x 1044 canvas |
+| Mira's faces, new outfits, hairstyles, broken rooms, moths, web, clean backgrounds, trampoline, letters | `art/original/expansion` | Made to match the definitive Mira and the finished rooms |
 | Ten fairground icons, navigation and decor | `pack/fairground`, `pack/navigation`, `pack/decor` | Only source |
 | App icon | `pack/scenes/Home_Screen_icon.png` | Only source |
 | Street, map, fairground, island and eight rooms | `screens_a`, `screens_b`, `fair_island`, `rooms`, enlarged 4x | Same paintings as the pack's scenes, but sharper |
@@ -29,9 +30,4 @@ The owner's paintings and asset pack set the style. Everything new must look lik
 
 ## Still needed
 
-- Broken versions of seven rooms (the sewing room has half of one)
-- Street, map and level backgrounds without words or buttons
-- Boss: moths attacking the wardrobe
-- Trampoline mini-game, brick-and-gate puzzle with keys, and word puzzle art
-- Mira cheering, worried and surprised, matching the definitive Mira
-- Golden needle, pincushion and quilt star board pieces
+See `art-requests.md`.
