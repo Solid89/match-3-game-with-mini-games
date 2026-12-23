@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Match-3 art samples</title>
+<meta name="claude:search" content="Art samples for a snowy, fashion-themed match-3 puzzle game with glossy 3D pieces. Try hairstyles, outfits and skin shades on the avatar, switch between a moves level and a timed level, drag a slider to renovate a house, and watch a moth boss march around the board. A look-and-feel preview, not yet a playable game.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800&display=swap">
+<style>
+:root{color-scheme:light;--plum:#43144f;--pink:#ff9fc3;--gold:#ffc62e}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--pink);color:var(--plum);font:600 16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font:400 clamp(32px,6vw,46px)/1.05 "Lilita One",Nunito,sans-serif;margin:0 0 10px;text-wrap:balance}
+p{margin:0 0 14px;max-width:52ch}img{max-width:100%;display:block;-webkit-user-drag:none}
+.band{padding:clamp(28px,5vw,60px) max(16px,5vw)}
+.in{max-width:1000px;margin:auto;display:grid;gap:24px;align-items:center}
+@media(min-width:680px){.in{grid-template-columns:minmax(0,390px) minmax(0,1fr);gap:clamp(24px,5vw,64px);justify-content:center}}
+#play{background:#ffd9e6}#look{background:var(--pink)}#house{background:#a9e4e6}#boss{background:var(--plum);color:#fff}
+#next{background:var(--gold)}
+/* choices */
+fieldset{border:0;padding:0;margin:0 0 16px}legend{font-weight:800;padding:0 0 6px}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+button{font:800 16px/1 Nunito,sans-serif;color:var(--plum);background:#fff;border:0;border-radius:14px;min-height:46px;padding:0 16px;box-shadow:0 4px 0 #43144f33;cursor:pointer}
+button[aria-pressed=true]{background:var(--plum);color:#fff}
+button:focus-visible,input:focus-visible{outline:3px solid #1b7fff;outline-offset:3px}
+.sw{display:inline-block;width:20px;height:20px;border-radius:50%;margin-right:8px;vertical-align:-5px;border:2px solid #fff}
+/* phone screen */
+.phone{position:relative;border-radius:30px;overflow:hidden;background:#cdbff0 url(img/bg.webp) center top/cover;box-shadow:0 0 0 7px #fff,0 18px 0 7px #43144f2e;padding:12px 10px 14px;width:100%;max-width:390px;margin:auto;color:#5a2b78;container-type:inline-size}
+.top{display:grid;grid-template-columns:minmax(0,1fr) 37cqw minmax(0,1fr);align-items:end;position:relative}
+.panel{background:linear-gradient(#fff,#ffe6f1);border-radius:16px;padding:6px 8px;box-shadow:inset 0 0 0 3px #ffc2da,0 3px 0 #0002;margin-bottom:7cqw;height:17cqw;display:flex;flex-direction:column;justify-content:center;align-items:center}
+.panel.l{margin-right:-3cqw;padding-right:4cqw}.panel.r{margin-left:-3cqw;padding-left:4cqw}
+.num{font:400 9.5cqw/1 "Lilita One",sans-serif}.cap{font-weight:800;font-size:13px;line-height:1}
+.bar{position:relative;width:100%;height:4cqw;border-radius:9px;background:#e9c8e4;margin-top:5cqw}
+.bar i{position:absolute;inset:0 auto 0 0;width:68%;border-radius:9px;background:linear-gradient(#ffd95c,#ff9d1c);box-shadow:inset 0 2px 0 #fff9}
+.bar svg{position:absolute;top:-5.6cqw;width:7.4cqw;height:7.4cqw;transform:translateX(-50%)}
+.face{position:relative;z-index:2;aspect-ratio:1;width:37cqw}
+.disc{position:absolute;inset:4%;border-radius:50%;background:radial-gradient(circle at 50% 35%,#d8f6ff,#7cc9f2);box-shadow:0 4px 0 #0003}
+.pop{position:absolute;left:4%;right:4%;bottom:4%;height:118%;border-radius:0 0 17cqw 17cqw;overflow:hidden}
+.pop img{position:absolute;bottom:-6%;left:-8%;width:116%;max-width:none}
+.face svg{position:absolute;inset:0;width:100%;height:100%}
+.face button{position:absolute;inset:0;width:100%;height:100%;border-radius:50%;background:none;box-shadow:none;padding:0}
+.goals{position:relative;z-index:3;display:flex;justify-content:center;gap:3cqw;width:max-content;margin:-3cqw auto 2.5cqw;background:#fff;border-radius:16px;padding:4px 14px;box-shadow:inset 0 0 0 3px #ffc2da,0 3px 0 #0002}
+.goals span{display:flex;align-items:center;font:400 5.4cqw/1 "Lilita One",sans-serif}.goals img{width:9cqw;height:9cqw;object-fit:contain;margin-right:2px}
+.board{position:relative;background:#7a5bbd;border-radius:16px;padding:5px;box-shadow:0 0 0 4px #fff,0 6px 0 4px #0002}
+.grid{position:relative;display:grid;gap:0}
+.grid b{aspect-ratio:1;background:#e9e3ff;box-shadow:inset 0 0 0 1px #c9bdf0;border-radius:5px;display:block}.grid b.a{background:#dcd3fb}
+.grid img{position:absolute;padding:.35cqw;object-fit:contain;pointer-events:none}
+.grid .big{padding:0;object-fit:fill}
+.items{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:14px;padding:0 6px}
+.items div{position:relative;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 50% 30%,#fff,#ffcfe2);box-shadow:inset 0 0 0 4px #ff7fb0,0 4px 0 #0003;padding:13%}
+.items em{position:absolute;right:-2px;bottom:-2px;min-width:26px;height:26px;border-radius:13px;background:#1f9e52;color:#fff;font:400 16px/26px "Lilita One",sans-serif;text-align:center}
+dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;margin:0 0 16px}dt{font-weight:800}dd{margin:0}
+/* look */
+.stage{position:relative;max-width:390px;width:100%;margin:auto;border-radius:30px;background:radial-gradient(130% 17% at 50% 100%,#fff 98%,#fff0),linear-gradient(#ff5f98,#ffd0de);overflow:hidden;box-shadow:0 0 0 7px #fff}
+.stage img{width:78%;margin:0 auto;aspect-ratio:1/2}
+/* house */
+.reno{position:relative;border-radius:30px;overflow:hidden;box-shadow:0 0 0 7px #fff;background:linear-gradient(#5f79d6,#ffc6dc 70%,#fff);aspect-ratio:900/828}
+.reno img{position:absolute;inset:0;width:100%;height:100%}
+.reno div{position:absolute;inset:0;background:linear-gradient(#7e8596,#b4b9c4 70%,#cfd3da);clip-path:inset(0 calc(100% - var(--x)) 0 0)}
+.reno i{position:absolute;top:0;bottom:0;left:var(--x);width:6px;margin-left:-3px;background:#fff}
+.reno i::after{content:"";position:absolute;top:50%;left:50%;width:44px;height:44px;margin:-22px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 4px #fff}
+.reno input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:ew-resize;margin:0;touch-action:pan-y}
+/* boss */
+#arena{background-color:#6a3fa0;padding-bottom:16px}
+.ring{position:relative;margin-top:4cqw;border-radius:26px;background:#cbb8ee;box-shadow:inset 0 0 0 4px #fff,inset 0 0 0 8px #a98bdc;padding:15.5cqw}
+.ring .grid{border-radius:8px;box-shadow:0 0 0 4px #7a5bbd}
+.m{position:absolute;left:0;top:0;width:19cqw;margin:-9.5cqw;will-change:transform;z-index:2}
+.m span{position:absolute;left:50%;bottom:-8px;transform:translateX(-50%);font:400 14px/1.2 "Lilita One",sans-serif;color:#fff;background:#b3164a;border-radius:9px;padding:1px 7px}
+#q{position:absolute;z-index:3;left:-3cqw;top:-7cqw;width:31cqw}#w{position:absolute;z-index:3;left:1cqw;bottom:-1cqw;width:16.5cqw}
+#ufo{position:absolute;z-index:4;width:44%;left:28%;top:-2%}
+small{font-size:14px;font-weight:600}
+@media(prefers-reduced-motion:no-preference){.hint{animation:n 1.6s ease-in-out infinite}.hint.r{animation-name:n2}#q{animation:f 2.4s ease-in-out infinite}
+@keyframes n{0%,60%,100%{transform:none}75%{transform:translateX(22%)}}@keyframes n2{0%,60%,100%{transform:none}75%{transform:translateX(-22%)}}@keyframes f{50%{transform:translateY(-7px)}}}
+</style></head><body>
+
+<section class="band" id="play"><div class="in">
+ <div class="phone" id="screen"></div>
+ <div>
+  <h1>Match-3 art samples</h1>
+  <p>This is the look of the game screen. You can try the choices on this page, but the board isn't playable yet.</p>
+  <fieldset><legend>Level type</legend><div class="opts" id="mode"><button aria-pressed="true" data-v="moves">Count moves</button><button aria-pressed="false" data-v="time">Beat the clock</button></div></fieldset>
+  <p>On timed levels the ring drains around her, and she gets nervous in the last 10 seconds. Tap her to see her cheer.</p>
+  <dl><dt>Color Spool</dt><dd>clears one color</dd><dt>Seam Ripper</dt><dd>removes an obstacle</dd><dt>Glitter Bomb</dt><dd>blasts a big square</dd><dt>Wardrobe Swap</dt><dd>turns one color into another</dd></dl>
+ </div></div></section>
+
+<section class="band" id="look"><div class="in">
+ <div class="stage"><img id="full" alt="The avatar, full length"></div>
+ <div><h2>Her avatar</h2><p>What you pick here also shows on the game screens.</p>
+  <fieldset><legend>Hair</legend><div class="opts" id="hair"><button data-v="braids">Box braids</button><button data-v="curls">Natural curls</button><button data-v="puff">High puff</button></div></fieldset>
+  <fieldset><legend>Outfit</legend><div class="opts" id="fit"><button data-v="coat">Winter coat</button><button data-v="party">Gold party dress</button><button data-v="puffer">Pink puffer</button></div></fieldset>
+  <fieldset><legend>Skin shade</legend><div class="opts" id="skin"><button data-v="deep"><i class="sw" style="background:#5e3626"></i>Deep</button><button data-v="rich"><i class="sw" style="background:#7d4a33"></i>Rich</button><button data-v="warm"><i class="sw" style="background:#9c6446"></i>Warm</button></div></fieldset>
+ </div></div></section>
+
+<section class="band" id="house"><div class="in">
+ <div class="reno" id="reno" style="--x:46%"><img id="after" alt="The house, fixed and decorated"><div><img src="img/h_before.webp" alt="The same house, run down and boarded up"></div><i></i><input type="range" id="wipe" min="0" max="100" value="46" aria-label="Drag to renovate the house"></div>
+ <div><h2>Fix up the house</h2><p>Drag across the house to renovate it. In the game each repair happens one at a time, and every one offers a choice of style.</p>
+  <fieldset><legend>Style</legend><div class="opts" id="style"><button data-v="rose">Rose</button><button data-v="berry">Berry</button><button data-v="mint">Mint</button></div></fieldset>
+  <p>There's a trampoline in the yard for her, too.</p></div></div></section>
+
+<section class="band" id="boss"><div class="in">
+ <div class="phone" id="arena"></div>
+ <div><h2>Boss level: the moths</h2><p>Moths march around the board toward her wardrobe. Matches knock down their health, bombs hit a whole group, and the Moth Queen comes last.</p><p>In the game, a boss arrives every 10 levels.</p></div></div></section>
+
+<section class="band" id="next"><div class="in" style="display:block"><h2>What I need from you</h2><p>Which hair and skin shade are closest to her? What should change about her face, clothes or the overall look?</p></div></section>
+
+<script>
+{
+const $=i=>document.getElementById(i),still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+let S={hair:'braids',fit:'coat',skin:'rich',style:'rose',mode:'moves',t:60,cheer:0,x:46};
+const P={h:'p_heart',b:'p_button',t:'p_tree',m:'p_mitten',g:'p_gem',S:'p_spool',B:'p_bomb',Y:'p_yarn',c:'t_crate'};
+const star=(x,on)=>`<svg viewBox="0 0 24 24" style="left:${x}%"><path d="M12 1.8l3.1 6.5 7.1 1-5.2 5 1.3 7.1L12 18l-6.3 3.4L7 14.3l-5.2-5 7.1-1z" fill="${on?'#ffc62e':'#f3e3f3'}" stroke="${on?'#c97500':'#b58fc0'}" stroke-width="1.6" stroke-linejoin="round"/></svg>`;
+const face=id=>`<div class="face"><div class="disc"></div><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="45" fill="none" stroke="#fff" stroke-width="9"/><circle cx="50" cy="50" r="45" fill="none" stroke="#ffb3d1" stroke-width="5.5"/><circle class="arc" id="${id}arc" cx="50" cy="50" r="45" fill="none" stroke-width="5.5" stroke-linecap="round" stroke-dasharray="282.7" transform="rotate(-90 50 50)"/></svg><div class="pop"><img class="bust" alt=""></div><button class="tap" aria-label="Make her cheer"></button></div>`;
+// board: rows of letters; big things are placed on top
+function board(rows,extra=[],hint=[]){const n=rows[0].length,w=100/n,h=100/rows.length;let o='';
+ rows.forEach((r,y)=>[...r].forEach((c,x)=>o+=`<b class="${(x+y)%2?'a':''}"></b>`));
+ const im=(f,x,y,W=1,H=1,k='')=>`<img class="${k}" src="img/${f}.webp" alt="" style="left:${x*w}%;top:${y*h}%;width:${W*w}%;height:${H*h}%">`;
+ rows.forEach((r,y)=>[...r].forEach((c,x)=>{const i=hint.findIndex(q=>q[0]==x&&q[1]==y);if(P[c])o+=im(P[c],x,y,1,1,i<0?'':i?'hint r':'hint');}));
+ extra.forEach(e=>o+=im(...e));return `<div class="grid" style="grid-template-columns:repeat(${n},1fr)">${o}</div>`}
+$('screen').innerHTML=`<div class="top"><div class="panel l"><div class="bar"><i></i>${star(34,1)}${star(64,1)}${star(92,0)}</div><div class="cap" style="margin-top:6px">12,450</div></div>${face('a')}<div class="panel r"><div class="num" id="left"></div><div class="cap" id="leftcap"></div></div></div>
+<div class="goals"><span><img src="img/t_cowfloat.webp" alt="cows">1/4</span><span><img src="img/t_ice.webp" alt="ice">6</span><span><img src="img/p_heart.webp" alt="hearts">14</span></div>
+<div class="board">${board(['.gthmbg.','.hbmhtm.','.tghbgb.','.mtbSmt.','mbhtgbhm','ghYgmtbg','..cthc..','..hmBg..','bgmhtbmt'],[['t_stall',0,0,1,2,'big'],['t_stall',7,0,1,2,'big'],['t_stall',0,2,1,2,'big'],['t_stall',7,2,1,2,'big'],['t_hedge',0,6,2,2,'big'],['t_hedge',6,6,2,2,'big'],...[[2,5],[3,5],[4,5],[5,5],[3,8],[4,8]].map(q=>['t_ice',...q])],[[3,0],[4,0]])}</div>
+<div class="items">${[['t_i_spool',3],['t_i_ripper',2],['p_bomb',3],['t_i_swap',1]].map(i=>`<div><img src="img/${i[0]}.webp" alt=""><em>${i[1]}</em></div>`).join('')}</div>`;
+$('arena').innerHTML=`<div class="top"><div class="panel l"><div class="cap">Moths</div><div class="num">7</div></div>${face('b')}<div class="panel r"><div class="num" id="bleft"></div><div class="cap">seconds</div></div></div>
+<div class="ring" id="ring">${board(['hbgtmh','tmhbgt','gBtmhb','mhgStg','bgmhbm','htbgtY'],[],[[3,2],[4,2]])}<img id="q" src="img/t_m_queen.webp" alt="Moth Queen"><img id="w" src="img/t_wardrobe.webp" alt="Her wardrobe">${[70,90,90,110,70,110].map((h,i)=>`<div class="m"><img src="img/t_m_${i%2?'scout':'soldier'}.webp" alt=""><span>${h}</span></div>`).join('')}</div>`;
+const bust=e=>`img/b_${S.hair}_${S.fit}_${e}_${S.skin}.webp`;
+const set=(el,u)=>{if(el.getAttribute('src')!=u)el.setAttribute('src',u)};
+let bt=74;
+function arc(el,k,sec){el.style.strokeDashoffset=282.7*(1-k);el.style.stroke=sec>20?'#27b768':sec>10?'#ffb400':'#f0204a'}
+function draw(){
+ set($('full'),`img/a_${S.hair}_${S.fit}_happy_${S.skin}.webp`);set($('after'),`img/h_${S.style}.webp`);
+ for(const k of['hair','fit','skin','style','mode'])for(const b of $(k).children)b.setAttribute('aria-pressed',b.dataset.v==S[k]);
+ const timed=S.mode=='time',e=S.cheer?'cheer':timed&&S.t<=10?'worried':'happy';
+ document.querySelectorAll('.bust').forEach((b,i)=>set(b,bust(i&&!S.cheer?(bt<=10?'worried':'happy'):e)));
+ $('left').textContent=timed?S.t:28;$('leftcap').textContent=timed?'seconds':'moves';
+ $('aarc').style.display=timed?'':'none';arc($('aarc'),S.t/60,S.t);arc($('barc'),bt/90,bt);$('bleft').textContent=bt;
+}
+for(const k of['hair','fit','skin','style','mode'])$(k).onclick=e=>{const b=e.target.closest('button');if(!b)return;S[k]=b.dataset.v;if(k=='mode')S.t=32;draw()};
+document.querySelectorAll('.tap').forEach(b=>b.onclick=()=>{S.cheer=1;draw();setTimeout(()=>{S.cheer=0;draw()},1400)});
+$('wipe').oninput=e=>$('reno').style.setProperty('--x',e.target.value+'%');
+setInterval(()=>{if(S.mode=='time')S.t=S.t>0?S.t-1:60;bt=bt>0?bt-1:90;draw()},1000);
+// moths walk: along the top, down the right, back along the bottom
+const ms=[...document.querySelectorAll('.m')];
+function walk(ts){const r=$('ring'),W=r.clientWidth,H=r.clientHeight,c=W*.088,L=[W*.66,H-2*c,W*.62],T=L[0]+L[1]+L[2];
+ ms.forEach((m,i)=>{let u=((still?0:ts/60000)+i*.165+.03)%1,d=u*T,x,y;
+  if(d<L[0]){x=W*.36+d*((W-c-W*.36)/L[0]);y=c}else if(d<L[0]+L[1]){x=W-c;y=c+d-L[0]}else{x=W-c-(d-L[0]-L[1]);y=H-c}
+  m.style.opacity=Math.min(1,u*25,(1-u)*25);m.style.transform=`translate(${x}px,${y+(still?0:Math.sin(ts/180+i)*3)}px)`});
+ if(!still)requestAnimationFrame(walk)}
+draw();requestAnimationFrame(walk);if(still)addEventListener('resize',()=>walk(0));
+}
+</script></body></html>
