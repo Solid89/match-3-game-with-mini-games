@@ -2,7 +2,7 @@
 
 A cozy, fashion-themed match-3 game that will install from the Home Screen and play offline. So far this holds the design and the 3D art samples. There is no playable game yet.
 
-- `docs/`: the game design (draft)
+- `docs/`: the game design (draft) and the art style guide
 - `art/`: Python scripts that model and render the art in Blender
 - `samples/`: the art sample page and its images
 - `art/lane/` and `samples/lane/`: the current "Patchwork Lane" look. It replaces the older glossy samples.
@@ -25,7 +25,8 @@ python bundle.py                     # build the page into samples/dist
 The Patchwork Lane look now uses the owner's own artwork in `art/original/`. To rebuild `samples/lane/img`:
 
 1. Enlarge the four sheets with `art/original/tools/enlarge.py` (its header says what to download) into one folder as `F_0ec7.png` (screens_a), `F_0095.png` (screens_b), `F_23a1.png` (fair_island) and `F_4382.png` (rooms).
-2. Copy `art/original/ward_a_g.png` (the cutout mask for the heroine in the wardrobe) into the same folder.
-3. In `art/lane`, run `python screens.py FOLDER`.
+2. In `art/lane`, run `python screens.py FOLDER`, then `python assets.py` for the cutouts in `art/original/pack/`.
+
+Which picture is used where, and the rules for new ones, are in `docs/art-style.md`.
 
 The other scripts in `art/lane` are the earlier 3D samples.

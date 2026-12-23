@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>Patchwork Lane art samples</title>
-<meta name="claude:search" content="Art samples for Patchwork Lane, a cozy sewing-themed match-3 puzzle game. Twelve painted phone screens you can tap between: the shop street, world map, a match-3 level, lamb rescue, fairground, renovation rooms with a before and after slider, wardrobe with three outfits, collections, goals and a lantern festival.">
+<meta name="claude:search" content="Art samples for Patchwork Lane, a cozy sewing-themed match-3 puzzle game. Twelve painted phone screens you can tap between: the shop street, world map, a match-3 level, lamb rescue, fairground, renovation rooms with a before and after slider, wardrobe with three outfits and seven accessories, ten fairground attractions, collections, goals and a lantern festival.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:wght@500;700;800&display=swap">
 <style>
@@ -37,6 +37,14 @@ input[type=range]{position:absolute;inset:0;width:100%;height:100%;margin:0;opac
 .rm{left:3cqw;top:20cqw;width:94cqw;height:94cqw;border-radius:4cqw;overflow:hidden;box-shadow:0 0 0 .9cqw #d9a653,0 2cqw 5cqw #1d061299;background:#2c1a26}.rm img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.rm s{position:absolute;top:0;bottom:0;width:1cqw;translate:-50%;background:linear-gradient(#fbe3a0,#b87b28)}.rm s::after{content:"";position:absolute;top:50%;left:50%;width:9cqw;height:9cqw;translate:-50% -50%;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fdebb4,#c98a2e 70%);box-shadow:0 .6cqw 1.6cqw #0008}
 .rm:has(:focus-visible){outline:3px solid #7fd0cf}
 .th{border:.5cqw solid #cbb08a;border-radius:2.6cqw;overflow:hidden;padding:0;background:#e6d8c4;cursor:pointer}.th img{width:100%;height:100%;object-fit:cover}.th[aria-pressed=true]{border-color:#f7c948;box-shadow:0 0 0 .5cqw #ffe9a0,0 0 3cqw #f7b92c}
+.lc{display:grid;place-items:center;border-radius:1.4cqw;background:#e2d6c6;box-shadow:inset 0 0 1.2cqw #a8875a70}.lc img{width:44px;width:11cqw;height:11cqw;object-fit:contain;filter:drop-shadow(0 .5cqw .4cqw #4a2a1a77)}
+.gl>*{flex-direction:column;font:800 4.2cqw/1 Alegreya,serif;gap:.8cqw}.gl div div{display:flex;gap:4cqw;font-size:4.6cqw}.gl span{display:grid;justify-items:center;gap:.6cqw}.gl img{width:10.5cqw;height:10.5cqw;object-fit:contain}
+.mv>*{flex-direction:column;font:700 4.4cqw/1 Alegreya,serif!important;gap:1cqw}.mv b{font:800 11cqw/.9 Alegreya,serif}
+.it img{width:80%;height:80%;object-fit:contain;filter:drop-shadow(0 .5cqw .5cqw #1d061299)}.it b{position:absolute;right:-.8cqw;bottom:-.8cqw;z-index:2;background:linear-gradient(#fff6e2,#ecd3a6);color:#43182f;border-radius:4cqw;padding:.6cqw 2.1cqw;font:800 4.6cqw/1.1 Alegreya,serif;text-shadow:none;box-shadow:0 0 0 .45cqw #c08a3a}
+.pin{translate:-50% -50%;width:17cqw;height:17cqw;border-radius:50%;border:.7cqw solid #e0ab55;background:radial-gradient(circle at 40% 30%,#fff6e3,#ecd3a6);box-shadow:0 1cqw 2cqw #2a0d2088;padding:1.8cqw;cursor:pointer}.pin img{width:100%;height:100%;object-fit:contain}.pin[aria-pressed=true]{border-color:#ffe28c;box-shadow:0 0 0 1cqw #7b2348,0 1cqw 3cqw #000a}
+.mira{left:50%;translate:-44%;top:18cqw;height:112cqw;aspect-ratio:532/1044;filter:drop-shadow(0 1cqw 2cqw #2a0d2066)}.mira img{position:absolute}.mira [data-k=berry-headband]{mask-image:linear-gradient(#000 46%,transparent 60%);-webkit-mask-image:linear-gradient(#000 46%,transparent 60%)}.mira #fit{inset:0;width:100%;height:100%}
+.nm{left:27cqw;width:46cqw;top:129cqw;height:10cqw;border-radius:5cqw}.nm>*{border-radius:4.3cqw;font:800 5cqw/1 Alegreya,serif}.nm>*::after{border:0!important}
+.tray{left:3cqw;width:94cqw;top:141cqw;height:17cqw}.tray>*{gap:1cqw;padding:0 1.6cqw}.ab{flex:1;height:12.5cqw;border:.4cqw solid transparent;border-radius:2.4cqw;background:none;padding:.8cqw;cursor:pointer;z-index:1}.ab img{width:100%;height:100%;object-fit:contain}.ab[aria-pressed=true]{background:#7b234822;border-color:#7b2348}
 .pt{background:rgb(246, 220, 183);border-radius:3cqw}.rt{border:.6cqw solid #d9a653;border-radius:3cqw;overflow:hidden;padding:0;cursor:pointer}.rt img{width:100%;height:100%;object-fit:cover}.rt[aria-pressed=true]{outline:1cqw solid #ffe28c}
 .lb{left:8cqw;right:8cqw;text-align:center;color:#fcebc8;font:800 6cqw/1.1 Alegreya,serif;text-shadow:0 .5cqw .8cqw #1d0612}
 footer{max-width:1240px;margin:auto;padding:6px 20px 44px}footer h2{font-size:26px;line-height:1.1;margin:10px 0 12px}
@@ -45,31 +53,38 @@ footer p{max-width:66ch;margin:24px 0 0}
 @media(prefers-reduced-motion:no-preference){#row{scroll-behavior:smooth}}
 [hidden]{display:none!important}
 </style></head><body>
-<header><h1>Patchwork Lane</h1><p>Your artwork, enlarged and cut out. Tap the buttons inside the screens to move between them. Nothing is playable yet.</p></header>
+<header><h1>Patchwork Lane</h1><p>Your artwork and asset pack, put together. Tap the buttons inside the screens to move between them. Nothing is playable yet.</p></header>
 <nav aria-label="Screens"></nav><div id="row" tabindex="0" aria-label="Game screens"></div>
-<footer><h2>Cut-out pieces, ready for the game</h2><div class="ps"></div></footer>
+<footer></footer>
 <script>{
 const $=q=>document.querySelector(q),$$=q=>[...document.querySelectorAll(q)],I=(n,a='',x='')=>`<img src="img/${n}.webp" alt="${a}" ${x}>`;
-const N={F:'flower',B:'button',S:'spool',D:'drop',W:'bow'};
+const N={F:'pink-flower',B:'amber-button',S:'teal-spool',D:'blue-drop',W:'purple-bow'};
 // screen: name, picture, left edge and width in the source picture, caption, buttons [x0,y0,x1,y1,go to,label], extra layers
 const S=[
 ['Home','home',3,429,'The shop street. Play, the dress form, the book and the bag all open their screens; the rose arch leads to the fairground.',[[70,567,362,626,'Level','Play level 24'],[129,640,200,698,'Wardrobe','Wardrobe'],[231,640,304,698,'Collections','Collections'],[333,640,402,698,'Goals','Goals'],[300,235,431,400,'Fairground','Fairground']]],
 ['Map','map',438,428,'Thimblewood, Orchard Hollow and Frostfair on one path.',[[500,130,632,196,'Level','Thimblewood'],[686,255,838,320,'Lamb Rescue','Orchard Hollow'],[504,535,632,600,'Festival','Frostfair']]],
-['Level','level',873,429,'Every piece on this board is a separate cut-out now, laid on a fresh board, so it can move in the game.',[],'board'],
-['Lamb Rescue','lambs',1307,429,'Trim the hedges and lead the lambs to the gate.',[]],
+['Level','level',873,429,'Your new pieces and items. The board, goals, moves and counts are all live now, so the game can change them.',[],'board'],
+['Lamb Rescue','lambs',1307,429,'Trim the hedges and lead the lambs to the gate.',[],'lamb'],
 ['Fairground','fair',1743,426,'The three mini-games: Pattern Spin, Ribbon Run and Market Sort.',[]],
-['Fair island','island',0,446,'The wider fairground, with room for ten attractions to unlock.',[]],
+['Fair island','island',0,446,'All ten attractions, each with its own icon. Tap one for its name.',[],'pins'],
 ['Renovate','renovate',4,446,'Repair opens the cottage rooms.',[[18,8,60,48,'Home','Home'],[82,642,370,700,'Rooms','Repair']]],
 ['Rooms','',0,0,'Your eight rooms. The faded side is only a darkened copy, standing in until there are pictures of the broken rooms.',[],'rooms'],
-['Wardrobe','wardrobe',459,407,'Tap an outfit. The second and third are recolors of the first; the clothes in the small pictures still need to be drawn on her.',[[470,8,511,48,'Home','Home']],'fits'],
+['Wardrobe','',0,0,'Mira in three outfits. Tap the accessories to put them on her.',[],'fits'],
 ['Collections','collections',875,432,'Trophies she earns, then places in town.',[[885,8,926,48,'Home','Home'],[945,642,1238,700,'Home','Place in town']]],
 ['Goals','goals',1315,403,'Daily and weekly goals with a weekly prize.',[[1325,8,1366,48,'Home','Home']]],
 ['Festival','festival',1727,442,'A timed event with its own reward track.',[[1738,8,1779,48,'Home','Home']]]];
 const at=(x0,y0,x1,y1,l,w)=>`left:${(x0-l)/w*100}%;top:${(y0-2)/7.2}%;width:${(x1-x0)/w*100}%;height:${(y1-y0)/7.2}%`;
 const RM=[['sewing','Sewing room'],['living','Living room'],['kitchen','Kitchen'],['bedroom','Quilt bedroom'],['dressing','Dressing room'],['hall','Entry hall'],['cottage','Cottage front'],['garden','Garden']];
+const items=(l,w,d)=>[['color-prism',3,893,987],['seam-ripper',5,993,1084],['powder-puff',4,1089,1181],['tailors-swap',6,1186,1279]].map(([n,k,a,b])=>`<div class="cl it" style="${at(a+d,603,b+d,698,l,w)}"><div>${I(n)}<b>${k}</b></div></div>`).join('');
+const PN=[['pattern-spin','Pattern Spin',27,13],['ribbon-run','Ribbon Run',73,14],['market-sort','Market Sort',25,28],['pond-catch','Pond Catch',68,28],['runway-recall','Runway Recall',24,42],['garden-paths','Garden Paths',74,41.5],['lantern-echo','Lantern Echo',26,57],['pastry-balance','Pastry Balance',73,56],['sheep-roundup','Sheep Roundup',26,75],['clock-tower','Clock Tower',74,73]];
+const LK=[['mira-teal-atelier','Teal Atelier'],['mira-rose-evening','Rose Evening'],['mira-golden-market','Golden Market']];
+// accessory, name, then each picture: file, left, top, width on Mira's 532 x 1044 canvas
+const AC=[['gold-hoops','Gold hoops',['gold-hoops-l',221,120,22],['gold-hoops-r',316,120,22]],['pearl-drops','Pearl drops',['pearl-drops-l',225,120,17],['pearl-drops-r',318,120,17]],['berry-headband','Berry headband',['berry-headband',207,14,146]],['flower-clip','Flower clip',['flower-clip',318,46,56]],['silk-scarf','Silk scarf',['silk-scarf',238,166,84]],['gem-brooch','Gem brooch',['gem-brooch',334,222,32]],['plum-purse','Plum purse',['plum-purse',392,318,104]]];
 const X={
-board:()=>`<div class="bd"><div class="gr">${[...'FBSDWBFSWFBSDWDBSWFBSFWDBSFWSBFDWBSWDSFBDFBFWSDWF'].map(p=>`<i>${I(N[p])}</i>`).join('')}</div></div>`,
-fits:(l,w)=>`<img id="fit" alt="" style="${at(540,86,780,512,l,w)}"><div class="pt" style="${at(504,513,614,640,l,w)}"></div>${[[511,520,608],[619,520,712],[724,520,817]].map(([a,b,c],i)=>`<button class="th" aria-label="${['Teal blazer','Cream and teal','Harvest gold'][i]}" style="${at(a,b,c,631,l,w)}">${I('t'+(i+1))}</button>`).join('')}`,
+board:(l,w)=>`<div class="bd"><div class="gr">${[...'FBSDWBFSWFBSDWDBSWFBSFWDBSFWSBFDWBSWDSFBDFBFWSDWF'].map(p=>`<i>${I(N[p])}</i>`).join('')}</div></div><div class="cr gl" style="${at(1021,76,1184,181,l,w)}"><div>Goals<div><span>${I('pink-flower')}20</span><span>${I('hydra')}18</span></div></div></div><div class="cl mv" style="${at(1192,76,1293,176,l,w)}"><div>Moves<b>22</b></div></div>${items(l,w,0)}`,
+lamb:(l,w)=>['FBSWDFS','...BFSB','..DW...','..BSWBD','....D..','.......','WBSF...'].map((r,y)=>[...r].map((p,x)=>p=='.'?'':`<i class="lc" style="${at(1334+54.35*x,201+53.3*y,1385.5+54.35*x,251+53.3*y,l,w)}">${I(N[p])}</i>`).join('')).join('')+items(l,w,435),
+pins:()=>PN.map(([n,t,x,y])=>`<button class="pin" aria-label="${t}" style="left:${x}%;top:${y}%">${I(n)}</button>`).join('')+`<div class="cl ttl" style="width:58cqw;top:auto;bottom:4cqw"><div id="pn"></div></div>`,
+fits:()=>`${I('r_dressing','','class="fill" style="filter:blur(5px) brightness(.8);scale:1.06;object-position:30% 50%"')}<div class="mira"><img id="fit" alt="">${AC.map(([k,n,...q])=>q.map(([f,x,y,w])=>`<img class="ac" data-k="${k}" hidden src="img/${f}.webp" alt="" style="left:${x/5.32}%;top:${y/10.44}%;width:${w/5.32}%">`).join('')).join('')}</div><div class="cl ttl"><div>Wardrobe</div></div>${LK.map(([k,n],i)=>`<button class="th" aria-label="${n}" style="left:3cqw;top:${22+i*29}cqw;width:17cqw;height:27cqw">${I(k)}</button>`).join('')}<div class="cr tray"><div>${AC.map(([k,n])=>`<button class="ab" data-k="${k}" aria-pressed="false" aria-label="${n}">${I(k)}</button>`).join('')}</div></div><div class="cl nm"><div id="fn"></div></div>`,
 rooms:()=>`${I('home','','class="fill" style="filter:blur(14px) brightness(.5) saturate(1.2);scale:1.1"')}<div class="cl ttl" style="width:64cqw"><div id="rn"></div></div><div class="rm"><img id="new" alt=""><img id="old" alt="" style="filter:grayscale(.8) sepia(.25) brightness(.5) contrast(.9)"><s id="bar"></s><input id="wipe" type="range" min="0" max="100" value="45" aria-label="Slide between faded and restored"></div>${RM.map(([k,n],i)=>`<button class="rt" aria-label="${n}" style="left:${3+i%4*24}cqw;top:${118.5+(i>3)*20.5}cqw;width:22cqw;height:18.500cqw">${I('r_'+k)}</button>`).join('')}`};
 $('#row').innerHTML=S.map(([n,p,l,w,c,h,x])=>`<figure><div class="ph" style="--a:${(w||446)}/720">${p?I(p,n+' screen','class="fill"'):''}${x?X[x](l,w):''}${h.map(([a,b,d,e,t,q])=>`<button class="hs" data-go="${t}" aria-label="${q}" style="${at(a,b,d,e,l,w)}"></button>`).join('')}</div><figcaption>${c}</figcaption></figure>`).join('');
 $('nav').innerHTML=S.map(s=>`<button>${s[0]}</button>`).join('');
@@ -83,6 +98,10 @@ row.addEventListener('keydown',e=>{const d={ArrowLeft:-1,ArrowRight:1}[e.key];if
 const w=$('#wipe'),set=()=>{$('#old').style.clipPath=`inset(0 ${100-w.value}% 0 0)`;$('#bar').style.left=w.value+'%'};w.oninput=set;set();
 const pick=(L,f)=>{const g=i=>{f(i);L.forEach((b,k)=>b.setAttribute('aria-pressed',k==i))};L.forEach((b,i)=>b.onclick=()=>g(i));g(0)};
 pick($$('.rt'),i=>{$('#new').src=$('#old').src=`img/r_${RM[i][0]}.webp`;$('#new').alt=$('#rn').textContent=RM[i][1]});
-pick($$('.th'),i=>{const f=$('#fit');f.hidden=!i;if(i)f.src=`img/fit${i+1}.webp`});
-$('.ps').innerHTML=[['flower','Flower'],['button','Button'],['spool','Thread spool'],['drop','Dewdrop'],['bow','Satin bow'],['hydra','Hydrangea'],['i_gem','Prism gem'],['i_ripper','Seam ripper'],['i_compact','Compact'],['i_swap','Swap arrow'],['lamb','Lamb'],['fox','Fox']].map(([n,l])=>`<div>${I(n)}${l}</div>`).join('');
+pick($$('.th'),i=>{$('#fit').src=`img/${LK[i][0]}.webp`;$('#fit').alt='Mira wearing '+LK[i][1];$('#fn').textContent=LK[i][1]});
+const EX={'gold-hoops':'pearl-drops','pearl-drops':'gold-hoops','berry-headband':'flower-clip','flower-clip':'berry-headband'};
+const wear=(k,on)=>{$$(`.ac[data-k=${k}]`).forEach(e=>e.hidden=!on);$(`.ab[data-k=${k}]`).setAttribute('aria-pressed',on)};
+$$('.ab').forEach(b=>b.onclick=()=>{const k=b.dataset.k,on=b.getAttribute('aria-pressed')!='true';if(on&&EX[k])wear(EX[k],false);wear(k,on)});wear('gold-hoops',true);
+pick($$('.pin'),i=>$('#pn').textContent=PN[i][1]);
+$('footer').innerHTML=[['Pieces and items',['pink-flower','amber-button','teal-spool','blue-drop','purple-bow','hydra','color-prism','seam-ripper','powder-puff','tailors-swap']],['Rescues, rewards and helpers',['lamb','rescue-cow','rescue-balloon','flowering-hedge','bronze-chest','silver-chest','gold-chest','reward-gift','gold-star','hammer','fox-host']],['Town and rooms',['cottage','dress-form','hydrangea-planter','brass-mirror','lantern-arch']]].map(([t,L])=>`<h2>${t}</h2><div class="ps">${L.map(n=>`<div>${I(n)}${({hydra:'Hydrangea',lamb:'Lamb'})[n]||(n[0].toUpperCase()+n.slice(1)).replace(/-/g,' ')}</div>`).join('')}</div>`).join('');
 }</script></body></html>
