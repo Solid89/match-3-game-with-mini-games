@@ -31,13 +31,13 @@ def sky(W,H,hor):
     return im.resize((W,H),Image.LANCZOS).filter(ImageFilter.ModeFilter(3))
 if __name__=='__main__':
     for n in 'flower button spool drop bow hydra i_gem i_ripper i_compact i_swap'.split(): put(pop(square(op(n))),n,220)
-    for n in 'lamb gate'.split(): put(square(op(n)),n,340)
-    for n in 'hedge1 hedge2 hedge3 pen'.split(): put(trim(op(n),0),n,560)
-    put(trim(op('bust_wrap_atelier_rich')),'bust',560)
+    for n in 'lamb gate'.split(): put(pop(square(op(n)),1.05,1.12),n,340)
+    for n in 'hedge1 hedge2 hedge3 pen'.split(): put(pop(trim(op(n),0),1.15,1.45),n,560)
+    b=trim(op('bust_wrap_atelier_rich')); put(b.crop((int(b.width*.05),0,int(b.width*.93),int(b.height*.985))),'bust',620)
     F=[('atelier','full_wrap_atelier_rich'),('meadow','full_braids_meadow_rich'),('harvest','full_fro_harvest_rich')]
     for n,f in F: im=op(f); put(im.crop((0,int(im.height*.04),im.width,int(im.height*.985))),n)
     for n in('before','after'): put(Image.alpha_composite(Image.new('RGBA',op('studio_'+n).size,'#2c1a26'),op('studio_'+n)),n,900)
-    s=op('shop'); W,H=1000,2000; k=W*1.10/s.width; s=s.resize((round(s.width*k),round(s.height*k)),Image.LANCZOS); y=H-s.height-150; b=sky(W,H,1150); b.paste((96,76,84),(0,1500,W,H)); b.alpha_composite(s,(0,y),((s.width-W)//2,0)); 
+    s=op('shop'); W,H=1000,2000; k=W*1.0/s.width; s=s.resize((round(s.width*k),round(s.height*k)),Image.LANCZOS); y=H-s.height-250; b=sky(W,H,1150); b.paste((96,76,84),(0,1500,W,H)); b.alpha_composite(s,(0,y),((s.width-W)//2,0)); 
     b=b.convert('RGB'); 
     if y+s.height<H: t=b.crop((0,y+s.height-(H-y-s.height),W,y+s.height)); b.paste(t.transpose(Image.FLIP_TOP_BOTTOM),(0,y+s.height))
     A=np.asarray(b).astype(float); yy=np.linspace(0,1,H)[:,None,None]; A*=1-.55*np.clip((yy-.72)/.28,0,1); b=Image.fromarray(A.astype('uint8')); put(b,'home',q=84)

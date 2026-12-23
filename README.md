@@ -1,10 +1,11 @@
 # match-3-game-with-mini-games
 
-A snowy, fashion-themed match-3 game that will install from the Home Screen and play offline. So far this holds the design and the 3D art samples. There is no playable game yet.
+A cozy, fashion-themed match-3 game that will install from the Home Screen and play offline. So far this holds the design and the 3D art samples. There is no playable game yet.
 
 - `docs/`: the game design (draft)
 - `art/`: Python scripts that model and render the art in Blender
 - `samples/`: the art sample page and its images
+- `art/lane/` and `samples/lane/`: the current "Patchwork Lane" painted look. It replaces the older glossy samples.
 
 ## Rebuild the art
 
@@ -19,4 +20,12 @@ python things.py ice crate hedge stall cowfloat ufo wardrobe i_spool i_ripper i_
 bash batch.sh && bash batch2.sh      # houses and every avatar look, about 15 minutes
 python pack.py                       # shrink into samples/img
 python bundle.py                     # build the page into samples/dist
+```
+
+For the Patchwork Lane look, after the same install step:
+
+```sh
+mkdir -p renders/lane && cd art/lane
+./final.sh                           # all final renders
+python pack.py                       # shrink into samples/lane/img
 ```

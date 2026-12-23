@@ -79,13 +79,16 @@ def i_swap():
     sculpt(f,(-.9,-.3,-1),(.9,.3,1),m,res=150)
 @piece()
 def lamb():
-    wc=['#f3e6d2','#e6d5bd','#fff4e2']; sk=paint('#efcdb8',var=.14); w=paint('#f4e8d6',var=.12)
+    wc=['#f3e6d2','#e6d5bd','#fff4e2']; sk=paint('#efcdb8',var=.14); w=None
     B=(-.18,.1,-.16); HD=V(.44,-.12,.42)
     def wool(c,R,n,s,seed): 
-        d=sph(n); c=V(*c); R=V(*R); orb(c,1,w,s=tuple(R*.93)); coil(c+d*R,d,s,paint(vcol=True,var=.12,ao=.9,edge=.2),wc,seed)
-    wool(B,(.60,.46,.46),170,.105,1)
+        d=sph(n); c=V(*c); R=V(*R); 
+        from scipy.spatial import cKDTree; T=cKDTree(c+d*R*.97+np.random.RandomState(seed).normal(size=(n,3))*.012)
+        def f(p): D,_=T.query(p,k=3); e=np.exp(-D*26); return np.minimum(-np.log(e.sum(1))/26-s*.92,egg(p,tuple(c),tuple(R*.95)))
+        sculpt(f,c-R-.2,c+R+.2,paint('#fff3e0',var=.08,scale=2,ao=.75,edge=.1,bump=.5),res=130)
+    wool(B,(.58,.44,.44),150,.10,1)
     for x,y in((-.52,-.12),(-.38,.25),(.14,-.12),(.02,.25)): cyl((x,y,-.70),.085,.20,paint('#ead2bd'),bevel=.03,n=20); cyl((x,y,-.90),.095,.06,paint('#5b3b30'),bevel=.03,n=20)
-    sculpt(lambda p:U(.10,egg(p,HD,(.34,.32,.34)),egg(p,HD+V(.13,-.20,-.13),(.21,.20,.17))),HD-.7,HD+.7,sk,res=90); wool(HD+V(-.05,.05,.25),(.30,.27,.17),60,.085,2)
+    sculpt(lambda p:U(.10,egg(p,HD,(.34,.32,.34)),egg(p,HD+V(.13,-.20,-.13),(.21,.20,.17))),HD-.7,HD+.7,sk,res=90); wool(HD+V(-.05,.05,.25),(.29,.26,.16),48,.082,2)
     for s in(-1,1):
         orb(HD+V(s*.42-.02,.02,.04),.21,sk,s=(1,.35,.48),rt=(0,s*22,0)); orb(HD+V(s*.42-.02,-.05,.04),.15,paint('#dc9a94'),s=(1,.3,.42),rt=(0,s*22,0))
         e=HD+V(.08+s*.155,-.30+(.02 if s>0 else 0),.03); orb(e,.082,paint('#2a1712',rough=.15,spec=.8,coat=.8,bump=0,edge=0),s=(.85,.6,1.1)); orb(e+V(-.02,-.055,.035),.024,paint('#ffffff',emit=1,ao=0),n=10)
