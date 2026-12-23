@@ -28,4 +28,5 @@ For the Patchwork Lane look, after the same install step:
 mkdir -p renders/lane && cd art/lane
 ./final.sh                           # all final renders
 python pack.py                       # shrink into samples/lane/img
+python heroine_art.py                # the heroine, from the owner's artwork in art/original
 ```
