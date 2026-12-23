@@ -7,7 +7,7 @@ The owner's paintings and asset pack set the style. Everything new must look lik
 | Used for | Source | Why |
 |---|---|---|
 | Five pieces, four items, hedge, cow, balloon, chests | `art/original/pack/match-three` | Clean edges and real fabric and wood texture |
-| Mira's three outfits and seven accessories | `pack/wardrobe`, `pack/accessories` | Real outfits on one shared 532 x 1044 canvas |
+| Mira's three outfits and seven accessories | `pack/wardrobe`, `pack/accessories` | **The definitive Mira.** Real outfits on one shared 532 x 1044 canvas |
 | Ten fairground icons, navigation and decor | `pack/fairground`, `pack/navigation`, `pack/decor` | Only source |
 | App icon | `pack/scenes/Home_Screen_icon.png` | Only source |
 | Street, map, fairground, island and eight rooms | `screens_a`, `screens_b`, `fair_island`, `rooms`, enlarged 4x | Same paintings as the pack's scenes, but sharper |
@@ -24,7 +24,7 @@ The owner's paintings and asset pack set the style. Everything new must look lik
 - **Colors:** burgundy `#6d1a3f`, berry `#93254f`, deep teal `#1f6a6c`, cream `#f1e0c3`, brass `#c98f2e`, oak `#8f5a30`, leaf `#4f7a2c`, hydrangea pink `#e58bb0` and lilac `#9d7fd0`.
 - **Motifs:** eight-point quilt star, leaf sprigs, hydrangeas, bunting, scissors, thread.
 - **Board pieces:** a distinct outline and a distinct color, readable at 44 pixels. Color must never be the only difference.
-- **People:** Mira has deep brown skin, brown eyes, big loose dark curls and a warm closed-mouth smile. Adult proportions. New outfits keep her pose and the 532 x 1044 canvas, so every accessory still fits.
+- **Mira:** always match the three pictures in `pack/wardrobe`: the same face, deep brown skin, brown eyes, big loose dark curls, warm closed-mouth smile, full bust, defined waist and wide hips. New outfits are cut to fit that figure, and keep her pose and the 532 x 1044 canvas so every accessory still fits.
 - **Files:** transparent PNG, no words or numbers painted in, at least 512 pixels on the long side for objects and 2000 for Mira. Backgrounds at least 1300 x 2200 with no buttons.
 
 ## Still needed
@@ -33,4 +33,5 @@ The owner's paintings and asset pack set the style. Everything new must look lik
 - Street, map and level backgrounds without words or buttons
 - Boss: moths attacking the wardrobe
 - Trampoline mini-game, brick-and-gate puzzle with keys, and word puzzle art
-- Mira cheering, worried and surprised
+- Mira cheering, worried and surprised, matching the definitive Mira
+- Golden needle, pincushion and quilt star board pieces
