@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>Patchwork Lane art samples</title>
-<meta name="claude:search" content="Art samples for Patchwork Lane, a cozy sewing-themed match-3 puzzle game. Five phone screens side by side: home street, a level, a lamb rescue board, a studio renovation with a before and after slider, and a wardrobe with three outfits. Painted storybook look in burgundy, teal, cream and brass.">
+<meta name="claude:search" content="Art samples for Patchwork Lane, a cozy sewing-themed match-3 puzzle game. Twelve painted phone screens you can tap between: the shop street, world map, a match-3 level, lamb rescue, fairground, renovation rooms with a before and after slider, wardrobe with three outfits, collections, goals and a lantern festival.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:wght@500;700;800&display=swap">
 <style>
@@ -15,9 +15,9 @@ nav button{flex:none;min-height:44px;padding:0 18px;border:0;border-radius:22px;
 :focus-visible{outline:3px solid #1f7f82;outline-offset:3px}
 #row{display:flex;gap:24px;overflow-x:auto;scroll-snap-type:x mandatory;padding:18px max(20px,calc((100vw - 1240px)/2)) 26px}
 figure{margin:0;flex:none;scroll-snap-align:center}
-.ph{width:min(390px,calc(100vw - 40px));aspect-ratio:390/780;container-type:inline-size;position:relative;overflow:hidden;border-radius:30px;background:#4c122e;box-shadow:0 14px 34px #2a0d2066;color:#3d1530;user-select:none}
+.ph{--h:min(720px,calc((100vw - 32px)/.62));height:var(--h);aspect-ratio:var(--a);container-type:size;position:relative;overflow:hidden;border-radius:26px;background:#4c122e;box-shadow:0 14px 34px #2a0d2066;color:#3d1530;user-select:none}
 .ph>*{position:absolute}.ph img{display:block;-webkit-user-drag:none}
-figcaption{padding:12px 6px 0;width:min(390px,calc(100vw - 40px));font-size:16px;line-height:1.4}
+figcaption{padding:12px 6px 0;width:0;min-width:100%;font-size:16px;line-height:1.4}
 .fill{inset:0;width:100%;height:100%;object-fit:cover}
 /* stitched burgundy cloth and cream cards, both with a gold rim */
 .cl,.cr{border-radius:4.2cqw;padding:.75cqw;background:var(--gold);box-shadow:0 1.2cqw 2.4cqw #2a0d2077}
@@ -26,64 +26,63 @@ figcaption{padding:12px 6px 0;width:min(390px,calc(100vw - 40px));font-size:16px
 .cr>*{background:repeating-linear-gradient(0deg,#a9814b0d 0 1px,transparent 1px 3px),repeating-linear-gradient(90deg,#a9814b0d 0 1px,transparent 1px 3px),linear-gradient(#fdf5e4,#f1dfc0);color:#43182f}
 .cl>*::after,.cr>*::after{content:"";position:absolute;inset:1.1cqw;border:.4cqw dashed #e2a95a99;border-radius:2.6cqw;pointer-events:none}.cr>*::after{border-color:#b48a5588}
 .ttl{left:50%;translate:-50%;top:3cqw;height:14cqw;width:58cqw;border-radius:7cqw}.ttl>*{border-radius:6.4cqw;font:800 7.4cqw/1 Alegreya,serif;letter-spacing:.02em}.ttl>*::after{border-radius:5.4cqw}
-.rt{left:auto;right:3cqw;translate:0;top:4cqw;width:53cqw}.rt>*{font-size:6.6cqw}
 button.cl,button.cr{border:0;cursor:pointer;font:800 5cqw/1 Alegreya,serif}button.cl:active{translate:0 .6cqw}
 .ic svg{width:52%;fill:none;stroke:#f3cd80;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.bd{left:3cqw;width:94cqw;top:62cqw;aspect-ratio:1;border-radius:4cqw;padding:2.2cqw;background:linear-gradient(#fff7e6,#e6d0ab);box-shadow:inset 0 0 0 .5cqw #c59f68,0 1.6cqw 4cqw #2a0d2088}
-.gr{position:relative;width:100%;height:100%;display:grid;grid-template:repeat(7,1fr)/repeat(7,1fr);gap:.45cqw}
-.gr i{background:repeating-linear-gradient(0deg,#8d6b4412 0 1px,transparent 1px 2px),repeating-linear-gradient(90deg,#8d6b4412 0 1px,transparent 1px 2px),#ecdfc9;border-radius:1.6cqw;box-shadow:inset 0 0 1cqw #a8875a66}
-.gr img{align-self:center;justify-self:center;width:94%;filter:drop-shadow(0 .5cqw .35cqw #4a2a1a66)}
-.gr .g{background:#7fa63c;border-radius:0;box-shadow:0 0 0 .3cqw #7fa63c}
-.gr .big{width:104%;height:104%;object-fit:fill;margin:-2%;filter:drop-shadow(0 .8cqw .5cqw #26381a77)}
-.gl{top:24cqw;left:46cqw;width:29.500cqw;height:26cqw}.gl>*{flex-direction:column;font:800 4.4cqw/1 Alegreya,serif;gap:.6cqw}.gl div div{display:flex;gap:2cqw;text-align:center;font-size:5cqw}.gl img{width:11cqw}
-.mv{top:24cqw;left:76.5cqw;width:20.5cqw;height:26cqw}.mv>*{flex-direction:column;font:700 4.6cqw/1 Alegreya,serif;gap:1cqw}.mv b{font-size:12cqw;line-height:.9}
-.her{left:0;bottom:calc(200cqw - 62.8cqw);width:62cqw}.her[src*=hopeful]{left:-15cqw;width:66cqw}
-.it{top:165cqw;width:21.5cqw;height:21.5cqw;padding:.9cqw!important}.it img{width:88%}.it b{position:absolute;right:-1cqw;bottom:-1cqw;z-index:2;background:linear-gradient(#fff6e2,#ecd3a6);color:#43182f;border-radius:4cqw;padding:.7cqw 2.4cqw;font-size:5cqw;text-shadow:none;box-shadow:0 0 0 .5cqw #c08a3a}
-.star{top:55.5cqw;left:47cqw;width:50cqw;height:3cqw;border-radius:2cqw;background:#2f0b1ecc;box-shadow:0 0 0 .4cqw #d9a653}.star u{position:absolute;inset:.5cqw;right:42%;border-radius:2cqw;background:linear-gradient(#f9d98a,#d8942e)}.star svg{position:absolute;width:6.4cqw;top:-1.8cqw;translate:-50%;stroke:#7d4a12;stroke-width:1.2}
+.hs{border:0;padding:0;background:none;cursor:pointer;border-radius:12px}.hs:hover{background:#fff3c81f}
+.bd{left:2.6%;width:94.2%;top:26.5%;height:54.3%;border-radius:4cqw;padding:1.9cqw 2cqw;background:linear-gradient(#fff7e6,#ecd8b6);box-shadow:inset 0 0 0 .4cqw #c59f68,0 1.2cqw 3cqw #2a0d2077}.bd::after{content:"";position:absolute;inset:.9cqw;border:.3cqw dashed #b48a5577;border-radius:3.4cqw}
+.gr{width:100%;height:100%;display:grid;grid-template:repeat(7,minmax(0,1fr))/repeat(7,minmax(0,1fr));gap:.35cqw}
+.gr i{display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr);place-items:center;background:repeating-linear-gradient(0deg,#8d6b4414 0 1px,transparent 1px 2px),repeating-linear-gradient(90deg,#8d6b4414 0 1px,transparent 1px 2px),#e2d6c6;border-radius:1.4cqw;box-shadow:inset 0 0 1.2cqw #a8875a70}
+.gr img{width:88%;height:88%;object-fit:contain;filter:drop-shadow(0 .5cqw .4cqw #4a2a1a77)}
 input[type=range]{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize;touch-action:pan-y}
-.rm{left:3cqw;top:21cqw;width:94cqw;height:112cqw;border-radius:4cqw;overflow:hidden;box-shadow:0 0 0 .9cqw #d9a653,0 2cqw 5cqw #1d061299;background:#2c1a26}.rm img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.rm s{position:absolute;top:0;bottom:0;width:1cqw;translate:-50%;background:linear-gradient(#fbe3a0,#b87b28)}.rm s::after{content:"";position:absolute;top:50%;left:50%;width:9cqw;height:9cqw;translate:-50% -50%;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fdebb4,#c98a2e 70%);box-shadow:0 .6cqw 1.6cqw #0008}
+.rm{left:3cqw;top:20cqw;width:94cqw;height:94cqw;border-radius:4cqw;overflow:hidden;box-shadow:0 0 0 .9cqw #d9a653,0 2cqw 5cqw #1d061299;background:#2c1a26}.rm img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.rm s{position:absolute;top:0;bottom:0;width:1cqw;translate:-50%;background:linear-gradient(#fbe3a0,#b87b28)}.rm s::after{content:"";position:absolute;top:50%;left:50%;width:9cqw;height:9cqw;translate:-50% -50%;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fdebb4,#c98a2e 70%);box-shadow:0 .6cqw 1.6cqw #0008}
 .rm:has(:focus-visible){outline:3px solid #7fd0cf}
-.th{padding:.7cqw}.th[aria-pressed=true]{box-shadow:0 0 0 1cqw #f9d98a,0 1.2cqw 3cqw #0007}.th>*{overflow:hidden;align-items:flex-start!important}.th img{width:92%;margin-top:3%}
+.th{border:.5cqw solid #cbb08a;border-radius:2.6cqw;overflow:hidden;padding:0;background:#e6d8c4;cursor:pointer}.th img{width:100%;height:100%;object-fit:cover}.th[aria-pressed=true]{border-color:#f7c948;box-shadow:0 0 0 .5cqw #ffe9a0,0 0 3cqw #f7b92c}
+.pt{background:rgb(246, 220, 183);border-radius:3cqw}.rt{border:.6cqw solid #d9a653;border-radius:3cqw;overflow:hidden;padding:0;cursor:pointer}.rt img{width:100%;height:100%;object-fit:cover}.rt[aria-pressed=true]{outline:1cqw solid #ffe28c}
 .lb{left:8cqw;right:8cqw;text-align:center;color:#fcebc8;font:800 6cqw/1.1 Alegreya,serif;text-shadow:0 .5cqw .8cqw #1d0612}
 footer{max-width:1240px;margin:auto;padding:6px 20px 44px}footer h2{font-size:26px;line-height:1.1;margin:10px 0 12px}
-.ps{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:18px 10px;text-align:center;font-weight:700}.ps img{width:100%;max-width:140px;display:block;margin:0 auto 4px;filter:drop-shadow(0 5px 5px #2a0d2055)}
+.ps{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:18px 10px;text-align:center;font-weight:700}.ps img{width:100%;height:120px;object-fit:contain;max-width:140px;display:block;margin:0 auto 4px;filter:drop-shadow(0 5px 5px #2a0d2055)}
 footer p{max-width:66ch;margin:24px 0 0}
 @media(prefers-reduced-motion:no-preference){#row{scroll-behavior:smooth}}
+[hidden]{display:none!important}
 </style></head><body>
-<header><h1>Patchwork Lane</h1><p>New art samples in the painted storybook look. Nothing here is playable yet; scores and counts are examples.</p></header>
+<header><h1>Patchwork Lane</h1><p>Your artwork, enlarged and cut out. Tap the buttons inside the screens to move between them. Nothing is playable yet.</p></header>
 <nav aria-label="Screens"></nav><div id="row" tabindex="0" aria-label="Game screens"></div>
-<footer><h2>The pieces up close</h2><div class="ps"></div></footer>
+<footer><h2>Cut-out pieces, ready for the game</h2><div class="ps"></div></footer>
 <script>{
-const I=(n,a='',c='')=>`<img src="img/${n}.webp" alt="${a}" class="${c}">`,$=s=>document.querySelector(s);
+const $=q=>document.querySelector(q),$$=q=>[...document.querySelectorAll(q)],I=(n,a='',x='')=>`<img src="img/${n}.webp" alt="${a}" ${x}>`;
 const N={F:'flower',B:'button',S:'spool',D:'drop',W:'bow'};
-const ttl=(t,c='')=>`<div class="cl ttl ${c}"><div>${t}</div></div>`;
-const svg=d=>`<div><svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg></div>`;
-const cell=(n,r,c,h=1,w=1,k='')=>`<img src="img/${n}.webp" alt="" class="${k}" style="grid-area:${r+1}/${c+1}/span ${h}/span ${w}">`;
-const grid=(rows,x='')=>`<div class="bd"><div class="gr">${rows.map((r,y)=>[...r].map((p,c)=>p=='.'?'':`<i class="${p=='g'?'g':''}" style="grid-area:${y+1}/${c+1}"></i>${N[p]?cell(N[p],y,c):''}`).join('')).join('')}${x}</div></div>`;
-const items=[['i_gem','Clear one color',3],['i_ripper','Remove an obstacle',5],['i_compact','Blast nearby pieces',4],['i_swap','Swap any two',6]].map(([n,a,k],i)=>`<div class="cl it" style="left:${3+i*24.2}cqw"><div>${I(n,a)}<b>${k}</b></div></div>`).join('');
-const st=x=>`<svg viewBox="0 0 24 24" style="left:${x}%" fill="${x<60?'#fbd873':'#6d3a4e'}"><path d="M12 1.8l3.1 6.6 7.1.9-5.2 5 1.3 7.2L12 18l-6.3 3.5L7 14.3 1.8 9.3l7.1-.9z"/></svg>`;
-const star=`<div class="star" role="img" aria-label="Two of three stars lit"><u></u>${st(25)+st(55)+st(94)}</div>`;
-const top=(t,g,m,who)=>`${I('blur','','fill')}${ttl(t,'rt')}${I(who,'Heroine in a teal blazer, gold hoops and a burgundy headwrap, chin on her hand','her')}<div class="cr gl"><div>Goals<div>${g}</div></div></div><div class="cl mv"><div>Moves<b>${m}</b></div></div>`;
-const g=(n,k)=>`<span>${I(n)}${k}</span>`;
-const looks=[['atelier','Atelier blazer'],['meadow','Mauve and teal'],['harvest','Harvest gold']];
+// screen: name, picture, left edge and width in the source picture, caption, buttons [x0,y0,x1,y1,go to,label], extra layers
 const S=[
-['Home',`${I('home','Pink timbered dress shop with roses, hydrangeas and a brass fox','fill')}<div class="cl ttl" style="width:70cqw;height:27cqw;top:5cqw;border-radius:11cqw"><div style="border-radius:10.3cqw;font-size:10cqw;line-height:.95;text-align:center">PATCHWORK<br>LANE</div></div>
-<div class="cl" style="left:13cqw;width:74cqw;top:153cqw;height:17cqw;border-radius:8.5cqw"><div style="border-radius:7.8cqw;font:800 8cqw Alegreya,serif;gap:3cqw">Play Level 24<svg viewBox="0 0 10 12" style="width:5cqw;fill:#fcebc8"><path d="M1 1l8 5-8 5z"/></svg></div></div>
-${['<circle cx="12" cy="12" r="3.4"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.2 2.2M16.200 16.200l2.200 2.200M18.400 5.600l-2.200 2.200M7.800 16.200l-2.200 2.200"/>','<path d="M9 3h6l-1 3 2 3-2.500 4 3 5h-9l3-5L8 9l2-3zM12 18v3M9 21h6"/>','<path d="M5 4h12a2 2 0 0 1 2 2v14H7a2 2 0 0 1-2-2zM5 17h14M12 7l1.200 2.500 2.500.3-2 1.700.6 2.500-2.300-1.300"/>','<path d="M4 8h16v11H4zM9 8V5h6v3M4 13h16M12 12v3"/>'].map((d,i)=>`<div class="cl ic" style="left:${10+i*21}cqw;width:17cqw;height:17cqw;top:176cqw">${svg(d)}</div>`).join('')}`,'The street she builds up, with room for the things she earns.'],
-['Level',top('LEVEL 24',g('flower',20)+g('hydra',18),22,'hopeful')+star+grid(['FBSDWBF','SWFBSDW','DBSWFBS','FWDBSFW','SBFDWBS','WDSFBDF','BFWSDWF'])+items,'Large avatar, goals and moves on top, stars that light with the score, and her four items below.'],
-['Lamb Rescue',top('LAMB RESCUE',g('lamb',2),16,'happy')+star+grid(['FBSWDFS','..gBFSB','..DWggg','ggBSWBD','..ggDgg','..ggggg','WBSFggg'],cell('pen',1,0,2,2,'big')+cell('pen',4,0,2,2,'big')+cell('hedge1',1,2,1,1,'big')+cell('hedge3',2,4,1,3,'big')+cell('hedge2',3,0,1,2,'big')+cell('hedge2',4,2,1,2,'big')+cell('hedge2',4,5,1,2,'big')+cell('hedge1',5,4,1,1,'big')+cell('lamb',1,0,2,2,'lm')+cell('lamb',4,0,2,2,'lm')+`<svg viewBox="0 0 70 70" style="position:absolute;inset:0" fill="none" stroke="#fff3cf" stroke-width="1" stroke-dasharray="2.200 1.500" stroke-linecap="round"><path d="M18 55C26 49 36 51 38 58S44 65 49 65"/></svg>`+cell('gate',5,5,2,2,''))+items,'Match beside a hedge to trim it back, then lead the lambs down the path to the gate.'],
-['Renovate',`${I('blur','','fill')}${ttl('RENOVATE')}<div class="rm">${I('after','Finished sewing studio')}<img id="old" src="img/before.webp" alt="The same attic, broken and boarded up"><s id="bar"></s><input id="wipe" type="range" min="0" max="100" value="50" aria-label="Slide between before and after"></div><div class="lb" style="top:140cqw">Sewing studio</div><button class="cl" id="fix" style="left:22cqw;width:56cqw;top:152cqw;height:17cqw;font-size:8cqw"><span>Repair</span></button><div class="lb" style="top:176cqw;font-size:5cqw;font-weight:500">Slide the picture to compare</div>`,'One room from broken to decorated. Try the slider or the Repair button.'],
-['Wardrobe',`${I('blur','','fill')}<div style="inset:0;background:radial-gradient(circle at 50% 42%,#f6d7a6aa,transparent 62%)"></div>${ttl('WARDROBE')}<img id="fit" src="img/atelier.webp" alt="" style="left:50%;translate:-50%;top:18cqw;height:126cqw"><div class="lb" id="fn" style="top:145.500cqw"></div>${looks.map(([k,n],i)=>`<button class="cr th" data-k="${k}" aria-label="${n}" style="left:${6+i*30.500}cqw;width:27cqw;height:40cqw;top:155cqw"><span>${I(k)}</span></button>`).join('')}`,'Your drawing of her in three color sets. Tap one to try it on.']];
-$('#row').innerHTML=S.map(([n,h,c])=>`<figure><div class="ph">${h}</div><figcaption>${c}</figcaption></figure>`).join('');
+['Home','home',3,429,'The shop street. Play, the dress form, the book and the bag all open their screens; the rose arch leads to the fairground.',[[70,567,362,626,'Level','Play level 24'],[129,640,200,698,'Wardrobe','Wardrobe'],[231,640,304,698,'Collections','Collections'],[333,640,402,698,'Goals','Goals'],[300,235,431,400,'Fairground','Fairground']]],
+['Map','map',438,428,'Thimblewood, Orchard Hollow and Frostfair on one path.',[[500,130,632,196,'Level','Thimblewood'],[686,255,838,320,'Lamb Rescue','Orchard Hollow'],[504,535,632,600,'Festival','Frostfair']]],
+['Level','level',873,429,'Every piece on this board is a separate cut-out now, laid on a fresh board, so it can move in the game.',[],'board'],
+['Lamb Rescue','lambs',1307,429,'Trim the hedges and lead the lambs to the gate.',[]],
+['Fairground','fair',1743,426,'The three mini-games: Pattern Spin, Ribbon Run and Market Sort.',[]],
+['Fair island','island',0,446,'The wider fairground, with room for ten attractions to unlock.',[]],
+['Renovate','renovate',4,446,'Repair opens the cottage rooms.',[[18,8,60,48,'Home','Home'],[82,642,370,700,'Rooms','Repair']]],
+['Rooms','',0,0,'Your eight rooms. The faded side is only a darkened copy, standing in until there are pictures of the broken rooms.',[],'rooms'],
+['Wardrobe','wardrobe',459,407,'Tap an outfit. The second and third are recolors of the first; the clothes in the small pictures still need to be drawn on her.',[[470,8,511,48,'Home','Home']],'fits'],
+['Collections','collections',875,432,'Trophies she earns, then places in town.',[[885,8,926,48,'Home','Home'],[945,642,1238,700,'Home','Place in town']]],
+['Goals','goals',1315,403,'Daily and weekly goals with a weekly prize.',[[1325,8,1366,48,'Home','Home']]],
+['Festival','festival',1727,442,'A timed event with its own reward track.',[[1738,8,1779,48,'Home','Home']]]];
+const at=(x0,y0,x1,y1,l,w)=>`left:${(x0-l)/w*100}%;top:${(y0-2)/7.2}%;width:${(x1-x0)/w*100}%;height:${(y1-y0)/7.2}%`;
+const RM=[['sewing','Sewing room'],['living','Living room'],['kitchen','Kitchen'],['bedroom','Quilt bedroom'],['dressing','Dressing room'],['hall','Entry hall'],['cottage','Cottage front'],['garden','Garden']];
+const X={
+board:()=>`<div class="bd"><div class="gr">${[...'FBSDWBFSWFBSDWDBSWFBSFWDBSFWSBFDWBSWDSFBDFBFWSDWF'].map(p=>`<i>${I(N[p])}</i>`).join('')}</div></div>`,
+fits:(l,w)=>`<img id="fit" alt="" style="${at(540,86,780,512,l,w)}"><div class="pt" style="${at(504,513,614,640,l,w)}"></div>${[[511,520,608],[619,520,712],[724,520,817]].map(([a,b,c],i)=>`<button class="th" aria-label="${['Teal blazer','Cream and teal','Harvest gold'][i]}" style="${at(a,b,c,631,l,w)}">${I('t'+(i+1))}</button>`).join('')}`,
+rooms:()=>`${I('home','','class="fill" style="filter:blur(14px) brightness(.5) saturate(1.2);scale:1.1"')}<div class="cl ttl" style="width:64cqw"><div id="rn"></div></div><div class="rm"><img id="new" alt=""><img id="old" alt="" style="filter:grayscale(.8) sepia(.25) brightness(.5) contrast(.9)"><s id="bar"></s><input id="wipe" type="range" min="0" max="100" value="45" aria-label="Slide between faded and restored"></div>${RM.map(([k,n],i)=>`<button class="rt" aria-label="${n}" style="left:${3+i%4*24}cqw;top:${118.5+(i>3)*20.5}cqw;width:22cqw;height:18.500cqw">${I('r_'+k)}</button>`).join('')}`};
+$('#row').innerHTML=S.map(([n,p,l,w,c,h,x])=>`<figure><div class="ph" style="--a:${(w||446)}/720">${p?I(p,n+' screen','class="fill"'):''}${x?X[x](l,w):''}${h.map(([a,b,d,e,t,q])=>`<button class="hs" data-go="${t}" aria-label="${q}" style="${at(a,b,d,e,l,w)}"></button>`).join('')}</div><figcaption>${c}</figcaption></figure>`).join('');
 $('nav').innerHTML=S.map(s=>`<button>${s[0]}</button>`).join('');
-const F=[...document.querySelectorAll('figure')],B=[...document.querySelectorAll('nav button')],row=$('#row');
+const F=$$('figure'),B=$$('nav button'),row=$('#row'),nav=$('nav');
 const go=i=>row.scrollTo({left:F[i].offsetLeft-(row.clientWidth-F[i].offsetWidth)/2});
-B.forEach((b,i)=>b.onclick=()=>{go(i);mark(i)});
-const mark=i=>B.forEach((b,k)=>b.setAttribute('aria-current',k==i));mark(0);
-row.addEventListener('scroll',()=>{const m=row.scrollLeft<8?0:row.scrollLeft>row.scrollWidth-row.clientWidth-8&&row.clientWidth<700?F.length-1:null;if(m!==null)return mark(m);const c=row.scrollLeft+row.clientWidth/2;let b=0;F.forEach((f,i)=>{if(Math.abs(f.offsetLeft+f.offsetWidth/2-c)<Math.abs(F[b].offsetLeft+F[b].offsetWidth/2-c))b=i});mark(b)});
-row.addEventListener('keydown',e=>{const d={ArrowLeft:-1,ArrowRight:1}[e.key];if(d&&e.target===row){e.preventDefault();const i=Math.max(0,Math.min(4,B.findIndex(b=>b.getAttribute('aria-current')=='true')+d));go(i);mark(i)}});
-const w=$('#wipe'),set=()=>{$('#old').style.clipPath=`inset(0 ${100-w.value}% 0 0)`;$('#bar').style.left=w.value+'%';$('#fix span').textContent=w.value<3?'Show before':'Repair'};w.oninput=set;set();
-$('#fix').onclick=()=>{const a=+w.value,z=a<3?100:0;if(matchMedia('(prefers-reduced-motion:reduce)').matches){w.value=z;return set()}const t0=performance.now();const f=t=>{const u=Math.min(1,(t-t0)/900);w.value=a+(z-a)*(u*u*(3-2*u));set();u<1&&requestAnimationFrame(f)};requestAnimationFrame(f)};
-const T=[...document.querySelectorAll('.th')],wear=i=>{$('#fit').src=`img/${looks[i][0]}.webp`;$('#fit').alt=$('#fn').textContent=looks[i][1];T.forEach((t,k)=>t.setAttribute('aria-pressed',k==i))};T.forEach((t,i)=>t.onclick=()=>wear(i));wear(0);
-$('.ps').innerHTML=[['flower','Flower'],['button','Button'],['spool','Thread spool'],['drop','Dewdrop'],['bow','Satin bow'],['hydra','Hydrangea'],['i_gem','Clear one color'],['i_ripper','Remove an obstacle'],['i_compact','Blast nearby'],['i_swap','Swap any two'],['lamb','Lamb'],['gate','Quilt gate']].map(([n,l])=>`<div>${I(n)}${l}</div>`).join('');
+const mark=i=>{B.forEach((b,k)=>b.setAttribute('aria-current',k==i));const b=B[i];nav.scrollTo({left:b.offsetLeft-nav.offsetLeft-(nav.clientWidth-b.offsetWidth)/2})};mark(0);
+B.forEach((b,i)=>b.onclick=()=>go(i));
+$$('.hs').forEach(h=>h.onclick=()=>go(S.findIndex(s=>s[0]==h.dataset.go)));
+let tm;row.addEventListener('scroll',()=>{clearTimeout(tm);tm=setTimeout(()=>{const c=row.scrollLeft+row.clientWidth/2,e=row.scrollLeft>row.scrollWidth-row.clientWidth-8;let b=0;F.forEach((f,i)=>{if(Math.abs(f.offsetLeft+f.offsetWidth/2-c)<Math.abs(F[b].offsetLeft+F[b].offsetWidth/2-c))b=i});mark(row.scrollLeft<8?0:e?F.length-1:b)},90)});
+row.addEventListener('keydown',e=>{const d={ArrowLeft:-1,ArrowRight:1}[e.key];if(d&&e.target===row){e.preventDefault();const i=Math.max(0,Math.min(F.length-1,B.findIndex(b=>b.getAttribute('aria-current')=='true')+d));go(i)}});
+const w=$('#wipe'),set=()=>{$('#old').style.clipPath=`inset(0 ${100-w.value}% 0 0)`;$('#bar').style.left=w.value+'%'};w.oninput=set;set();
+const pick=(L,f)=>{const g=i=>{f(i);L.forEach((b,k)=>b.setAttribute('aria-pressed',k==i))};L.forEach((b,i)=>b.onclick=()=>g(i));g(0)};
+pick($$('.rt'),i=>{$('#new').src=$('#old').src=`img/r_${RM[i][0]}.webp`;$('#new').alt=$('#rn').textContent=RM[i][1]});
+pick($$('.th'),i=>{const f=$('#fit');f.hidden=!i;if(i)f.src=`img/fit${i+1}.webp`});
+$('.ps').innerHTML=[['flower','Flower'],['button','Button'],['spool','Thread spool'],['drop','Dewdrop'],['bow','Satin bow'],['hydra','Hydrangea'],['i_gem','Prism gem'],['i_ripper','Seam ripper'],['i_compact','Compact'],['i_swap','Swap arrow'],['lamb','Lamb'],['fox','Fox']].map(([n,l])=>`<div>${I(n)}${l}</div>`).join('');
 }</script></body></html>

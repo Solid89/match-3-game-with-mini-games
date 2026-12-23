@@ -5,7 +5,7 @@ A cozy, fashion-themed match-3 game that will install from the Home Screen and p
 - `docs/`: the game design (draft)
 - `art/`: Python scripts that model and render the art in Blender
 - `samples/`: the art sample page and its images
-- `art/lane/` and `samples/lane/`: the current "Patchwork Lane" painted look. It replaces the older glossy samples.
+- `art/lane/` and `samples/lane/`: the current "Patchwork Lane" look. It replaces the older glossy samples.
 
 ## Rebuild the art
 
@@ -22,11 +22,10 @@ python pack.py                       # shrink into samples/img
 python bundle.py                     # build the page into samples/dist
 ```
 
-For the Patchwork Lane look, after the same install step:
+The Patchwork Lane look now uses the owner's own artwork in `art/original/`. To rebuild `samples/lane/img`:
 
-```sh
-mkdir -p renders/lane && cd art/lane
-./final.sh                           # all final renders
-python pack.py                       # shrink into samples/lane/img
-python heroine_art.py                # the heroine, from the owner's artwork in art/original
-```
+1. Enlarge the four sheets with `art/original/tools/enlarge.py` (its header says what to download) into one folder as `F_0ec7.png` (screens_a), `F_0095.png` (screens_b), `F_23a1.png` (fair_island) and `F_4382.png` (rooms).
+2. Copy `art/original/ward_a_g.png` (the cutout mask for the heroine in the wardrobe) into the same folder.
+3. In `art/lane`, run `python screens.py FOLDER`.
+
+The other scripts in `art/lane` are the earlier 3D samples.
