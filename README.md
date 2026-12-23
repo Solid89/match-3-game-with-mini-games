@@ -1,8 +1,9 @@
 # match-3-game-with-mini-games
 
-A cozy, fashion-themed match-3 game that will install from the Home Screen and play offline. So far this holds the design and the 3D art samples. There is no playable game yet.
+A cozy, fashion-themed match-3 game that will install from the Home Screen and play offline. So far this holds the design and the 3D art samples. The first playable level is in `game/`.
 
-- `docs/`: the game design (draft) and the art style guide
+- `game/`: the playable Level 24. Run `python3 -m http.server -d game` and open http://localhost:8000. Tests: `node --test game/test/rules.test.mjs`. Win rate: `node game/test/simulate.mjs`.
+- `docs/`: the game design, the art style guide and `art-requests.md`, the pictures still to make
 - `art/`: Python scripts that model and render the art in Blender
 - `samples/`: the art sample page and its images
 - `art/lane/` and `samples/lane/`: the current "Patchwork Lane" look. It replaces the older glossy samples.

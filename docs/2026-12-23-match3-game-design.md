@@ -1,6 +1,6 @@
 # Patchwork Lane: game plan
 
-Status: **waiting for approval.** Only the art samples are built.
+Status: **approved 2026-12-23.** Step 1, the playable Level 24, is in `game/`.
 Items marked **(my call)** were not asked for or decided by the owner. Any of them can change.
 
 ## What it is

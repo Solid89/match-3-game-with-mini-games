@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Patchwork Lane: Level 24</title>
+<meta name="claude:search" content="A playable match-3 puzzle level from Patchwork Lane, a cozy sewing-village game. Swap flowers, buttons, thread spools, drops and bows on a 7 by 7 board to collect pink flowers and hydrangeas in 22 moves, with special pieces, four helper items and three stars. Painted storybook look in burgundy, teal, cream and brass.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#4c122e">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:wght@700;800&display=swap">
+<link rel="stylesheet" href="style.css"></head><body>
+<main id="game">
+  <header>
+    <div id="mira"><img src="img/mira.webp" alt="Mira"></div>
+    <div id="say" role="status"></div>
+    <h1 class="cloth"><span>Level 24</span></h1>
+    <button id="menu" class="cloth" aria-label="Pause"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg></span></button>
+    <section class="cream" id="goals" aria-label="Goals"><div>Goals<ul><li id="gf"><img src="img/p0.webp" alt="Pink flowers left"><b></b></li><li id="gh"><img src="img/hydra.webp" alt="Hydrangeas left"><b></b></li></ul></div></section>
+    <section class="cloth" id="moves"><div>Moves<b></b></div></section>
+  </header>
+  <div id="score" role="img"><div id="track"><i></i></div><img src="img/gold-star.webp" alt=""><img src="img/gold-star.webp" alt=""><img src="img/gold-star.webp" alt=""><b></b><div id="tip" role="status" hidden></div></div>
+  <div id="board"><canvas aria-label="Game board. Swipe a piece to swap it with its neighbor."></canvas></div>
+  <footer id="items"></footer>
+  <div id="over" hidden><div class="cream" role="dialog" tabindex="-1" aria-modal="true" aria-labelledby="ot"><div id="card"></div></div></div>
+</main>
+<script type="module" src="js/app.js"></script>
+</body></html>
