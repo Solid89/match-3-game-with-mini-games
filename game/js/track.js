@@ -1,6 +1,6 @@
 // Counts what she does, and tells her when a goal or an achievement is finished.
 import { S, save } from './save.js'; import { toast, sfx } from './ui.js'; import { giveItems } from './rewards.js'; import { OUTFITS } from './wear.js';
-import { rollover, goalOfDay, doneGoal, ACHIEVEMENTS, ready, TREASURE, WEEKLY } from './goals-rules.js';
+import { rollover, goalOfDay, doneGoal, ACHIEVEMENTS, ready, TREASURE, weekReady } from './goals-rules.js';
 export const time = { shift: 0, now: () => Date.now() + time.shift }, KINDS = OUTFITS.map(o => o[0]);
 export function today() {
   const r = rollover(S, time.now()); if (!S.daily.told) S.daily.told = [];
@@ -12,5 +12,5 @@ export function track(o = {}, most = {}) {
   ACHIEVEMENTS.forEach((a, i) => { if (!S.seen['a' + i] && ready(S, i, KINDS)) { S.seen['a' + i] = 1; news.push(`Achievement: ${a[0]}`); } });
   save(); if (news.length) { sfx.home(); toast(news.length > 1 ? `${news[0]} (and ${news.length - 1} more)` : news[0]); }
 }
-export const goalsReady = () => { today(); return S.daily.goals.filter(d => !d.got && doneGoal(S, d)).length + (S.week.n >= WEEKLY && !S.week.got ? 1 : 0); };
+export const goalsReady = () => { today(); return S.daily.goals.filter(d => !d.got && doneGoal(S, d)).length + (weekReady(S.week) ? 1 : 0); };
 export const achReady = () => ACHIEVEMENTS.filter((a, i) => ready(S, i, KINDS)).length;

@@ -1,10 +1,10 @@
 // What each level gives the first time it is won, and the card that shows it.
-import { S, save, starCount } from './save.js'; import { $, $$, sfx, big, card, go, wake } from './ui.js'; import { nameOf, OUTFITS, HAIR, own, has, putOn } from './wear.js'; import { COUNT } from './levels.js';
+import { ITEM_AT } from './lessons.js'; import { S, save, nextLevel } from './save.js'; import { $, $$, sfx, big, card, go, wake } from './ui.js'; import { nameOf, OUTFITS, HAIR, own, has, putOn } from './wear.js'; import { COUNT } from './levels.js';
 import { track } from './track.js'; import { PRIZE } from './rewards-list.js'; export { PRIZE };
 export const ITEM = { prism: 'Color Prism', ripper: 'Seam Ripper', puff: 'Powder Puff', swap: "Tailor's Swap" };
 export const isLook = k => OUTFITS.some(o => o[0] === k);
 export const thumb = k => isLook(k) ? `<span class="peek"><img src="img/looks/${k}.webp" alt=""></span>` : HAIR.some(h => h[0] === k) ? `<span class="peek hair"><img src="img/looks/${{ curls: 'teal-atelier', wrap: 'head-wrap', puff: 'curly-puff', braids: 'box-braids' }[k]}.webp" alt=""></span>` : `<img src="img/acc/${k}.webp" alt="">`;
-export function giveItems(n) { const got = {}; const all = Object.keys(ITEM); while (n-- > 0) { const k = all[Math.floor(Math.random() * 4)]; S.items[k]++; got[k] = (got[k] || 0) + 1; } save(); return got; }
+export function giveItems(n) { const got = {}, open = Object.keys(ITEM).filter(k => ITEM_AT[k] <= nextLevel()), all = open.length ? open : Object.keys(ITEM); while (n-- > 0) { const k = all[Math.floor(Math.random() * all.length)]; S.items[k]++; got[k] = (got[k] || 0) + 1; } save(); return got; }
 export const itemRow = got => Object.keys(got).length ? `<div class="row got">${Object.entries(got).map(([k, n]) => `<div><img src="img/${k}.webp" alt="${ITEM[k]}">+${n}</div>`).join('')}</div>` : '';
 export function won(L, { score, stars, prizes }) {
   const n = L.n, before = S.stars[n] || 0, firstWin = !before, best = Math.max(score, S.best[n] || 0), prize = firstWin && PRIZE[n] && !has(PRIZE[n]) ? PRIZE[n] : null, record = score > (S.best[n] || 0) && !firstWin;

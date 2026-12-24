@@ -5,23 +5,27 @@ export const startOf = d => { const u = new Date(d * DAY); return new Date(u.get
 const mix = n => { let a = n + 0x6D2B79F5 | 0; a = Math.imul(a ^ a >>> 15, a | 1); a ^= a + Math.imul(a ^ a >>> 7, a | 61); return ((a ^ a >>> 14) >>> 0) / 4294967296; };
 
 /* ---------- daily and weekly goals ---------- */
-// stat it counts, words, how many, and the levels she must have won before it can appear
+// counts, words, how many (early, after 10 levels, after 20), and the levels she must have won before it can appear
 export const DAILY = [
-  [['win', 'Win 3 levels', 3, 0], ['win', 'Win 2 levels', 2, 0], ['score', 'Score 12,000 points', 12000, 0]],
-  [['c0', 'Gather 40 pink flowers', 40, 0], ['c1', 'Gather 40 amber buttons', 40, 0], ['c2', 'Gather 40 teal spools', 40, 0], ['c3', 'Gather 40 blue drops', 40, 0], ['c4', 'Gather 40 purple bows', 40, 5], ['special', 'Make 6 special pieces', 6, 0], ['hydra', 'Pick 12 hydrangeas', 12, 3], ['item', 'Use 2 items', 2, 1]],
-  [['star3', 'Win a level with 3 stars', 1, 0], ['garden', 'Solve a garden', 1, 0], ['look', "Change Mira's look", 1, 2], ['timed', 'Win a timed level', 1, 7]]];
-export const goalOfDay = ([slot, i]) => DAILY[slot][i];
-export const goalsFor = (day, won) => DAILY.map((list, s) => { const ok = list.map((g, i) => i).filter(i => list[i][3] <= won); return { g: [s, ok[Math.floor(mix(day * 31 + s * 7) * ok.length)]], got: false }; });
-export const WEEKLY = 5, WEEK_PRIZES = ['gazebo', 'planter', 'clock', 'crate', 'carousel', 'hat'], FEST_PRIZES = ['arch', 'lantern', 'mirror'];
+  [['win', n => `Win ${n} levels`, [3, 4, 5], 0], ['score', n => `Score ${n.toLocaleString('en-US')} points`, [12000, 20000, 30000], 0]],
+  [['c0', n => `Gather ${n} pink flowers`, [40, 70, 100], 0], ['c1', n => `Gather ${n} amber buttons`, [40, 70, 100], 0], ['c2', n => `Gather ${n} teal spools`, [40, 70, 100], 0], ['c3', n => `Gather ${n} blue drops`, [40, 70, 100], 0], ['c4', n => `Gather ${n} purple bows`, [40, 70, 100], 5], ['special', n => `Make ${n} special pieces`, [6, 10, 15], 2], ['hydra', n => `Pick ${n} hydrangeas`, [12, 18, 25], 3], ['quilt', n => n > 1 ? `Make ${n} quilt stars` : 'Make a quilt star', [1, 2, 3], 4]],
+  [['star3', n => n > 1 ? `3 stars on ${n} levels` : 'Win a level with 3 stars', [1, 2, 3], 0], ['garden', n => n > 1 ? `Solve ${n} gardens` : 'Solve a garden', [1, 2, 3], 0], ['timed', n => n > 1 ? `Win ${n} timed levels` : 'Win a timed level', [1, 2, 3], 7]]];
+export const goalOfDay = ([slot, i, tier = 0]) => { const [k, words, n] = DAILY[slot][i] || DAILY[slot][0]; return [k, words(n[tier]), n[tier]]; };
+export const goalsFor = (day, won) => DAILY.map((list, s) => { const ok = list.map((g, i) => i).filter(i => list[i][3] <= won); return { g: [s, ok[Math.floor(mix(day * 31 + s * 7) * ok.length)], won >= 20 ? 2 : won >= 10 ? 1 : 0], got: false }; });
+// The weekly prize takes 15 goals, which is five full days. A first week that starts late asks for less. Two small gifts come along the way.
+export const FULL_WEEK = 15, needFrom = day => Math.max(3, Math.ceil((7 - (day + 3) % 7) * 3 * FULL_WEEK / 21)), marks = w => [Math.ceil(w.need / 3), Math.ceil(w.need * 2 / 3), w.need], WEEK_GIFTS = [2, 3];
+export const weekReady = w => w.took < 3 && w.n >= marks(w)[w.took];
+export const WEEK_PRIZES = ['gazebo', 'planter', 'clock', 'crate', 'carousel', 'hat'], FEST_PRIZES = ['arch', 'lantern', 'mirror'];
 export const progress = (S, d) => { const [k, , need] = goalOfDay(d.g); return Math.min(need, Math.max(0, (S.stats[k] || 0) - (S.daily.base[k] || 0))); };
 export const doneGoal = (S, d) => progress(S, d) >= goalOfDay(d.g)[2];
 // A new day brings three new goals. Whatever was finished but not collected is collected for her, so nothing is ever lost. Returns gifts to hand over.
 export function rollover(S, now) {
-  const day = dayOf(now), week = weekOf(day); if (S.daily?.day === day) return { items: 0, treasures: [] };
+  const day = dayOf(now), week = weekOf(day), w = S.week; if (w && !w.need) { w.need = needFrom(S.daily?.day ?? day); w.took = w.got ? 3 : 0; }   // a week begun before this version
+  if (S.daily?.day === day) return { items: 0, treasures: [] };
   let items = 0; const treasures = [];
-  if (S.daily) for (const d of S.daily.goals) if (!d.got && doneGoal(S, d)) { d.got = true; items += 2; S.week.n++; S.stats.daily = (S.stats.daily || 0) + 1; }
-  if (S.week && S.week.w !== week && S.week.n >= WEEKLY && !S.week.got) { const p = nextOf(S, WEEK_PRIZES); if (p) { S.treasures.push(p); treasures.push(p); } else items += 5; S.stats.week = (S.stats.week || 0) + 1; }
-  if (!S.week || S.week.w !== week) S.week = { w: week, n: 0, got: false };
+  if (S.daily) for (const d of S.daily.goals) if (!d.got && doneGoal(S, d)) { d.got = true; items += 2; w.n++; S.stats.daily = (S.stats.daily || 0) + 1; }
+  if (w && w.w !== week) while (weekReady(w)) { if (w.took < 2) items += WEEK_GIFTS[w.took]; else { const p = nextOf(S, WEEK_PRIZES); if (p) { S.treasures.push(p); treasures.push(p); } else items += 5; S.stats.week = (S.stats.week || 0) + 1; } w.took++; }
+  if (!w || w.w !== week) S.week = { w: week, n: 0, took: 0, need: w ? FULL_WEEK : needFrom(day) };
   S.daily = { day, base: { ...S.stats }, goals: goalsFor(day, Object.keys(S.stars).length) }; return { items, treasures };
 }
 export const nextOf = (S, list) => list.find(k => !S.treasures.includes(k)) || null;

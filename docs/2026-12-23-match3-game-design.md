@@ -147,7 +147,7 @@ Timed games also have an untimed choice.
 These run from the phone's date, so they work offline.
 
 - **Daily:** three small goals. Missing a day never resets anything.
-- **Weekly:** finish 5 goals for a prize for the town, such as the gazebo.
+- **Weekly:** finish 15 of the week's 21 goals for a prize for the town, such as the gazebo, with small gifts at 5 and 10. The first week asks for less if it starts late.
 - **Festivals:** weekend and seasonal events, starting with the Lantern Festival. Four steps, ending in a decoration.
 - **Achievements:** about 40, each giving something to wear or place.
 - **Collections:** sets such as Fashion Heritage: golden fox, thread banner, flower lamb, hydrangea cloche, golden scissors, pincushion. Each can be placed in town.
@@ -207,7 +207,8 @@ Mira does not move her mouth when she speaks (owner's choice); her words appear 
 - **Garden Paths:** 12 gardens found by `game/test/make-paths.mjs`; each is kept only if the solver finishes it.
 - **Studio:** seven repairs, 32 stars, three finishes each, switchable for free.
 - **Prizes:** `game/js/rewards-list.js`. Items also come from chests, hedges, first 3-star wins and gardens.
-- **Reasons to return, as built:** three daily goals (finished ones are collected for her if she forgets), a weekly prize for 5 goals, 15 treasures in 3 collections with 15 places on the map, 41 achievements (most give items, six give a treasure), and a Lantern Festival of 4 nights every Friday to Sunday and from December 20 to January 3. Two sets of nights take turns.
+- **Reasons to return, as built:** three daily goals (finished ones are collected for her if she forgets), a weekly prize for 15 goals with gifts at 5 and 10, goals that grow after levels 10 and 20, 15 treasures in 3 collections with 15 places on the map, 41 achievements (most give items, six give a treasure), and a Lantern Festival of 4 nights every Friday to Sunday and from December 20 to January 3. Two sets of nights take turns.
+- **Lessons:** 16 small practice boards. Mira explains, a finger shows the move, and she makes it herself. Each comes just before the first level that needs it. Items join one at a time: Seam Ripper at level 5, Powder Puff 6, Color Prism 8, Tailor's Swap 9. A special piece made by chance before its lesson is pointed out on the spot. "How to play" in Settings and on the pause card lists everything met so far, to read or practice again.
 - **Not in yet:** coins, music, a fairground screen (Garden Paths opens from home), levels hosted by the fox.
 - **Trying it out:** in Settings, hold the version line for 3 seconds to unlock everything.
 - **Releasing:** run `node --test game/test/rules.test.mjs`, then `node game/tools/pack.mjs`, then push. Phones fetch the new copy in the background and use it the next time the game opens.

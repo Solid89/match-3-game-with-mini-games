@@ -137,11 +137,12 @@ test('prizes: each thing is won once, on a real level', () => { const v = Object
 import * as GR from '../js/goals-rules.js'; import { existsSync } from 'node:fs';
 const at0 = (y, m, d, h = 12) => new Date(y, m - 1, d, h).getTime();
 test('three goals a day, the same all day, and only ones she can already do', () => {
-  for (let won = 0; won <= 30; won++) for (let d = 20000; d < 20060; d++) { const g = GR.goalsFor(d, won); assert.equal(g.length, 3); assert.deepEqual(g, GR.goalsFor(d, won)); for (const x of g) assert.ok(GR.goalOfDay(x.g)[3] <= won); assert.equal(new Set(g.map(x => GR.goalOfDay(x.g)[0])).size, 3); }
+  for (let won = 0; won <= 30; won++) for (let d = 20000; d < 20060; d++) { const g = GR.goalsFor(d, won); assert.equal(g.length, 3); assert.deepEqual(g, GR.goalsFor(d, won)); for (const x of g) { assert.ok(GR.DAILY[x.g[0]][x.g[1]][3] <= won); assert.ok(GR.goalOfDay(x.g)[2] > 0); } assert.equal(new Set(g.map(x => GR.goalOfDay(x.g)[0])).size, 3); }
 });
 test('a new day keeps what was finished: gifts, weekly count and the weekly prize', () => {
   const S = blank(); GR.rollover(S, at0(2027, 1, 13)); assert.equal(S.daily.goals.length, 3); const [k, , need] = GR.goalOfDay(S.daily.goals[0].g); S.stats[k] = need; const again = GR.rollover(S, at0(2027, 1, 13, 23)); assert.equal(again.items, 0); assert.ok(GR.doneGoal(S, S.daily.goals[0]));
-  const r = GR.rollover(S, at0(2027, 1, 14)); assert.equal(r.items, 2); assert.equal(S.week.n, 1); assert.equal(GR.progress(S, S.daily.goals[0]), 0); S.week.n = 5; const m = GR.rollover(S, at0(2027, 1, 18)); assert.deepEqual(m.treasures, ['gazebo']); assert.ok(S.treasures.includes('gazebo')); assert.equal(S.week.n, 0);
+  assert.equal(S.week.need, 11); const r = GR.rollover(S, at0(2027, 1, 14)); assert.equal(r.items, 2); assert.equal(S.week.n, 1); assert.equal(GR.progress(S, S.daily.goals[0]), 0); S.week.n = 11; S.week.took = 1; const m = GR.rollover(S, at0(2027, 1, 18)); assert.deepEqual(m.treasures, ['gazebo']); assert.equal(m.items, 3); assert.equal(S.week.n, 0); assert.equal(S.week.need, 15); assert.deepEqual(GR.marks(S.week), [5, 10, 15]);
+  const old = blank(); GR.rollover(old, at0(2027, 1, 13)); old.week = { w: old.week.w, n: 5, got: true }; GR.rollover(old, at0(2027, 1, 13)); assert.equal(old.week.took, 3); assert.equal(GR.weekReady(old.week), false); for (let d = 1; d < 15; d++) assert.ok(GR.needFrom(20000 + d) <= (7 - (20003 + d) % 7) * 3);
 });
 test('weeks start on Monday', () => { const w = d => GR.weekOf(GR.dayOf(at0(2027, 1, d))); assert.equal(w(11), w(17)); assert.equal(w(18), w(17) + 1); assert.equal(GR.weekday(GR.dayOf(at0(2027, 1, 17))), 0); });
 test('the festival opens Friday to Sunday, and over the winter holidays', () => {
@@ -155,3 +156,14 @@ test('every treasure can be won in exactly one way, has a picture, and every ach
 });
 test('festival nights: random play keeps the board whole, and lanterns are always there to light', () => { for (let n = 101; n <= 108; n++) for (let s = 0; s < 20; s++) { const r = rng(s * 17 + n), g = createGame(LEVELS[n], r); let k = 0; while (g.status === 'play' && k++ < 60) { const m = legalMoves(g); assert.ok(m.length); trySwap(g, ...m[Math.floor(r() * m.length)]); assert.equal(new Set(g.grid.map(p => p.id)).size, 49); if (g.goals.chest) assert.ok(g.grid.some(p => p.ob === 'chest')); } } });
 test('a save from the first version keeps everything and gains the new parts', () => { const old = blank(); for (const k of ['stats', 'daily', 'week', 'ach', 'treasures', 'town', 'fest']) delete old[k]; old.stars = { 1: 3 }; const S = heal(JSON.parse(JSON.stringify(old))); assert.deepEqual(S.stars, { 1: 3 }); assert.deepEqual(S.treasures, []); assert.deepEqual(S.stats, {}); GR.rollover(S, Date.now()); assert.equal(S.daily.goals.length, 3); const bad = heal({ ...old, daily: { goals: 4 }, week: 'x', fest: 7, treasures: null, town: 3 }); assert.equal(bad.daily, null); assert.equal(bad.fest, null); GR.rollover(bad, Date.now()); });
+/* lessons */
+import { LESSONS, practice, due, act, ITEM_AT } from '../js/lessons.js';
+for (const k in LESSONS) test(`lesson "${k}" plays out just as Mira says`, () => {
+  const g = practice(k); assert.ok(g); const l = LESSONS[k], all = []; for (const s of l.steps) { if (s.need) assert.equal(g.grid[s.need.i].sp, s.need.sp); all.push(...act(g, k, s)); } const gone = all.filter(x => x.type === 'clear').flatMap(x => x.gone);
+  if (l.thing && k !== 'lamb') assert.ok(gone.some(x => x.p.ob === (k === 'cow' ? 'hedge' : k)) || k === 'hedge' && all.some(x => x.fx?.some(f => f.kind === 'rustle'))); if (k === 'lamb') assert.ok(all.some(x => x.type === 'home')); if (k === 'ripper') assert.ok(gone.some(x => x.p.ob === 'chest')); assert.ok(existsSync(new URL(`../img/${l.pic}.webp`, import.meta.url)));
+});
+test('what Mira says in a lesson is short enough for a small phone', () => { for (const l of Object.values(LESSONS)) for (const t of [l.end, ...l.steps.map(s => s.say)]) assert.ok(t.length <= 88, t); });
+test('each new thing is taught before the first level that has it, never more than two at once', () => {
+  const seen = {}; for (let n = 1; n <= COUNT; n++) { const d = due(LEVELS[n], seen); assert.ok(d.length <= 2, `level ${n}: ${d}`); d.forEach(k => { seen['t:' + k] = 1; }); for (const o of Object.keys(LEVELS[n].goals)) if (LESSONS[o]) assert.ok(seen['t:' + o]); }
+  for (const k in LESSONS) assert.ok(seen['t:' + k] || k === 'lantern', k); assert.deepEqual(due(LEVELS[101], { 't:match': 1 }), ['lantern']); assert.deepEqual(due(LEVELS[12], { 't:hydra': 1 }), ['match']); assert.deepEqual(Object.keys(ITEM_AT).sort(), ['prism', 'puff', 'ripper', 'swap']);
+});

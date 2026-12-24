@@ -1,7 +1,8 @@
 // A level being played: draws the board, plays the steps that rules.js returns, and handles touch, the clock and the moths.
 import { createGame, trySwap, useItem, legalMoves, addMoves, starsFor, giveUp, throwWebs, goalOf, isDone } from './rules.js';
 import { LEVELS, nameOfLevel } from './levels.js';
-import { S, save } from './save.js';
+import { LESSONS, practice, due, act, ITEM_AT } from './lessons.js';
+import { S, save, nextLevel } from './save.js';
 import { $, $$, calm, wait, sfx, wake, big, card, close, cardOpen, screen, define, go, setMuted } from './ui.js';
 import { face as mira } from './wear.js';
 import { won as reward } from './rewards.js'; import { track } from './track.js'; import { festWon } from './festival.js';
@@ -13,7 +14,7 @@ const names = ['p0', 'p1', 'p2', 'p3', 'p4', 'pin0', 'pin1', 'pin2', 'pin3', 'pi
 export const FILES = [...names, 'moth-small', 'queen', 'balloon', 'form', 'gold-star', 'fox', ...ITEMS.map(i => i[0])].map(n => `img/${n}.webp`);
 export const gotImage = (src, i) => { const n = src.slice(4, -5); if (names.includes(n)) art[n] = i; if (n === 'town/lantern') art.unlit = dim(i); };
 function dim(i) { const c = document.createElement('canvas'), x = c.getContext('2d'); c.width = c.height = Math.max(i.naturalWidth, i.naturalHeight); x.drawImage(i, (c.width - i.naturalWidth) / 2, (c.height - i.naturalHeight) / 2); x.globalCompositeOperation = 'source-atop'; x.fillStyle = '#33204a66'; x.fillRect(0, 0, c.width, c.height); return c; }   // a lantern before it is lit
-let L = LEVELS[1], g, busy = false, tool = null, first = null, sel = null, hint = null, lastTouch = performance.now(), sprites = new Map(), fxs = [], dots = [], texts = [], pup = null, alive = 0;
+let L = LEVELS[1], g, busy = false, tool = null, first = null, sel = null, hint = null, lastTouch = performance.now(), sprites = new Map(), fxs = [], dots = [], texts = [], pup = null, alive = 0, drill = null, spot = null;
 const chestPic = () => 'chest' + ((L.map || []).join('').match(/[123]/)?.[0] || 1), pic = k => k === 'chest' ? L.fest ? PICS.light : chestPic() : PICS[k], label = k => LABEL[k === 'chest' && L.fest ? 'light' : k];
 const now = () => performance.now();
 
@@ -35,9 +36,10 @@ function draw(t) {
     if (g.grid[i]?.ob === 'hole') continue;
     const { x, y } = xy(i), m = C * .025; cx.beginPath(); cx.roundRect(x * C + m, y * C + m, C - 2 * m, C - 2 * m, C * .1); cx.fillStyle = (x + y) % 2 ? '#e4d8c8' : '#dccdb9'; cx.fill(); cx.strokeStyle = '#b79c7a55'; cx.lineWidth = 1; cx.stroke();
   }
-  if (!busy && !tool && !hint && t - lastTouch > 7000 && g.status === 'play' && !cardOpen()) { const m = legalMoves(g); hint = m[Math.floor(Math.random() * m.length)] || null; }
+  if (!busy && !tool && !hint && !drill && !spot && t - lastTouch > 7000 && g.status === 'play' && !cardOpen()) { const m = legalMoves(g); hint = m[Math.floor(Math.random() * m.length)] || null; }
   for (const [id, s] of sprites) if (s.tw) { const { from, to, t0, ms, f } = s.tw, k = Math.min(1, Math.max(0, (t - t0) / ms)); for (const q in to) s[q] = from[q] + (to[q] - from[q]) * f(k); live = true; if (k === 1) { s.tw = null; if (s.dead) sprites.delete(id); } }
   for (const s of [...sprites.values()].sort((a, b) => !!a.dead - !!b.dead || (b.p.ob === 'hedge') - (a.p.ob === 'hedge'))) paint(s, t);
+  const lit = drill && !busy ? drill.glow : spot?.cells; if (lit?.length) { live = true; cx.lineWidth = 2.5; cx.strokeStyle = `rgba(226,138,20,${.55 + Math.sin(t / 200) * .35})`; for (const i of lit) { const { x, y } = xy(i); cx.beginPath(); cx.roundRect(x * C + 2, y * C + 2, C - 4, C - 4, C * .12); cx.fillStyle = '#ffcf4a3d'; cx.fill(); cx.stroke(); } }
   for (const [i, c] of [[sel, '#1f7f82'], [first, '#a62f63']]) if (i !== null) { const { x, y } = xy(i); cx.beginPath(); cx.roundRect(x * C + 2, y * C + 2, C - 4, C - 4, C * .14); cx.strokeStyle = c; cx.lineWidth = 3.5; cx.stroke(); }
   fxs = fxs.filter(f => { const k = (t - f.t0) / f.ms; if (k >= 1) return false; live = true; if (k >= 0) effect(f, k); return true; });
   dots = dots.filter(d => { const k = (t - d.t0) / d.ms; if (k >= 1) return false; live = true; if (k < 0) return true; cx.globalAlpha = 1 - k; cx.fillStyle = d.c; cx.beginPath(); cx.arc((d.x + d.vx * k) * C, (d.y + d.vy * k + 1.1 * k * k) * C, d.r * C * (1 - k * .5), 0, 7); cx.fill(); cx.globalAlpha = 1; return true; });
@@ -48,7 +50,8 @@ function paint(s, t) {
   const { p } = s; if (flat(p)) return; let X = (s.x + .5) * C, Y = (s.y + .5) * C, k = s.s * C * .9, turn = 0;
   const shake = s.shake && t - s.shake < 320 ? Math.sin((t - s.shake) / 18) * (1 - (t - s.shake) / 320) : 0; if (shake) live = true;
   if (hint && hint.some(i => g.grid[i] === p)) { turn = Math.sin(t / 90) * .09; k *= 1.05; live = true; }
-  if (tool && !busy) { const lit = tool === 'ripper' ? p.ob && p.ob !== 'lamb' : tool === 'puff' || p.k >= 0; if (!lit) cx.globalAlpha = .35; else { turn = Math.sin(t / 140 + s.x) * .03; live = true; } }
+  const only = busy ? null : drill ? drill.focus : spot?.focus; if (only) { const i = Math.round(s.y) * N + Math.round(s.x); if (!only.includes(i) && !(p.ob === 'hedge' && only.includes(p.gid))) cx.globalAlpha = .34; }
+  if (tool && !busy && !drill) { const lit = tool === 'ripper' ? p.ob && p.ob !== 'lamb' : tool === 'puff' || p.k >= 0; if (!lit) cx.globalAlpha = .35; else { turn = Math.sin(t / 140 + s.x) * .03; live = true; } }
   if (s.a < 1) cx.globalAlpha *= Math.max(0, s.a);
   if (s.top && s.y < s.top) cx.globalAlpha *= Math.max(0, 1 - (s.top - s.y) * 1.6);          // slips out from under a hedge
   if (p.ob === 'hedge') { X = (s.x + 1) * C; Y = (s.y + 1) * C; k = s.s * C * 1.96; }
@@ -88,14 +91,14 @@ function hud(o = g) {
   if (!L.time) { put($('#moves b'), o.moves); $('#moves').classList.toggle('low', o.moves <= 5); }
   const top = L.stars[2] * 1.04; $('#track i').style.width = Math.min(100, o.score / top * 100) + '%'; $('#score b').textContent = o.score.toLocaleString('en-US'); $('#score').setAttribute('aria-label', `Score ${o.score}`);
   $$('#score>img').forEach((e, i) => { e.style.left = L.stars[i] / top * 100 + '%'; const lit = o.score >= L.stars[i]; if (lit && !e.classList.contains('lit') && shown.s) sfx.star(i); e.classList.toggle('lit', lit); }); shown.s = 1;
-  $$('.it').forEach(b => { const n = o.items[b.dataset.k]; $('b', b).textContent = n; b.disabled = !n; b.setAttribute('aria-pressed', tool === b.dataset.k); });
+  $$('.it').forEach(b => { const k = b.dataset.k, n = o.items[k], shut = !drill && ITEM_AT[k] > nextLevel(); $('b', b).textContent = drill ? '' : shut ? 'Level ' + ITEM_AT[k] : n; b.classList.toggle('shut', shut); b.disabled = shut || !n || (!!drill && drill.item !== k && tool !== k); b.setAttribute('aria-pressed', tool === b.dataset.k); });
 }
 $('#items').innerHTML = ITEMS.map(([k, n]) => `<button class="it cloth" data-k="${k}" aria-label="${n}" aria-pressed="false"><span><img src="img/${k}.webp" alt=""></span><b></b></button>`).join('');
-$$('.it').forEach(b => { b.onclick = () => { if (busy || g.status !== 'play') return; wake(); setTool(tool === b.dataset.k ? null : b.dataset.k); }; });
-function setTool(k) { tool = k; first = sel = hint = null; lastTouch = now(); live = true; const t = ITEMS.find(x => x[0] === k); $('#tip').hidden = !t; if (t) $('#tip').textContent = t[2]; hud(); }
+$$('.it').forEach(b => { b.onclick = () => { if (busy || spot || g.status !== 'play') return; wake(); if (drill) { if (drill.item !== b.dataset.k) return; sfx.tap(); setTool(b.dataset.k); return forward(); } setTool(tool === b.dataset.k ? null : b.dataset.k); }; });
+function setTool(k) { tool = k; first = sel = hint = null; lastTouch = now(); live = true; const t = ITEMS.find(x => x[0] === k); $('#tip').hidden = !t || !!drill; if (t) $('#tip').textContent = t[2]; hud(); }
 let faceT; const worry = () => g?.status === 'play' && !isDone(g) && (L.time ? left < 11 : g.moves <= 5) ? 'worried' : 'idle';
 function face(f = worry(), ms = 0) { pup?.set(f); clearTimeout(faceT); if (ms) faceT = setTimeout(() => face(), ms); }
-let sayT; function say(t, f) { if (f) face(f, 1900); const e = $('#say'); e.textContent = t; e.classList.add('on'); clearTimeout(sayT); sayT = setTimeout(() => e.classList.remove('on'), 1700); pup?.kick(.5); }
+let sayT; function say(t, f) { if (f) face(f, 1900); if (drill) return; const e = $('#say'); e.textContent = t; e.classList.add('on'); clearTimeout(sayT); sayT = setTimeout(() => e.classList.remove('on'), 1700); pup?.kick(.5); }
 const boxOf = i => { const b = cv.getBoundingClientRect(), c = b.width / N, { x, y } = xy(i); return { X: b.left + x * c, Y: b.top + y * c, c }; };
 function floating(src, X, Y, w, frames, opt) { const e = new Image(); e.className = 'fly'; e.src = src; Object.assign(e.style, { left: X + 'px', top: Y + 'px', width: w + 'px' }); document.body.append(e); e.animate(frames, opt).onfinish = () => e.remove(); }
 function fly(gone) {
@@ -129,7 +132,7 @@ function tally(steps) {                                // everything one move di
   if (down.size) add('moth', down.size); if (chain) track(o, { chain });
 }
 async function play(steps) {
-  if (!steps.length) return; const me = alive; busy = true; S.items = { ...g.items }; keep(); tally(steps); hint = sel = null;   // saved at once, so closing mid-fall loses nothing
+  if (!steps.length) return; const me = alive; busy = true; if (!drill) { S.items = { ...g.items }; keep(); tally(steps); } hint = sel = null;   // saved at once, so closing mid-fall loses nothing
   $('#tip').hidden = true; let best = 0;
   for (const st of steps) {
     if (me !== alive) return;
@@ -157,8 +160,8 @@ async function play(steps) {
   const boom = steps.some(s => s.fx?.some(f => 'big star all'.includes(f.kind)));
   if (best > 1 && g.status !== 'won') say(PRAISE[Math.min(best, 6)], best > 3 ? 'cheering' : boom ? 'surprised' : 'happy'); else if (g.status === 'play') { if (boom) say('Oh my!', 'surprised'); else if (!$('#say').classList.contains('on')) face(); }
   sprites.clear(); g.grid.forEach((p, i) => sprite(p, i)); live = true;   // the rules are the truth: line up exactly
-  S.items = { ...g.items }; hud(); keep(); busy = false; lastTouch = now();
-  if (g.status === 'won') { await wait(L.boss ? 900 : 500); if (me === alive) finish(); } else if (g.status === 'lost') { await wait(500); if (me === alive) lost(); }
+  if (!drill) { S.items = { ...g.items }; keep(); } busy = false; hud(); lastTouch = now(); if (drill) return forward();
+  if (g.status === 'won') { await wait(L.boss ? 900 : 500); if (me === alive) finish(); } else if (g.status === 'lost') { await wait(500); if (me === alive) lost(); } else meet();
 }
 function reconcile(grid) { const ids = new Set(grid.map(p => p.id)); for (const id of sprites.keys()) if (!ids.has(id)) sprites.delete(id); grid.forEach((p, i) => { if (!sprites.has(p.id)) { const s = sprite(p, i); s.s = .3; tween(s, { s: 1 }, 320, back, (i % N) * 15); } }); }
 
@@ -167,7 +170,7 @@ let left = 0, tick = 0, web = 0, whole = 0;
 const RING = 2 * Math.PI * 46;
 setInterval(() => {
   const t = now(), dt = Math.min(1, (t - tick) / 1000); tick = t;
-  if (screen !== 'level' || !L.time || !g || g.status !== 'play' || cardOpen() || document.hidden) return;
+  if (screen !== 'level' || !L.time || !g || g.status !== 'play' || cardOpen() || spot || drill || document.hidden) return;
   const was = left; left = Math.max(0, left - dt); g.timeLeft = left; clock(); march();
   if (Math.ceil(left) !== Math.ceil(was) && left <= 10 && left > 0) { sfx.tick(); if (Math.ceil(left) === 10) say(L.boss ? 'Hold them back!' : 'Ten seconds!', 'worried'); }
   if (busy) return;
@@ -208,9 +211,10 @@ let down = null;
 const cell = e => { const b = cv.getBoundingClientRect(), x = Math.floor((e.clientX - b.left) / b.width * N), y = Math.floor((e.clientY - b.top) / b.height * N); return x < 0 || y < 0 || x >= N || y >= N ? -1 : y * N + x; };
 const near = (a, b) => Math.abs(a % N - b % N) + Math.abs(Math.floor(a / N) - Math.floor(b / N)) === 1;
 const refuse = (a, b) => { const o = g.grid[a]?.ob === 'hedge' || g.grid[b]?.ob === 'hedge'; if (o) { sfx.nope(); say('Make a match beside the hedge'); } };
-const attempt = (a, b) => { const s = trySwap(g, a, b); if (s.length) play(s); else refuse(a, b); };
+const attempt = (a, b) => { if (drill) { const w = drill.swap; if (!w || !w.includes(a) || !w.includes(b)) { sfx.nope(); return point(); } finger(false); } const s = trySwap(g, a, b); if (s.length) play(s); else refuse(a, b); };
 cv.addEventListener('pointerdown', e => {
-  wake(); lastTouch = now(); hint = null; live = true; const i = cell(e); if (i >= 0) pup?.look((i % N - 1) / 4); if (busy || i < 0 || g.status !== 'play' || g.grid[i].ob === 'hole') return;
+  wake(); lastTouch = now(); hint = null; live = true; const i = cell(e); if (i >= 0) pup?.look((i % N - 1) / 4); if (busy || spot || i < 0 || g.status !== 'play' || g.grid[i].ob === 'hole') return;
+  if (drill && !drill.swap) return drill.tap === i ? tapDrill() : drill.tap !== undefined && sfx.nope();
   if (tool) return useTool(i);
   if (sel !== null && near(sel, i)) { const a = sel; sel = null; down = null; attempt(a, i); return; }
   sel = sel === i ? null : i; down = { i, x: e.clientX, y: e.clientY }; try { cv.setPointerCapture(e.pointerId); } catch { /* fine */ }
@@ -229,6 +233,46 @@ function useTool(i) {
   setTool(null); track({ item: 1 }); play(steps);
 }
 
+/* ---------- lessons: a practice board, one step at a time ---------- */
+const glowing = (kind, i) => { const q = xy(i ?? 24), all = g.grid.map((_, j) => j); return kind === 'col' ? all.filter(j => j % N === q.x) : kind === 'row' ? all.filter(j => Math.floor(j / N) === q.y) : kind === 'near' || kind === 'five' ? all.filter(j => { const o = xy(j), d = kind === 'near' ? 1 : 2; return Math.abs(o.x - q.x) <= d && Math.abs(o.y - q.y) <= d; }) : kind?.startsWith('color') ? all.filter(j => g.grid[j].k === +kind[5]) : []; };
+function coach(text, button, skip) {
+  $('#level').classList.add('taught'); $('#teach p').textContent = text; const b = $('#teach .mini'), k = $('#teach .link'); b.hidden = !button; k.hidden = !skip; if (button) { $('span', b).textContent = button[0]; b.onclick = () => { wake(); sfx.tap(); button[1](); }; } if (skip) k.onclick = () => { wake(); skip(); };
+}
+const finger = on => $('#finger').toggleAttribute('hidden', !on);
+function point() {                                     // a finger shows the move
+  const f = $('#finger'), d = drill, el = d?.item ? $(`.it[data-k="${d.item}"]`) : null; if (!d || (!d.swap && d.tap === undefined && !el)) { finger(false); return; }
+  const base = $('#level').getBoundingClientRect(), mid = i => { const { X, Y, c } = boxOf(i); return [X + c / 2 - base.left, Y + c / 2 - base.top]; }; let a, b;
+  if (el) { const r = el.getBoundingClientRect(); a = b = [r.left + r.width / 2 - base.left, r.top + r.height / 2 - base.top]; } else if (d.swap) { a = mid(d.swap[0]); b = mid(d.swap[1]); } else a = b = mid(d.tap);
+  finger(true); f.getAnimations().forEach(x => x.cancel()); const T = ([x, y], s = 1) => `translate(${x}px,${y}px) scale(${s})`; f.style.transform = T(a);
+  f.animate(a === b ? [{ transform: T(a, 1.15) }, { transform: T(a, .92), offset: .5 }, { transform: T(a, 1.15) }] : [{ transform: T(a, 1.15), opacity: 0 }, { transform: T(a), opacity: 1, offset: .2 }, { transform: T(b), opacity: 1, offset: .7 }, { transform: T(b), opacity: 0 }], { duration: a === b ? 1000 : 1700, iterations: Infinity });
+}
+function begin(queue, then) {                          // teaches each lesson in turn, then goes on
+  const key = queue[0], start1 = key && practice(key); if (!start1) { drill = null; $('#level').classList.remove('taught'); finger(false); return then(); }
+  drill = { key, step: -1, queue, then }; g = start1; L = g.level; left = whole = 0; spot = null; setTool(null); load(); face('happy'); busy = true; const me = alive; setTimeout(() => { if (me === alive) { busy = false; forward(); } }, 620);
+}
+function forward() {
+  const d = drill, l = LESSONS[d.key], s = l.steps[++d.step], skip = () => { S.seen['t:' + d.key] = 1; save(); alive++; begin(d.queue.slice(1), d.then); };
+  Object.assign(d, { swap: null, tap: undefined, item: null, glow: [], focus: null }); live = true;
+  if (!s) { S.seen['t:' + d.key] = 1; save(); setTool(null); hud(); face('cheering', 1600); sfx.home(); finger(false); return coach(l.end, [d.queue.length > 1 ? 'Next' : 'Got it', skip]); }
+  d.swap = s.swap || null; d.tap = s.tap; d.first = s.first; d.item = s.item || null; d.glow = glowing(s.glow, s.need?.i ?? s.tap); if (d.item) tool = null; hud();
+  const cells = s.swap ? [...s.swap, ...pals(s.swap)] : s.tap !== undefined ? [s.tap, ...d.glow] : []; d.focus = [...cells, ...d.glow, ...g.grid.flatMap((p, i) => p.ob && s.swap ? [i] : [])]; coach(s.say, null, skip); point();
+}
+const pals = ([a, b]) => { const h = { ...g, grid: [...g.grid], goals: { ...g.goals }, made: { ...g.made }, moths: [] }; const c = act(h, '', { swap: [a, b] }).find(x => x.type === 'clear'); return (c?.gone || []).filter(x => !x.p.ob).map(x => x.i).filter(i => c.fx.every(f => f.kind === 'rustle') || g.grid[i].k === g.grid[a].k).slice(0, 9); };   // the pieces that will line up
+function tapDrill() { const d = drill, s = LESSONS[d.key].steps[d.step], steps = act(g, d.key, s); sfx.tap(); if (!steps.length) return forward(); finger(false); tool = null; hud(); play(steps); }
+// She made something special by chance, before its lesson: stop and point it out
+function meet() {
+  if (L.practice) return;
+  const i = g.grid.findIndex(p => { const k = kindOf(p); return k && !S.seen['t:' + k] && !S.seen['m:' + k]; }); if (i < 0) return; const p = g.grid[i], k = kindOf(p); S.seen['m:' + k] = 1; save();
+  const cells = p.sp === 'star' ? [i] : glowing(p.sp === 'h' ? 'row' : p.sp === 'v' ? 'col' : 'near', i); spot = { cells, focus: [i, ...cells] }; hint = null; live = true; sfx.unlock(); face('surprised', 1600);
+  coach({ needle: 'A golden needle, from 4 in a row! Match it with 2 more of its color to clear this line.', pin: 'A pincushion, from an L or T shape! Match it with 2 more of its color for a big blast.', star: 'A quilt star, from 5 in a row! Swap it with any piece to clear all of that color.' }[k], ['Got it', () => { spot = null; $('#level').classList.remove('taught'); live = true; lastTouch = now(); }]);
+}
+const kindOf = p => p.ob ? null : p.sp === 'h' || p.sp === 'v' ? 'needle' : p.sp;
+export function book() {                               // everything she has met, to look up or practice again
+  const from = screen === 'level' && g?.status === 'play' && !drill ? L.n : 0, list = Object.entries(LESSONS).filter(([k, l]) => S.seen['t:' + k] || S.seen['m:' + k] || (l.at && l.at <= nextLevel()));
+  card(`<h2>How to play</h2><div class="book">${list.map(([k, l]) => `<div><img src="img/${l.pic}.webp" alt=""><p><b>${l.name}</b>${l.line}</p><button class="mini cloth" data-l="${k}" aria-label="Practice: ${l.name}"><span>Try</span></button></div>`).join('')}</div><p class="small">New things join this list as you reach them.</p>${big('go', from ? 'Keep playing' : 'Close')}`, { dismiss: true });
+  $('#go').onclick = close; $$('#card [data-l]').forEach(b => { b.onclick = () => { wake(); sfx.tap(); if (from) keep(); go('level', { drill: b.dataset.l, from }); }; });
+}
+
 /* ---------- cards ---------- */
 const goalRow = o => `<div class="row">${(L.boss ? [['moth', g.moths.filter(m => m.hp > 0).length]] : Object.entries(o)).map(([k, v]) => `<div><img src="img/${pic(k)}.webp" alt="${label(k)}">${v || '✓'}</div>`).join('')}</div>`;
 function start() {
@@ -237,9 +281,9 @@ function start() {
 }
 const drop0 = () => { S.game = null; save(); };
 export function pause() {
-  if (busy || cardOpen() || g.status !== 'play') return; setTool(null);
-  card(`<h2>Paused</h2><div class="how"><img src="img/needle.webp" alt=""><span><b>4 in a row:</b> a needle clears a whole line</span><img src="img/pin0.webp" alt=""><span><b>L or T shape:</b> a pincushion blasts all around it</span><img src="img/star.webp" alt=""><span><b>5 in a row:</b> a quilt star clears one color</span></div><p>Swap two of them together for more.</p>${big('go', 'Keep playing')}<div class="links"><button class="link" id="mute"></button><button class="link" id="again">Start over</button><button class="link" id="tomap">Leave</button></div>`);
-  const m = () => { $('#mute').textContent = S.muted ? 'Sound on' : 'Sound off'; }; m(); $('#mute').onclick = () => { setMuted(!S.muted); m(); };
+  if (busy || drill || spot || cardOpen() || g.status !== 'play') return; setTool(null);
+  card(`<h2>Paused</h2><div class="how"><img src="img/needle.webp" alt=""><span><b>4 in a row:</b> a needle clears a whole line</span><img src="img/pin0.webp" alt=""><span><b>L or T shape:</b> a pincushion blasts all around it</span><img src="img/star.webp" alt=""><span><b>5 in a row:</b> a quilt star clears one color</span></div>${big('go', 'Keep playing')}<button class="link" id="howto">How everything works</button><div class="links"><button class="link" id="mute"></button><button class="link" id="again">Start over</button><button class="link" id="tomap">Leave</button></div>`);
+  $('#howto').onclick = book; const m = () => { $('#mute').textContent = S.muted ? 'Sound on' : 'Sound off'; }; m(); $('#mute').onclick = () => { setMuted(!S.muted); m(); };
   $('#go').onclick = () => { wake(); close(); }; $('#again').onclick = () => { fresh(); close(); }; $('#tomap').onclick = away;
 }
 $('#menu').onclick = pause;
@@ -254,22 +298,25 @@ function lost() {
 }
 
 /* ---------- starting, and coming back to a level in progress ---------- */
-function keep() { if (g.status !== 'play') { save(); return; } const { level, rng, ...rest } = g; S.game = { ...rest, n: g.n, lv: L.n, left }; save(); }
+function keep() { if (L.practice) return; if (g.status !== 'play') { save(); return; } const { level, rng, ...rest } = g; S.game = { ...rest, n: g.n, lv: L.n, left }; save(); }
 function fresh() { g = createGame(L); g.items = { ...S.items }; left = L.time || 0; whole = left; web = 0; setTool(null); load(); keep(); }
 function load() {
-  alive++; busy = false; shown = {}; sprites.clear(); fxs = []; dots = []; texts = []; g.grid.forEach((p, i) => { const s = sprite(p, i), { y } = xy(i); s.y = y - N; tween(s, { y }, 480, drop, (N - y) * 30); });
+  $('#level').classList.toggle('taught', !!drill); finger(false); spot = null; alive++; busy = false; shown = {}; sprites.clear(); fxs = []; dots = []; texts = []; g.grid.forEach((p, i) => { const s = sprite(p, i), { y } = xy(i); s.y = y - N; tween(s, { y }, 480, drop, (N - y) * 30); });
   $('#level').dataset.area = Math.ceil(L.n / 10); $('#level h1 span').textContent = nameOfLevel(L); document.body.dataset.fest = L.fest ? 1 : ''; $('#moves span').textContent = L.time ? 'Seconds' : 'Moves'; $('#ring').toggleAttribute('hidden', !L.time); $('#ring .go').style.strokeDasharray = RING;
-  $('#aims li b') && $('#aims ul').replaceChildren(); $('#moves b').textContent = ''; setGoals(); if (L.time) clock(); setMoths(); hud(); face(); lastTouch = tick = now(); setTimeout(size);
+  $('#aims li b') && $('#aims ul').replaceChildren(); $('#moves b').textContent = ''; if (!drill) setGoals(); else $('#aims ul').replaceChildren(); if (L.time) clock(); setMoths(); hud(); face(); lastTouch = tick = now(); setTimeout(size);
 }
 const sound = (o, n) => o?.grid?.length === N * N && o.lv === n && o.grid.every(p => p && Number.isInteger(p.id)) && o.status === 'play' && Array.isArray(o.moths) && (LEVELS[n].time ? o.left > 0 : o.moves > 0);
 define('level', async n => {
+  drill = null; $('#say').classList.remove('on');
+  if (n?.drill) { mira.show($('#mira')).then(p => { pup = p; }); return begin([n.drill], () => n.from ? go('level', n.from) : go('home')); }
   L = LEVELS[n]; const old = S.game; $('#say').classList.remove('on');
   if (sound(old, n)) {                                  // new pieces must never reuse a saved id, so saved ones move to negative numbers
     g = { ...old, level: L, rng: Math.random, items: { ...S.items }, grid: old.grid.map((p, i) => ({ ...p, id: -1 - i })) }; left = old.left; whole = L.time || 0; web = 0; load(); say('Welcome back!', 'happy');
     if (L.time) card(`<h2>${nameOfLevel(L)}</h2><p>Your clock is waiting at ${Math.ceil(left)} seconds.</p>${big('go', 'Keep going')}`), $('#go').onclick = () => { wake(); close(); };
-  } else { fresh(); start(); }
+  } else { const real = () => { L = LEVELS[n]; fresh(); start(); }, q = due(L, S.seen); if (q.length) { mira.show($('#mira')).then(p => { pup = p; }); begin(q, real); } else real(); }
   pup = await mira.show($('#mira')); face();
-}, () => { alive++; busy = false; tool = null; if (g?.status === 'play' && S.game) keep(); });
-document.addEventListener('visibilitychange', () => { if (document.hidden && screen === 'level' && g?.status === 'play' && !busy && S.game) keep(); });
+}, () => { alive++; busy = false; tool = null; const was = drill; drill = spot = null; $('#level').classList.remove('taught'); if (!was && g?.status === 'play' && S.game) keep(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden && screen === 'level' && !drill && g?.status === 'play' && !busy && S.game) keep(); });
+addEventListener('resize', () => { if (drill && !busy) setTimeout(point, 60); });
 requestAnimationFrame(draw);
-export const dev = { get g() { return g; }, get busy() { return busy; }, play, legalMoves, trySwap, useItem, say, hud, setLeft: v => { left = v; }, get L() { return L; } };
+export const dev = { get drill() { return drill; }, get spot() { return spot; }, get g() { return g; }, get busy() { return busy; }, play, legalMoves, trySwap, useItem, say, hud, setLeft: v => { left = v; }, get L() { return L; } };

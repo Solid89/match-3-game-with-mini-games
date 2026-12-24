@@ -49,7 +49,7 @@ const F = [
   { goals: { chest: 5, web: 6 }, map: open({ 2: '.W1.1W.', 3: '.W.2.W.', 4: '.W1.1W.' }), timed: 1 },
   { goals: { chest: 6, lamb: 1 }, map: open({ 0: '...L...', 2: '.2...2.', 4: '.2...2.', 5: '..1.1..' }), lambMax: 1 }];
 F.forEach((d, i) => { D[101 + i] = { ...d, fest: i % 4 + 1 }; });
-export const nameOfLevel = L => L.fest ? `Lanterns ${L.fest}` : `Level ${L.n}`;
+export const nameOfLevel = L => L.practice ? 'Practice' : L.fest ? `Lanterns ${L.fest}` : `Level ${L.n}`;
 export const LEVELS = Object.fromEntries(Object.entries(D).map(([n, d]) => {
   const t = TUNED[n] || {}, L = { n: +n, size: 7, stars: t.stars || [1, 5000, 8000], ...d };
   if (d.timed || d.boss) L.time = t.time || 90; else L.moves = t.moves || 20;

@@ -2,7 +2,7 @@
 import { S, save } from './save.js'; import { $, $$, calm, define, go, sfx, wake, toast } from './ui.js'; import { giveItems } from './rewards.js'; import { gifts, newTreasure } from './goals.js';
 import { SETS, TREASURE, ACHIEVEMENTS, reached, ready, WEEK_PRIZES, FEST_PRIZES, nextOf } from './goals-rules.js'; import { track, achReady, KINDS } from './track.js';
 let tab = 0, pick = null; const has = k => S.treasures.includes(k), from = Object.fromEntries(ACHIEVEMENTS.filter(a => typeof a[4] === 'string').map(a => [a[4], a[1]]));
-const how = k => from[k] || (WEEK_PRIZES.includes(k) ? (nextOf(S, WEEK_PRIZES) === k ? 'This week\'s prize for 5 daily goals' : 'A weekly prize still to come') : nextOf(S, FEST_PRIZES) === k ? 'Finish the next Lantern Festival' : 'From a later Lantern Festival');
+const how = k => from[k] || (WEEK_PRIZES.includes(k) ? (nextOf(S, WEEK_PRIZES) === k ? 'This week\'s prize on the Goals screen' : 'A weekly prize still to come') : nextOf(S, FEST_PRIZES) === k ? 'Finish the next Lantern Festival' : 'From a later Lantern Festival');
 function show() {
   const n = achReady(); $('#treasuretabs').innerHTML = ['Collections', 'Achievements'].map((t, i) => `<button role="tab" aria-selected="${tab === i}" data-t="${i}">${t}${i && n ? `<b class="dotn">${n}</b>` : ''}</button>`).join(''); $$('#treasuretabs button').forEach(b => { b.onclick = () => { tab = +b.dataset.t; sfx.tap(); show(); $('#shelves').scrollTop = 0; }; });
   $('#about').hidden = tab === 1; const box = $('#shelves'); box.className = tab ? 'list' : 'wood';

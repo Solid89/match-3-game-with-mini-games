@@ -2,7 +2,7 @@
 import { S, save, pack, restore, starCount, nextLevel } from './save.js';
 import { $, $$, calm, wait, define, go, sfx, wake, card, close, big, toast, setMuted, screen } from './ui.js';
 import { LEVELS, COUNT, AREAS } from './levels.js';
-import { FILES, gotImage, dev as level } from './level.js';
+import { FILES, gotImage, book, dev as level } from './level.js';
 import { purse, fixed, REPAIRS } from './studio.js'; import './wardrobe.js'; import { dev as paths } from './paths.js';
 import { body, face, own, OUTFITS, HAIR, ACC, file, putOn } from './wear.js';
 import './goals.js'; import { town, placeOf } from './treasures.js'; import { festOpen, festInfo } from './festival.js'; import { goalsReady, achReady, time, track } from './track.js'; import { TREASURE } from './goals-rules.js';
@@ -36,8 +36,8 @@ define('map', (arg = 0) => {
 
 /* ---------- settings ---------- */
 function settings() {
-  card(`<h2>Settings</h2>${big('snd', '')}<p class="small">Your progress is saved on this phone. Make a backup now and then, and keep it somewhere safe.</p>${big('out', 'Back up')}<button class="link" id="in">Bring back a backup</button><p class="small" id="ver">Patchwork Lane ${VERSION}</p>`, { dismiss: true });
-  $('#card').insertAdjacentHTML('beforeend', '<button class="link" id="x">Close</button>'); $('#x').onclick = close; const m = () => { $('#snd span').textContent = S.muted ? 'Turn sound on' : 'Turn sound off'; }; m(); $('#snd').onclick = () => { wake(); setMuted(!S.muted); m(); sfx.make(); };
+  card(`<h2>Settings</h2>${big('howto', 'How to play')}${big('snd', '')}<p class="small">Your progress is saved on this phone. Make a backup now and then, and keep it somewhere safe.</p>${big('out', 'Back up')}<button class="link" id="in">Bring back a backup</button><p class="small" id="ver">Patchwork Lane ${VERSION}</p>`, { dismiss: true });
+  $('#card').insertAdjacentHTML('beforeend', '<button class="link" id="x">Close</button>'); $('#howto').onclick = book; $('#x').onclick = close; const m = () => { $('#snd span').textContent = S.muted ? 'Turn sound on' : 'Turn sound off'; }; m(); $('#snd').onclick = () => { wake(); setMuted(!S.muted); m(); sfx.make(); };
   $('#out').onclick = backup; $('#in').onclick = bring; let t; const v = $('#ver'); v.onpointerdown = () => { t = setTimeout(tryAll, 3000); }; v.onpointerup = v.onpointerleave = () => clearTimeout(t);
 }
 $('#gear').onclick = () => { wake(); settings(); };
