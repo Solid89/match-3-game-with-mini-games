@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>Patchwork Lane</title>
-<meta name="claude:search" content="Patchwork Lane, a cozy match-3 game about Mira, a dressmaker. 30 levels on a painted map with lamb and cow rescues, chests, hedges, timed levels and three moth bosses. Stars repair her sewing studio, wins fill her wardrobe with outfits, gowns and jewelry, and the fairground has four small games: sliding blocks through gates, number-code letters, a trampoline and a race against the clock.">
+<meta name="claude:search" content="Patchwork Lane, a cozy match-3 game about Mira, a dressmaker. 1,000 levels in a hundred painted areas, with lamb and cow rescues, hidden foxes, keys, ribbons, clocks, changing wind and moth bosses. Stars repair her sewing studio, wins fill her wardrobe with outfits, gowns and jewelry, and the fairground has four small games: sliding blocks through gates, number-code letters, a trampoline and a race against the clock.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#4c122e"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Patchwork"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/icon-180.png"><link rel="icon" href="icons/icon-192.png">
@@ -21,7 +21,8 @@
 
   <section id="map" class="scr" hidden>
     <div class="bar"><button class="round cloth back" data-go="home" aria-label="Home"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></span></button><h1 class="cloth"><span>The Lane</span></h1><div class="purse cream"><span><img src="img/gold-star.webp" alt="Stars earned"><b></b></span></div></div>
-    <div id="mapscroll"><div id="mapart"><img src="img/map.webp" alt="" width="1000" height="2154"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polyline id="thread"/><polyline id="thread2"/></svg><div id="town"></div><div id="nodes"></div></div></div>
+    <div id="mapscroll"><div id="mapart"><div id="scenes"></div><img src="img/map.webp" alt="" width="1000" height="2154"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polyline id="thread"/><polyline id="thread2"/></svg><div id="town"></div><div id="nodes"></div></div></div>
+    <nav id="lanes"><button class="round cloth" data-d="-1" aria-label="Earlier levels"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></span></button><button class="pick cream" aria-label="Choose a lane"><span><small>Levels</small><b></b></span></button><button class="round cloth" data-d="1" aria-label="Later levels"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 15l7-7 7 7"/></svg></span></button></nav>
     <div id="hint" class="cream" role="status" hidden><div><span></span><button class="link">Cancel</button></div></div>
   </section>
 

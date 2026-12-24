@@ -13,7 +13,7 @@ define('games', () => {
 });
 function tower() {
   card(`<img class="host" src="img/town/clock.webp" alt=""><h2>Clock Tower</h2><p>Match as fast as you can before the bell rings!</p><div class="how"><img src="img/needle.webp" alt=""><span><b>Specials add time:</b> needle 1 second, pincushion 2, quilt star 3</span><img src="img/gold-star.webp" alt=""><span><b>Fill the rush bar</b> for 8 seconds of double points</span></div>${score('clock') ? `<p>Best ${score('clock').toLocaleString('en-US')}</p>` : ''}${big('go', 'Start the clock')}<div class="links"><button class="link" id="slow">No clock, 25 moves</button><button class="link" id="x">Not now</button></div>`, { dismiss: true });
-  $('#go').onclick = () => { wake(); go('level', 201); }; $('#slow').onclick = () => { wake(); go('level', 202); }; $('#x').onclick = close;
+  $('#go').onclick = () => { wake(); go('level', 9101); }; $('#slow').onclick = () => { wake(); go('level', 9102); }; $('#x').onclick = close;
 }
 // Keeps the best score and stars. Each new star gives a gift, and so does the first round of the day.
 export function played(k, score, stars) {

@@ -1,7 +1,7 @@
 // Patchwork Lane: loading, the street at home, the map, settings.
 import { S, save, pack, restore, starCount, nextLevel } from './save.js';
 import { $, $$, calm, wait, define, go, sfx, wake, card, close, big, toast, setMuted, screen } from './ui.js';
-import { LEVELS, COUNT, AREAS } from './levels.js';
+import { LEVELS, COUNT, LANE } from './levels.js'; import { AREAS } from './areas.js';
 import { FILES, gotImage, book, dev as level } from './level.js';
 import { purse, fixed, REPAIRS } from './studio.js'; import './wardrobe.js'; import { dev as paths } from './paths.js'; import './games.js'; import { dev as letters } from './letters.js'; import { dev as tramp } from './tramp.js';
 import { body, face, own, OUTFITS, HAIR, ACC, file, putOn } from './wear.js';
@@ -21,18 +21,33 @@ $('#play').onclick = () => { wake(); const n = nextLevel(); n > COUNT ? go('map'
 $('#stand').onclick = () => { wake(); body.pup?.kick(1.4); body.pup?.look(Math.random() * 2 - 1); sfx.tap(); };
 $$('[data-go]').forEach(b => { b.onclick = () => { wake(); sfx.tap(); go(b.dataset.go); }; });
 
-/* ---------- the map: 30 stops along the painted path ---------- */
+/* ---------- the map: 30 levels at a time. The first lane is one big painting; every later one is three pictures, one for each area ---------- */
 const SPOTS = [[30, 94.6], [46, 91.6], [61, 87.6], [50.2, 81.9], [71.4, 77.1], [81, 71.9], [78.5, 66.3], [64.2, 63.7], [31, 57.4], [16.9, 55.4], [17.9, 49.5], [33, 45], [50, 42.6], [64, 44.3], [77.4, 45], [81.5, 41.2], [69.5, 39.1], [57, 37.2], [26, 38.2], [17.4, 33.8], [31, 27.7], [50.2, 25.5], [57.1, 21.6], [44, 18.6], [58, 16.8], [43, 14.4], [55, 12.4], [69, 12.2], [62, 9.2], [78, 8.4]];
-define('map', (arg = 0) => {
-  const placing = arg?.place, won = placing ? 0 : arg; town(placing);
-  const next = nextLevel(), open = Math.min(next, COUNT), nodes = $('#nodes'); $('#map .purse b').textContent = starCount();
-  $('#thread').setAttribute('points', SPOTS.slice(0, 4).map(p => p.join()).join(' ')); $('#thread2').setAttribute('points', SPOTS.slice(22).map(p => p.join()).join(' '));
-  nodes.innerHTML = AREAS.map(([t, a], i) => `<span class="area cloth" style="top:${[97.4, 52.6, 31.2][i]}%"><span>${t}</span></span>`).join('') + SPOTS.map(([x, y], i) => {
-    const n = i + 1, L = LEVELS[n], st = S.stars[n] || 0, lock = n > next; return `<button class="node${lock ? ' locked' : ''}${n === open && !st ? ' now' : ''}${L.boss ? ' boss' : ''}" style="left:${x}%;top:${y}%" data-n="${n}" ${lock ? 'disabled' : ''} aria-label="Level ${n}${lock ? ', locked' : st ? `, ${st} stars` : ''}${L.time ? ', timed' : ''}"><b>${n}</b>${L.boss ? `<img class="who" src="img/${L.queen ? 'queen' : 'moth-small'}.webp" alt="">` : L.time ? '<svg class="who clock" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 8.5v5l3 2M9.5 2.5h5"/></svg>' : ''}${st ? `<span class="pips">${[1, 2, 3].map(k => `<i class="${k <= st ? 'lit' : ''}"></i>`).join('')}</span>` : ''}</button>`;
+const STOPS = [[22, 85], [45, 87], [68, 84.5], [83, 77], [67, 67], [43, 65], [21, 56], [32, 43], [57, 39.5], [79, 28]], LAST = Math.ceil(COUNT / LANE) - 1, startOf = p => Math.min(p * LANE, COUNT - LANE), pageOf = n => Math.min(LAST, Math.floor((n - 1) / LANE));
+const spotsOf = p => p === 0 ? SPOTS : Array.from({ length: LANE }, (_, i) => { const a = Math.floor(i / 10), [x, y] = STOPS[i % 10]; return [a % 2 ? 100 - x : x, (2 - a) * 100 / 3 + y / 3]; });
+let page = 0;
+function drawMap(p) {
+  page = p; const first = startOf(p), next = nextLevel(), open = Math.min(next, COUNT), spots = spotsOf(p), art = $('#mapart'), areas = AREAS.slice(first / 10, first / 10 + 3), line = a => a.map(q => q.join()).join(' ');
+  art.classList.toggle('scenes', p > 0); $('#scenes').innerHTML = p ? areas.map((A, i) => `<i style="top:${(2 - i) * 100 / 3 - 3}%;z-index:${3 - i};background-image:url(img/place/map-${A.place}.webp)"></i>`).join('') : '';
+  $('#thread').setAttribute('points', line(p ? spots : SPOTS.slice(0, 4))); $('#thread2').setAttribute('points', line(p ? spots : SPOTS.slice(22)));
+  $('#nodes').innerHTML = areas.map((A, i) => `<span class="area cloth" style="top:${p ? (3 - i) * 100 / 3 - 1.3 : [97.4, 52.6, 31.2][i]}%"><span>${A.name}</span></span>`).join('') + spots.map(([x, y], i) => {
+    const n = first + i + 1, L = LEVELS[n], st = S.stars[n] || 0, lock = n > next; return `<button class="node${lock ? ' locked' : ''}${n === open && !st ? ' now' : ''}${L.boss ? ' boss' : ''}${n > 99 ? ' long' : ''}" style="left:${x}%;top:${y}%" data-n="${n}" ${lock ? 'disabled' : ''} aria-label="Level ${n}${lock ? ', locked' : st ? `, ${st} stars` : ''}${L.time ? ', timed' : ''}"><b>${n}</b>${L.boss ? `<img class="who" src="img/${L.queen ? 'queen' : 'moth-small'}.webp" alt="">` : L.time ? '<svg class="who clock" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 8.5v5l3 2M9.5 2.5h5"/></svg>' : ''}${st ? `<span class="pips">${[1, 2, 3].map(k => `<i class="${k <= st ? 'lit' : ''}"></i>`).join('')}</span>` : ''}</button>`;
   }).join('');
-  $$('.node', nodes).forEach(b => { b.onclick = () => { wake(); sfx.tap(); go('level', +b.dataset.n); }; });
-  const box = $('#mapscroll'), art = $('#mapart'), to = n => ({ top: art.offsetHeight * SPOTS[n - 1][1] / 100 - box.clientHeight / 2, left: art.offsetWidth * SPOTS[n - 1][0] / 100 - box.clientWidth / 2 }); if (placing) { const [x, y] = placeOf(placing); return box.scrollTo({ left: art.offsetWidth * x / 100 - box.clientWidth / 2, top: art.offsetHeight * y / 100 - box.clientHeight / 2 }); } box.scrollTo(to(won || open)); if (won) box.scrollTo({ ...to(open), behavior: calm ? 'auto' : 'smooth' });
-});
+  $$('#nodes .node').forEach(b => { b.onclick = () => { wake(); sfx.tap(); go('level', +b.dataset.n); }; });
+  const far = Math.min(LAST, pageOf(open) + 1); $('#lanes b').textContent = `${first + 1} to ${first + LANE}`; $('#lanes [data-d="-1"]').disabled = !p; $('#lanes [data-d="1"]').disabled = p >= far; $('#town').hidden = p > 0;
+}
+const seeSpot = (n, smooth) => { const box = $('#mapscroll'), art = $('#mapart'), [x, y] = spotsOf(page)[n - 1 - startOf(page)]; box.scrollTo({ top: art.offsetHeight * y / 100 - box.clientHeight / 2, left: art.offsetWidth * x / 100 - box.clientWidth / 2, behavior: smooth && !calm ? 'smooth' : 'auto' }); };
+function turnTo(p, end) { drawMap(p); if (!p) town(); const box = $('#mapscroll'); box.scrollTo({ top: end ? 0 : box.scrollHeight }); if (!calm) $('#mapart').animate([{ opacity: 0, transform: `translateY(${end ? -30 : 30}px)` }, { opacity: 1, transform: 'none' }], 320); }
+$$('#lanes [data-d]').forEach(b => { b.onclick = () => { wake(); sfx.swap(); turnTo(page + +b.dataset.d, b.dataset.d === '-1'); }; });
+$('#lanes .pick').onclick = () => {                      // jump to any lane reached so far
+  wake(); sfx.tap(); const far = pageOf(Math.min(nextLevel(), COUNT)); card(`<h2>Go to a lane</h2><div class="lanepick">${Array.from({ length: far + 1 }, (_, i) => { const f = startOf(i); return `<button class="cream${i === page ? ' on' : ''}" data-p="${i}"><span style="background-image:url(img/place/map-${AREAS[f / 10].place}.webp)"><b>${f + 1} to ${f + LANE}</b></span></button>`; }).join('')}</div>${big('x', 'Close')}`, { dismiss: true });
+  $('#x').onclick = close; $$('#card [data-p]').forEach(b => { b.onclick = () => { sfx.swap(); close(); turnTo(+b.dataset.p); const o = nextLevel(); if (pageOf(o) === page) seeSpot(o); }; });
+};
+let moveOn; define('map', (arg = 0) => {
+  const placing = arg?.place, won = placing ? 0 : arg, open = Math.min(nextLevel(), COUNT); $('#map .purse b').textContent = starCount(); drawMap(placing ? 0 : pageOf(won || open)); town(placing); $('#lanes').hidden = !!placing;
+  if (placing) { const box = $('#mapscroll'), art = $('#mapart'), [x, y] = placeOf(placing); return box.scrollTo({ left: art.offsetWidth * x / 100 - box.clientWidth / 2, top: art.offsetHeight * y / 100 - box.clientHeight / 2 }); }
+  seeSpot(won || open); if (won) { if (pageOf(open) === page) seeSpot(open, true); else moveOn = setTimeout(() => { sfx.unlock(); turnTo(pageOf(open)); }, 1100); }
+}, () => clearTimeout(moveOn));
 
 /* ---------- settings ---------- */
 function settings() {

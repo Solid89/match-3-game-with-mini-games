@@ -38,7 +38,18 @@ export async function dressed(l = S.look) {
 }
 // Where the portrait's own measurements land in a crop of the full picture
 const place = (f, [cx, cy, cw, ch]) => { const [dx, dy] = FITS[f]?.face || [0, 0], z = FITS[f]?.size || 1, X = v => (271.5 + dx + (v - 271.5) * z - cx) / cw, Y = v => (110 + dy + (v - 110) * z - cy) / ch; return { x: X(52), y: Y(15), w: 430 * z / cw, h: 395 * z / ch, eyes: [X(253.8), Y(97.4), X(291.9), Y(97.4), .0115 * 395 * z / ch] }; };   // size: her face, next to the first picture
-export async function figure() { const c = await dressed(); return wearing({ idle: c }, place(file(), [0, 0, W, H])); }
+// Her own shadow on the ground: a flattened copy of her outline, and dark patches right where her shoes or hem touch
+let last = null; function shade(box) {
+  const c = last; if (!c) return; const [o, x] = sheet(W * 2, H * .55), ox = W * .4, oy = H * .55, g = sheet(W / 2, H / 2), k = g[1]; k.drawImage(c, 0, 0, W / 2, H / 2); const px = k.getImageData(0, 0, W / 2, H / 2).data, w = W / 2, h = H / 2; let foot = 0;
+  for (let y = h - 1; y > 0 && !foot; y--) { let n = 0; for (let i = 0; i < w; i++) n += px[(y * w + i) * 4 + 3] > 120; if (n > 3) foot = y; }
+  const runs = []; for (let i = 0, on = -1; i <= w; i++) { let solid = false; for (let y = foot - 5; i < w && y <= foot; y++) solid ||= px[(y * w + i) * 4 + 3] > 120; if (solid && on < 0) on = i; if (!solid && on >= 0) { const near = runs.at(-1); if (near && on - near[1] < 5) near[1] = i; else runs.push([on, i]); on = -1; } }
+  k.globalCompositeOperation = 'source-in'; const fade = k.createLinearGradient(0, 0, 0, foot); fade.addColorStop(0, '#2a0d2000'); fade.addColorStop(1, '#2a0d20'); k.fillStyle = fade; k.fillRect(0, 0, w, h);
+  const Y = foot * 2 - oy; x.save(); x.filter = 'blur(7px)'; x.globalAlpha = .5; x.setTransform(1, 0, -.42, .17, ox + .42 * foot * 2, Y - .17 * foot * 2 - 2); x.drawImage(g[0], 0, 0, W, H); x.restore();
+  const spot = (a, b, rise, tall, blur, al) => { x.save(); x.filter = `blur(${blur}px)`; x.globalAlpha = al; x.fillStyle = '#23091a'; x.beginPath(); x.ellipse(ox + a + b, Y - rise, b - a > 0 ? (b - a) * 1.08 : 4, tall, 0, 0, 7); x.fill(); x.restore(); };
+  const A = runs[0]?.[0] ?? 0, Z1 = runs.at(-1)?.[1] ?? w; spot(A - 8, Z1 + 14, 8, 26, 12, .5); runs.forEach(([a, b]) => { spot(a - 1, b + 5, 3, 11, 4, .75); });
+  o.className = 'ground'; box.querySelector('.ground')?.remove(); box.prepend(o);
+}
+export async function figure() { const c = last = await dressed(); return wearing({ idle: c }, place(file(), [0, 0, W, H])); }
 export async function portrait() {
   if (file() === 'teal-atelier' && !worn().length) return Object.fromEntries(Object.entries(MIRA).map(([k, v]) => [k, { ...v }]));   // her own painted poses
   const f = file(), [dx, dy] = FITS[f]?.face || [0, 0], z = FITS[f]?.size || 1, crop = isGown(S.look.outfit) ? [272.8 + dx - 250, 0, 500, 571] : [52 + dx, dy > 10 ? 0 : 15 + Math.min(dy, 6), 430, 491], full = await dressed(), out = {};
@@ -57,7 +68,7 @@ function living(make) {
   const update = async () => { const k = key(); if (k === at) return; const poses = await make(); if (!pup) pup = await puppet(c, poses, 'idle'); else await pup.dress(poses, 'idle'); at = k; if (key() !== at) await update(); };
   return { canvas: c, get pup() { return pup; }, async show(box) {
     if (c.parentElement !== box) box.append(c);
-    try { await (busy = (busy || Promise.resolve()).catch(() => {}).then(update)); box.classList.add('live'); $img(box, false); } catch { c.hidden = true; box.classList.remove('live'); await $img(box, true, make); }
+    try { await (busy = (busy || Promise.resolve()).catch(() => {}).then(update)); box.classList.add('live'); $img(box, false); if (this === body) shade(box); } catch { c.hidden = true; box.classList.remove('live'); await $img(box, true, make); }
     return pup;
   } };
 }

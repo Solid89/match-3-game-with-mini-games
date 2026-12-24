@@ -7,9 +7,10 @@ function show() {
   const n = achReady(); $('#treasuretabs').innerHTML = ['Collections', 'Achievements'].map((t, i) => `<button role="tab" aria-selected="${tab === i}" data-t="${i}">${t}${i && n ? `<b class="dotn">${n}</b>` : ''}</button>`).join(''); $$('#treasuretabs button').forEach(b => { b.onclick = () => { tab = +b.dataset.t; sfx.tap(); show(); $('#shelves').scrollTop = 0; }; });
   $('#about').hidden = tab === 1; const box = $('#shelves'); box.className = tab ? 'list' : 'wood';
   if (!tab) {
-    pick ??= S.treasures.at(-1) || 'pins';
+    pick ??= S.treasures.at(-1) || null;
     box.innerHTML = SETS.map(([t, l]) => `<h2><span>${t}</span><small>${l.filter(([k]) => has(k)).length} of ${l.length}</small></h2><div class="shelf">${l.map(([k, name]) => `<button data-k="${k}" class="${has(k) ? '' : 'locked'}" aria-pressed="${pick === k}" aria-label="${name}${has(k) ? '' : ', not found yet'}"><img src="img/town/${k}.webp" alt=""></button>`).join('')}</div>`).join('');
     $$('[data-k]', box).forEach(b => { b.onclick = () => { pick = b.dataset.k; sfx.tap(); const y = box.scrollTop; show(); box.scrollTop = y; $(`[data-k="${pick}"]`, box).focus({ preventScroll: true }); }; });
+    if (!pick) { $('#about>div').innerHTML = '<div class="words"><b>No treasures yet</b><p>Tap a shape on the shelf to see how to win it.</p></div>'; return; }
     const own = has(pick), at = pick in S.town; $('#about>div').innerHTML = `<div class="words"><b>${TREASURE[pick].n}</b><p>${own ? TREASURE[pick].t : `Not found yet.<br>${how(pick)}`}</p></div>${own ? `<div class="acts"><button class="mini cloth" id="put"><span>${at ? 'Move' : 'Place in town'}</span></button>${at ? '<button class="link" id="away">Put away</button>' : ''}</div>` : ''}`;
     if (own) $('#put').onclick = () => { wake(); go('map', { place: pick }); }; if (at) $('#away').onclick = () => { delete S.town[pick]; save(); sfx.swap(); show(); };
     return;

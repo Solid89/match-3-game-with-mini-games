@@ -1,17 +1,18 @@
 // A level being played: draws the board, plays the steps that rules.js returns, and handles touch, the clock and the moths.
-import { createGame, trySwap, useItem, legalMoves, addMoves, starsFor, giveUp, throwWebs, goalOf, isDone } from './rules.js';
+import { createGame, trySwap, useItem, legalMoves, addMoves, starsFor, giveUp, throwWebs, goalOf, isDone, copy } from './rules.js';
 import { LEVELS, nameOfLevel } from './levels.js';
 import { LESSONS, practice, due, act, ITEM_AT } from './lessons.js';
+import { areaOf, LOOK } from './areas.js';
 import { S, save, nextLevel } from './save.js';
 import { $, $$, calm, wait, sfx, wake, big, card, close, cardOpen, screen, define, go, setMuted } from './ui.js';
 import { face as mira } from './wear.js';
 import { won as reward } from './rewards.js'; import { track } from './track.js'; import { festWon } from './festival.js'; import { results } from './games.js';
 
-const N = 7, ITEMS = [['prism', 'Color Prism', 'Tap a piece to clear its color'], ['ripper', 'Seam Ripper', 'Tap an obstacle to snip it away'], ['puff', 'Powder Puff', 'Tap the middle of a 5 by 5 puff'], ['swap', "Tailor's Swap", 'Tap the color to change']];
-export const PICS = { light: 'town/lantern', c0: 'p0', c1: 'p1', c2: 'p2', c3: 'p3', c4: 'p4', hydra: 'hydra', lamb: 'lamb', cow: 'cow', hedge: 'hedge', web: 'web', moth: 'moth-small' };
-const LABEL = { light: 'lanterns to light', c0: 'pink flowers', c1: 'amber buttons', c2: 'teal spools', c3: 'blue drops', c4: 'purple bows', hydra: 'hydrangeas', lamb: 'lambs', cow: 'cows', hedge: 'hedges', web: 'webs', chest: 'chests', moth: 'moths' };
-const names = ['p0', 'p1', 'p2', 'p3', 'p4', 'pin0', 'pin1', 'pin2', 'pin3', 'pin4', 'hydra', 'star', 'needle', 'lamb', 'cow', 'chest1', 'chest2', 'chest3', 'hedge', 'web', 'town/lantern'], art = {};
-export const FILES = [...names, 'moth-small', 'queen', 'balloon', 'form', 'gold-star', 'fox', ...ITEMS.map(i => i[0])].map(n => `img/${n}.webp`);
+let N = 7; const ITEMS = [['prism', 'Color Prism', 'Tap a piece to clear its color'], ['ripper', 'Seam Ripper', 'Tap an obstacle to snip it away'], ['puff', 'Powder Puff', 'Tap the middle of a 5 by 5 puff'], ['swap', "Tailor's Swap", 'Tap the color to change']];
+export const PICS = { light: 'town/lantern', c0: 'p0', c1: 'p1', c2: 'p2', c3: 'p3', c4: 'p4', hydra: 'hydra', lamb: 'lamb', cow: 'cow', hedge: 'hedge', web: 'web', moth: 'moth-small', patch: 'patch', fox: 'fox', key: 'key', yarn: 'yarn', flit: 'moth-small', tick: 'clock-goal', tied: 'tie', flip: 'swap', score: 'gold-star', mkn: 'needle', mkp: 'pin0', mks: 'star' };
+const LABEL = { light: 'lanterns to light', c0: 'pink flowers', c1: 'amber buttons', c2: 'teal spools', c3: 'blue drops', c4: 'purple bows', hydra: 'hydrangeas', lamb: 'lambs', cow: 'cows', hedge: 'hedges', web: 'webs', chest: 'chests', moth: 'moths', patch: 'quilt squares', fox: 'foxes', key: 'keys', yarn: 'balls of yarn', flit: 'fluttering moths', tick: 'clocks', tied: 'stitched pieces', flip: 'turning pieces', score: 'points', mkn: 'needles to make', mkp: 'pincushions to make', mks: 'quilt stars to make' };
+const names = ['p0', 'p1', 'p2', 'p3', 'p4', 'pin0', 'pin1', 'pin2', 'pin3', 'pin4', 'hydra', 'star', 'needle', 'lamb', 'cow', 'chest1', 'chest2', 'chest3', 'hedge', 'web', 'town/lantern', 'patch', 'patch2', 'cloth0', 'cloth1', 'lock', 'yarn', 'tie', 'clock', 'key', 'moth-small', 'fox'], art = {};
+export const FILES = [...names, 'queen', 'balloon', 'form', 'gold-star', 'clock-goal', ...ITEMS.map(i => i[0])].map(n => `img/${n}.webp`);
 export const gotImage = (src, i) => { const n = src.slice(4, -5); if (names.includes(n)) art[n] = i; if (n === 'town/lantern') art.unlit = dim(i); };
 function dim(i) { const c = document.createElement('canvas'), x = c.getContext('2d'); c.width = c.height = Math.max(i.naturalWidth, i.naturalHeight); x.drawImage(i, (c.width - i.naturalWidth) / 2, (c.height - i.naturalHeight) / 2); x.globalCompositeOperation = 'source-atop'; x.fillStyle = '#33204a66'; x.fillRect(0, 0, c.width, c.height); return c; }   // a lantern before it is lit
 let L = LEVELS[1], g, busy = false, tool = null, first = null, sel = null, hint = null, lastTouch = performance.now(), sprites = new Map(), fxs = [], dots = [], texts = [], pup = null, alive = 0, drill = null, spot = null;
@@ -26,16 +27,18 @@ const back = t => 1 + 2.2 * (t - 1) ** 3 + 1.2 * (t - 1) ** 2, ease = t => 1 - (
 const drop = t => t < .72 ? (t / .72) ** 2 : 1 - .07 * Math.sin((t - .72) / .28 * Math.PI);
 function tween(s, to, ms, f = ease, delay = 0) { if (!s) return; s.tw = { from: { x: s.x, y: s.y, s: s.s, a: s.a }, to, t0: now() + delay, ms: Math.max(1, (calm ? ms * .4 : ms) * pace()), f }; live = true; }
 const xy = i => ({ x: i % N, y: Math.floor(i / N) });
+const lineOf = (dir, i) => dir % 2 ? Math.floor(i / N) : i % N, along = (dir, c, r) => dir === 1 ? { x: N - 1 - r, y: c } : dir === 2 ? { x: c, y: N - 1 - r } : dir === 3 ? { x: r, y: c } : { x: c, y: r };   // where step r of line c is, for each way of falling
 const flat = p => p.ob === 'hole' || (p.ob === 'hedge' && p.part);   // nothing to draw
 function sprite(p, i) { const s = { p, ...xy(i), s: 1, a: 1, id: p.id }; sprites.set(p.id, s); return s; }
 function draw(t) {
   requestAnimationFrame(draw); if (screen !== 'level' || !g || !W) return;
   if (!live && t - lastTouch < 6500 && !tool) return;
-  live = false; cx.clearRect(0, 0, W, W);
+  live = false; cx.clearRect(0, 0, W, W); const [T0, T1] = (LOOK[place] || LOOK.village);
   for (let i = 0; i < N * N; i++) {
     if (g.grid[i]?.ob === 'hole') continue;
-    const { x, y } = xy(i), m = C * .025; cx.beginPath(); cx.roundRect(x * C + m, y * C + m, C - 2 * m, C - 2 * m, C * .1); cx.fillStyle = (x + y) % 2 ? '#e4d8c8' : '#dccdb9'; cx.fill(); cx.strokeStyle = '#b79c7a55'; cx.lineWidth = 1; cx.stroke();
+    const { x, y } = xy(i), m = C * .025; cx.beginPath(); cx.roundRect(x * C + m, y * C + m, C - 2 * m, C - 2 * m, C * .1); cx.fillStyle = (x + y) % 2 ? T0 : T1; cx.fill(); cx.strokeStyle = '#b79c7a55'; cx.lineWidth = 1; cx.stroke();
   }
+  ground(t);
   if (!busy && !tool && !hint && !drill && !spot && t - lastTouch > 7000 && g.status === 'play' && !cardOpen()) { const m = legalMoves(g); hint = m[Math.floor(Math.random() * m.length)] || null; }
   for (const [id, s] of sprites) if (s.tw) { const { from, to, t0, ms, f } = s.tw, k = Math.min(1, Math.max(0, (t - t0) / ms)); for (const q in to) s[q] = from[q] + (to[q] - from[q]) * f(k); live = true; if (k === 1) { s.tw = null; if (s.dead) sprites.delete(id); } }
   for (const s of [...sprites.values()].sort((a, b) => !!a.dead - !!b.dead || (b.p.ob === 'hedge') - (a.p.ob === 'hedge'))) paint(s, t);
@@ -45,6 +48,19 @@ function draw(t) {
   dots = dots.filter(d => { const k = (t - d.t0) / d.ms; if (k >= 1) return false; live = true; if (k < 0) return true; cx.globalAlpha = 1 - k; cx.fillStyle = d.c; cx.beginPath(); cx.arc((d.x + d.vx * k) * C, (d.y + d.vy * k + 1.1 * k * k) * C, d.r * C * (1 - k * .5), 0, 7); cx.fill(); cx.globalAlpha = 1; return true; });
   texts = texts.filter(d => { const k = (t - d.t0) / 900; if (k >= 1) return false; live = true; cx.globalAlpha = Math.min(1, 3 - 3 * k); cx.font = `800 ${C * d.s}px Alegreya,serif`; cx.textAlign = 'center'; cx.lineJoin = 'round'; const X = Math.min(W - C * .8, Math.max(C * .8, d.x * C)), Y = Math.max(C * .5, (d.y - k * .6) * C); cx.lineWidth = C * .1; cx.strokeStyle = '#5a1638'; cx.strokeText(d.v, X, Y); cx.fillStyle = '#fff0c4'; cx.fillText(d.v, X, Y); cx.globalAlpha = 1; return true; });
 }
+// Everything that lies under the pieces: foxes, then the quilt squares on top of them, then ribbon belts
+let floor = null, foxes = [], place = 'village';
+function ground(t) {
+  for (const f of foxes) if (!f.found && art.fox) { const { x, y } = xy(f.i), h = C * 1.86, w = h * art.fox.width / art.fox.height; cx.drawImage(art.fox, (x + 1) * C - w / 2, (y + 1) * C - h / 2, w, h); }
+  floor?.forEach((n, i) => { if (!n) return; const { x, y } = xy(i), im = art[n > 1 ? 'patch2' : 'patch']; if (im) cx.drawImage(im, x * C, y * C, C, C); });
+  for (const b of L.belts || []) {
+    const mid = i => { const { x, y } = xy(i); return [(x + .5) * C, (y + .5) * C]; }; cx.lineJoin = 'round'; cx.beginPath(); b.forEach((i, j) => cx[j ? 'lineTo' : 'moveTo'](...mid(i))); cx.closePath();
+    for (const [w, c] of [[.9, '#8a5a1c'], [.84, '#a62f63'], [.62, '#c0487a']]) { cx.lineWidth = C * w; cx.strokeStyle = c; cx.stroke(); }
+    if (!calm) live = true; const k = calm ? 0 : t / 1400 % 1; cx.strokeStyle = '#ffe3a1cc'; cx.lineWidth = C * .055; cx.lineCap = 'round';
+    b.forEach((i, j) => { const [x, y] = mid(i), [u, v] = mid(b[(j + 1) % b.length]), a = Math.atan2(v - y, u - x); cx.save(); cx.translate(x + (u - x) * k, y + (v - y) * k); cx.rotate(a); for (const s of [-1, 1]) { cx.beginPath(); cx.moveTo(-C * .1, s * C * .36); cx.lineTo(C * .02, s * C * .28); cx.lineTo(-C * .1, s * C * .2); cx.stroke(); } cx.restore(); });
+  }
+}
+function badge(n, X, Y, r) { cx.drawImage(art.clock, X - r, Y - r, r * 2, r * 2); cx.fillStyle = n < 4 ? '#c3201f' : '#5a1638'; cx.font = `800 ${r * 1.05}px Alegreya,serif`; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillText(n, X, Y + r * .11); cx.textBaseline = 'alphabetic'; }
 function pips(n, max, X, Y, r) { if (max < 2) return; for (let i = 0; i < max; i++) { cx.beginPath(); cx.arc(X + (i - (max - 1) / 2) * r * 2.6, Y, r, 0, 7); cx.fillStyle = i < n ? '#ffe28c' : '#5a163866'; cx.fill(); cx.lineWidth = r * .5; cx.strokeStyle = '#5a1638'; cx.stroke(); } }
 function paint(s, t) {
   const { p } = s; if (flat(p)) return; let X = (s.x + .5) * C, Y = (s.y + .5) * C, k = s.s * C * .9, turn = 0;
@@ -53,7 +69,8 @@ function paint(s, t) {
   const only = busy ? null : drill ? drill.focus : spot?.focus; if (only) { const i = Math.round(s.y) * N + Math.round(s.x); if (!only.includes(i) && !(p.ob === 'hedge' && only.includes(p.gid))) cx.globalAlpha = .34; }
   if (tool && !busy && !drill) { const lit = tool === 'ripper' ? p.ob && p.ob !== 'lamb' : tool === 'puff' || p.k >= 0; if (!lit) cx.globalAlpha = .35; else { turn = Math.sin(t / 140 + s.x) * .03; live = true; } }
   if (s.a < 1) cx.globalAlpha *= Math.max(0, s.a);
-  if (s.top && s.y < s.top) cx.globalAlpha *= Math.max(0, 1 - (s.top - s.y) * 1.6);          // slips out from under a hedge
+  if (s.top !== undefined && !p.ob?.startsWith('hed')) { const d = s.dir || 0, r = d === 1 ? N - 1 - s.x : d === 2 ? N - 1 - s.y : d === 3 ? s.x : s.y; if (r < s.top) cx.globalAlpha *= Math.max(0, 1 - (s.top - r) * 1.6); }          // slips out from under a hedge
+  if (p.ob === 'gate') { const im = art['cloth' + p.set]; if (im) cx.drawImage(im, X - C / 2, Y - C / 2, C, C); if (s.lock && art.lock) cx.drawImage(art.lock, X - C * .42, Y - C * .42, C * .84, C * .84); cx.globalAlpha = 1; return; }
   if (p.ob === 'hedge') { X = (s.x + 1) * C; Y = (s.y + 1) * C; k = s.s * C * 1.96; }
   cx.save(); cx.translate(X + shake * C * .06, Y); cx.rotate(turn + shake * .05); k = Math.max(0, k);
   cx.fillStyle = '#4a2a1a2e'; cx.beginPath(); cx.ellipse(0, k * .43, k * .36, k * .08, 0, 0, 7); cx.fill();
@@ -62,12 +79,19 @@ function paint(s, t) {
   else if (p.ob === 'chest') { if (L.fest) put('unlit', 1.04); else put('chest' + p.max, 1.02); pips(p.hp, p.max, 0, k * .4, k * .06); }
   else if (p.ob === 'web') { put('p' + p.under, .86); put('web', 1.12); }
   else if (p.ob === 'lamb') { cx.translate(0, -Math.abs(Math.sin(t / 380 + s.x)) * k * .02); put('lamb', 1.06); if (screen === 'level') live = live || !calm; }
+  else if (p.ob === 'yarn') { cx.rotate(Math.sin(t / 700 + s.x * 2) * .1); live = live || !calm; put('yarn', 1.04); }
+  else if (p.ob === 'key') { const h = k * 1.02, w = h * art.key.width / art.key.height; cx.rotate(.32 + Math.sin(t / 500) * .05); live = live || !calm; cx.drawImage(art.key, -w / 2, -h / 2, w, h); }
+  else if (p.ob === 'flit') { cx.translate(0, Math.sin(t / 260 + s.x + s.y) * k * .05); live = live || !calm; put('moth-small', 1.16); }
   else if (p.ob) put('hydra', 1.02); else if (p.sp === 'star') put('star', 1.08); else if (p.sp === 'pin') put('pin' + p.k);
   else { put('p' + p.k, p.sp ? .9 : 1); if (p.sp) { if (p.sp === 'v') cx.rotate(Math.PI / 2); put('needle', 1.12); } }
+  if (p.tied) put('tie', 1.06);
+  if (p.alt !== undefined && !p.sp) { const r = k * .25, im = art['p' + p.alt]; cx.beginPath(); cx.arc(k * .3, k * .3, r, 0, 7); cx.fillStyle = '#fff8e8'; cx.fill(); cx.lineWidth = k * .045; cx.strokeStyle = '#a62f63'; cx.stroke(); if (im) cx.drawImage(im, k * .3 - r * .78, k * .3 - r * .78, r * 1.56, r * 1.56); }
+  if (p.t && art.clock) { const low = p.t < 4 && !calm ? 1 + Math.sin(t / 110) * .06 : 1; if (p.t < 4) live = true; badge(p.t, k * .24, k * .22, k * .33 * low); }
   cx.restore(); cx.globalAlpha = 1;
 }
 function effect(f, t) {
-  if (f.kind === 'rustle' || f.kind === 'balloon') return;
+  if ('rustle balloon sewn fox open'.includes(f.kind)) return;
+  if (f.kind === 'yarn') { effect({ ...f, kind: 'h' }, t); return effect({ ...f, kind: 'v' }, t); }
   const { x, y } = xy(f.i), X = (x + .5) * C, Y = (y + .5) * C; cx.save(); cx.globalAlpha = 1 - t * t;
   if (f.kind === 'h' || f.kind === 'v') {
     cx.translate(X, Y); if (f.kind === 'v') cx.rotate(Math.PI / 2); const d = ease(t) * W;
@@ -87,8 +111,9 @@ function setGoals() {
   const keys = L.boss ? ['moth'] : Object.keys(L.goals); $('#aims').dataset.n = keys.length;
   $('#aims ul').innerHTML = keys.map(k => `<li data-g="${k}"><img src="img/${pic(k)}.webp" alt="${label(k)} left"><b></b></li>`).join('');
 }
+const short = v => v >= 10000 ? (v / 1000).toFixed(1).replace(/\.0$/, '') + 'k' : v.toLocaleString('en-US');
 function hud(o = g) {
-  if (L.arcade) { const e = $('#nextstar b'); if (e) e.textContent = (L.stars.find(s => o.score < s) || o.score).toLocaleString('en-US'); } else for (const li of $$('#aims li')) { const k = li.dataset.g, v = k === 'moth' ? g.moths.filter(m => m.hp > 0).length : o.goals[k]; put($('b', li), v || '✓'); li.classList.toggle('done', !v); }
+  if (L.arcade) { const e = $('#nextstar b'); if (e) e.textContent = (L.stars.find(s => o.score < s) || o.score).toLocaleString('en-US'); } else for (const li of $$('#aims li')) { const k = li.dataset.g, v = k === 'moth' ? g.moths.filter(m => m.hp > 0).length : o.goals[k]; put($('b', li), v ? k === 'score' ? short(v) : v : '✓'); li.classList.toggle('done', !v); }
   if (!L.time) { put($('#moves b'), o.moves); $('#moves').classList.toggle('low', o.moves <= 5); }
   const top = L.stars[2] * 1.04; $('#track i').style.width = Math.min(100, o.score / top * 100) + '%'; $('#score b').textContent = o.score.toLocaleString('en-US'); $('#score').setAttribute('aria-label', `Score ${o.score}`);
   $$('#score>img').forEach((e, i) => { e.style.left = L.stars[i] / top * 100 + '%'; const lit = o.score >= L.stars[i]; if (lit && !e.classList.contains('lit') && shown.s) sfx.star(i); e.classList.toggle('lit', lit); }); shown.s = 1;
@@ -117,6 +142,9 @@ function fly(gone) {
     floating(`img/${pic(goalOf(p))}.webp`, X, Y, c, [{ transform: 'none' }, { transform: `translate(${(t.left - X) * .3}px,${(t.top - Y) * .6}px) scale(1.15)`, offset: .5 }, { transform: `translate(${t.left - X + (t.width - c) / 2}px,${t.top - Y + (t.width - c) / 2}px) scale(${k})` }], { duration: 560, delay: n++ * 35, easing: 'ease-in-out', fill: 'both' });
   }
 }
+function found(i) { const { X, Y, c } = boxOf(i), to = $('#aims li[data-g="fox"]')?.getBoundingClientRect(); sfx.home(); say('Found you, fox!', 'cheering'); floating('img/fox.webp', X + c * .3, Y, c * 1.5, [{ transform: 'none' }, { transform: 'scale(1.35)', offset: .35 }, { transform: to ? `translate(${to.left - X - c * .5}px,${to.top - Y}px) scale(.3)` : 'scale(.3)' }], { duration: calm ? 500 : 1100, easing: 'ease-in-out', fill: 'both' }); }
+function stitch(cells) { if (calm) return; const to = $('#aims li[data-g="patch"]:not(.done)'); cells.forEach((i, j) => { const { X, Y, c } = boxOf(i); if (!to || j > 7) return; const t = $('img', to).getBoundingClientRect(); floating('img/patch.webp', X, Y, c, [{ transform: 'none' }, { transform: `translate(${t.left - X}px,${t.top - Y}px) scale(${t.width / c}) rotate(180deg)` }], { duration: 620, delay: j * 40, easing: 'ease-in', fill: 'both' }); }); }
+function aim(d) { $('#board').dataset.dir = d || (L.wind ? 0 : ''); }                // arrows on the frame show which way things fall
 function glow(i) { const { X, Y, c } = boxOf(i); sfx.home(); floating('img/town/lantern.webp', X + c * .2, Y, c * .6, [{ transform: 'none', filter: 'brightness(1.4) drop-shadow(0 0 10px #ffc34d)' }, { transform: `translate(${c * .3}px,${-(Y + c * 3)}px)`, filter: 'brightness(1.4) drop-shadow(0 0 16px #ffc34d)' }], { duration: calm ? 900 : 2300, easing: 'cubic-bezier(.4,0,.8,.7)', fill: 'both' }); }   // lit, it floats up into the night
 function lift(i) {                                      // the balloon carries a cow up and away
   const { X, Y, c } = boxOf(i), up = -(Y + c * 5), o = { duration: calm ? 900 : 2100, easing: 'cubic-bezier(.45,0,.7,.6)', fill: 'both' }; sfx.home(); say('Up, up and home!', 'happy');
@@ -148,14 +176,15 @@ async function play(steps) {
     if (me !== alive) return; if (skip) break;
     if (st.type === 'finale') { party = 1; sfx.home(); say(st.moves ? 'Every stitch counts!' : 'Finishing touches!', 'cheering'); $('#tip').hidden = false; $('#tip').textContent = 'Tap to skip'; $('#tip').classList.add('skip'); await wait(650); continue; }
     if (party && L.time && st.type === 'swap') { left = st.moves * 4; clock(); }
-    if (st.type === 'nope') { const a = sprites.get(g.grid[st.a].id), b = sprites.get(g.grid[st.b].id), A = xy(st.a), Bq = xy(st.b); sfx.nope(); tween(a, Bq, 110); tween(b, A, 110); await beat(120); tween(a, A, 130); tween(b, Bq, 130); await beat(140); const o = g.grid[st.a].ob || g.grid[st.b].ob; if (o) say({ hydra: 'Make a match beside the purple ones', lamb: 'Clear a path down for the lamb', web: 'Make a match beside the web' }[o] || 'Make a match beside it'); else if (++misses % 3 === 0) say('Line up 3 of a kind'); continue; }
+    if (st.type === 'nope') { const a = sprites.get(g.grid[st.a].id), b = sprites.get(g.grid[st.b].id), A = xy(st.a), Bq = xy(st.b); sfx.nope(); tween(a, Bq, 110); tween(b, A, 110); await beat(120); tween(a, A, 130); tween(b, Bq, 130); await beat(140); const o = g.grid[st.a].ob || g.grid[st.b].ob; if (o) say({ gate: 'This part is locked. Find the key', key: 'Make a match beside the key', yarn: 'Make a match beside the yarn', flit: 'Make a match beside the moth', hydra: 'Make a match beside the purple ones', lamb: 'Clear a path down for the lamb', web: 'Make a match beside the web' }[o] || 'Make a match beside it'); else if (g.grid[st.a].tied || g.grid[st.b].tied) say('Stitched down! Bring matches to it'); else if (++misses % 3 === 0) say('Line up 3 of a kind'); continue; }
     if (st.type === 'swap') { sfx.swap(); st.grid.forEach((p, i) => { const s = sprites.get(p.id), q = xy(i); if (s && (s.x !== q.x || s.y !== q.y)) tween(s, q, 150); }); hud(st); await beat(160); }
     if (st.type === 'bonus') { sfx.make(); reconcile(st.grid); await beat(420); }
     if (st.type === 'web') { sfx.nope(); reconcile(st.grid); freshen(st.grid); st.grid.forEach(p => { if (p.ob === 'web') sprites.get(p.id).shake = now(); }); live = true; await beat(260); }
     if (st.type === 'clear') {
-      best = Math.max(best, st.chain); const loud = st.fx.filter(f => f.kind !== 'rustle'), boom = loud.length > 0; pup?.kick(boom ? 1.1 : .35); sfx.match(st.chain - 1 + (st.gone.length > 4 ? 1 : 0)); if (boom) { sfx.boom(); navigator.vibrate?.(25); }
+      best = Math.max(best, st.chain); const loud = st.fx.filter(f => !'rustle sewn'.includes(f.kind)), boom = loud.length > 0; pup?.kick(boom ? 1.1 : .35); sfx.match(st.chain - 1 + (st.gone.length > 4 ? 1 : 0)); if (boom) { sfx.boom(); navigator.vibrate?.(25); }
       st.fx.forEach((f, j) => fxs.push({ ...f, t0: now() + Math.min(j, 6) * 35, ms: f.kind === 'all' ? 700 : 430 }));
-      for (const f of st.fx) { if (f.kind === 'rustle') { const s = sprites.get(st.grid[f.i]?.id); if (s) s.shake = now(); } if (f.kind === 'balloon') lift(f.i); }
+      for (const f of st.fx) { if (f.kind === 'rustle') { const s = sprites.get(st.grid[f.i]?.id); if (s) s.shake = now(); } if (f.kind === 'balloon') lift(f.i); if (f.kind === 'fox') found(f.i); if (f.kind === 'open') { sfx.unlock(); say('Open sesame!', 'cheering'); } if (f.kind === 'sewn') stitch(f.cells); }
+      floor = st.floor || floor;
       if (st.fx.some(f => 'big all pin'.includes(f.kind)) && !calm) $('#board').animate([{ transform: 'none' }, { transform: 'translate(3px,-3px)' }, { transform: 'translate(-3px,2px)' }, { transform: 'none' }], 220);
       const far = loud[0] ? xy(loud[0].i) : null; let sx = 0, sy = 0;
       for (const { i, p, stays } of st.gone) { const s = sprites.get(p.id), q = xy(i), d = far ? Math.hypot(q.x - far.x, q.y - far.y) * 28 : 0; sx += q.x; sy += q.y; if (s && !stays) { s.dead = true; tween(s, { s: 0, a: .2 }, 210, t => t * t, d); } setTimeout(() => burst(i, p), d); }
@@ -165,18 +194,27 @@ async function play(steps) {
       const ids = new Set(st.grid.filter(Boolean).map(p => p.id)); for (const s of sprites.values()) if (!ids.has(s.id) && !s.dead) { s.dead = true; tween(s, { s: 0 }, 120); }
       if (st.hits?.length) strike(st.hits, st.gone); hud(st); await beat(boom ? 380 : 250);
     }
+    if (st.type === 'spark') { say('They found each other!', 'surprised'); for (const i of [st.a, st.b]) { const s = sprites.get(st.grid[i].id); if (s) { s.shake = now(); tween(s, { s: 1.18 }, 180); } } await beat(260); }
+    if (st.type === 'belt') { sfx.swap(); st.grid.forEach((p, i) => { const s = p && sprites.get(p.id), q = xy(i); if (s && (s.x !== q.x || s.y !== q.y)) tween(s, q, 260); }); await beat(280); }
+    if (st.type === 'drift') { st.grid.forEach((p, i) => { const s = p && sprites.get(p.id), q = xy(i); if (s && (s.x !== q.x || s.y !== q.y)) tween(s, q, 300); }); await beat(310); }
+    if (st.type === 'turn') { const up = st.grid.filter(p => p?.alt !== undefined).map(p => sprites.get(p.id)); up.forEach(s => tween(s, { s: .12 }, 110)); await beat(115); freshen(st.grid); up.forEach(s => tween(s, { s: 1 }, 200, back)); await beat(150); }
+    if (st.type === 'tick') { freshen(st.grid); live = true; if (st.grid.some(p => p?.t && p.t < 4)) sfx.tick(); }
+    if (st.type === 'rang') { sfx.boom(); say('Ring! Ring!', 'worried'); const s = sprites.get(st.grid[st.i].id); if (s) { s.shake = now(); tween(s, { s: 1.4 }, 300, back); } await beat(620); }
+    if (st.type === 'wind') { sfx.unlock(); aim(st.dir); say(['Falling down', 'Falling to the left', 'Falling up', 'Falling to the right'][st.dir] + '!', 'surprised'); await beat(420); }
     if (st.type === 'home') { sfx.home(); say('Home safe!', 'happy'); for (const { i, p } of st.gone) { const s = sprites.get(p.id), q = xy(i); if (s) { s.dead = true; tween(s, { y: q.y + 1.1, a: 0 }, 420, t => t * t); } } fly(st.gone); hud(st); await beat(360); }
-    if (st.type === 'fall') { let far = 0; st.grid.forEach((p, i) => { const q = xy(i); let s = sprites.get(p.id); if (!s) { s = sprite(p, i); s.y = st.from[p.id] ?? q.y; s.top = st.top[p.id] || 0; } const d = q.y - s.y; if (d) { far = Math.max(far, d); tween(s, q, 170 + d * 52, drop, q.x * 8); } }); await beat(200 + far * 48); }
+    if (st.type === 'fall') { let far = 0; st.grid.forEach((p, i) => { const q = xy(i); let s = sprites.get(p.id); if (!s) { s = sprite(p, i); if (st.from[p.id] !== undefined) { Object.assign(s, along(st.dir, lineOf(st.dir, i), st.from[p.id])); s.top = st.top[p.id] || 0; s.dir = st.dir; } } const d = Math.abs(q.y - s.y) + Math.abs(q.x - s.x); if (d) { far = Math.max(far, d); tween(s, q, 170 + d * 52, drop, lineOf(st.dir, i) * 8); } }); await beat(200 + far * 48); }
     if (st.type === 'shuffle') { say('Shuffling the basket', 'surprised'); reconcile(st.grid); st.grid.forEach((p, i) => tween(sprites.get(p.id), xy(i), 420)); await beat(480); }
   }
   if (me !== alive) return; if (party) { if (skip) { fxs = []; texts = []; } party = 0; skip = false; $('#tip').hidden = true; $('#tip').classList.remove('skip'); if (L.time) { left = 0; clock(); } }
   const boom = steps.some(s => s.fx?.some(f => 'big star all'.includes(f.kind)));
   if (best > 1 && g.status !== 'won') say(PRAISE[Math.min(best, 6)], best > 3 ? 'cheering' : boom ? 'surprised' : 'happy'); else if (g.status === 'play') { if (boom) say('Oh my!', 'surprised'); else if (!$('#say').classList.contains('on')) face(); }
-  sprites.clear(); g.grid.forEach((p, i) => sprite(p, i)); live = true;   // the rules are the truth: line up exactly
+  settle1(); live = true;   // the rules are the truth: line up exactly
   if (!drill) { S.items = { ...g.items }; keep(); } busy = false; hud(); lastTouch = now(); if (drill) return forward();
   if (queued) { const [a, b] = queued; queued = null; if (g.status === 'play' && legalMoves(g).some(m => m.includes(a) && m.includes(b))) return attempt(a, b); }
   if (g.status === 'won') { await beat(L.boss ? 900 : 500); if (me === alive) finish(); } else if (g.status === 'lost') { await beat(500); if (me === alive) lost(); } else meet();
 }
+function settle1() { sprites.clear(); g.grid.forEach((p, i) => sprite(p, i)); floor = g.floor; foxes = g.foxes || []; aim(g.dir); locks(); }
+function locks() { for (const set of [0, 1]) { const all = g.grid.flatMap((p, i) => p?.ob === 'gate' && p.set === set ? [i] : []); if (!all.length) continue; const m = all.map(xy), x = m.reduce((a, q) => a + q.x, 0) / m.length, y = m.reduce((a, q) => a + q.y, 0) / m.length, near = all.sort((a, b) => Math.hypot(xy(a).x - x, xy(a).y - y) - Math.hypot(xy(b).x - x, xy(b).y - y))[0]; sprites.get(g.grid[near].id).lock = true; } }
 function reconcile(grid) { const ids = new Set(grid.map(p => p.id)); for (const id of sprites.keys()) if (!ids.has(id)) sprites.delete(id); grid.forEach((p, i) => { if (!sprites.has(p.id)) { const s = sprite(p, i); s.s = .3; tween(s, { s: 1 }, 320, back, (i % N) * 15); } }); }
 
 /* ---------- the clock and the moths ---------- */
@@ -224,10 +262,10 @@ function strike(hits, gone) {
 let down = null;
 const cell = e => { const b = cv.getBoundingClientRect(), x = Math.floor((e.clientX - b.left) / b.width * N), y = Math.floor((e.clientY - b.top) / b.height * N); return x < 0 || y < 0 || x >= N || y >= N ? -1 : y * N + x; };
 const near = (a, b) => Math.abs(a % N - b % N) + Math.abs(Math.floor(a / N) - Math.floor(b / N)) === 1;
-const refuse = (a, b) => { const o = g.grid[a]?.ob === 'hedge' || g.grid[b]?.ob === 'hedge'; if (o) { sfx.nope(); say('Make a match beside the hedge'); } };
+const refuse = (a, b) => { const o = [a, b].map(i => g.grid[i]?.ob); if (o.includes('hedge')) { sfx.nope(); say('Make a match beside the hedge'); } else if (o.includes('gate')) { sfx.nope(); say('Locked! Match beside the key'); } };
 const attempt = (a, b) => { if (busy) { if (L.arcade && !drill) queued = [a, b]; return; } if (drill) { const w = drill.swap; if (!w || !w.includes(a) || !w.includes(b)) { sfx.nope(); return point(); } finger(false); } const s = trySwap(g, a, b); if (s.length) play(s); else refuse(a, b); };
 cv.addEventListener('pointerdown', e => {
-  wake(); lastTouch = now(); hint = null; live = true; const i = cell(e); if (i >= 0) pup?.look((i % N - 1) / 4); if (busy && L.arcade && !drill && i >= 0 && g.status === 'play') { down = { i, x: e.clientX, y: e.clientY }; sel = null; return; } if (busy || spot || i < 0 || g.status !== 'play' || g.grid[i].ob === 'hole') return;
+  wake(); lastTouch = now(); hint = null; live = true; const i = cell(e); if (i >= 0) pup?.look((i % N - N * .15) / (N * .6)); if (busy && L.arcade && !drill && i >= 0 && g.status === 'play') { down = { i, x: e.clientX, y: e.clientY }; sel = null; return; } if (busy || spot || i < 0 || g.status !== 'play' || g.grid[i].ob === 'hole') return;
   if (drill && !drill.swap) return drill.tap === i ? tapDrill() : drill.tap !== undefined && sfx.nope();
   if (tool) return useTool(i);
   if (sel !== null && near(sel, i)) { const a = sel; sel = null; down = null; attempt(a, i); return; }
@@ -271,7 +309,7 @@ function forward() {
   d.swap = s.swap || null; d.tap = s.tap; d.first = s.first; d.item = s.item || null; d.glow = glowing(s.glow, s.need?.i ?? s.tap); if (d.item) tool = null; hud();
   const cells = s.swap ? [...s.swap, ...pals(s.swap)] : s.tap !== undefined ? [s.tap, ...d.glow] : []; d.focus = [...cells, ...d.glow, ...g.grid.flatMap((p, i) => p.ob && s.swap ? [i] : [])]; coach(s.say, null, skip); point();
 }
-const pals = ([a, b]) => { const h = { ...g, grid: [...g.grid], goals: { ...g.goals }, made: { ...g.made }, moths: [] }; const c = act(h, '', { swap: [a, b] }).find(x => x.type === 'clear'); return (c?.gone || []).filter(x => !x.p.ob).map(x => x.i).filter(i => c.fx.every(f => f.kind === 'rustle') || g.grid[i].k === g.grid[a].k).slice(0, 9); };   // the pieces that will line up
+const pals = ([a, b]) => { const h = copy(g, { moths: [] }); const c = act(h, '', { swap: [a, b] }).find(x => x.type === 'clear'); return (c?.gone || []).filter(x => !x.p.ob).map(x => x.i).filter(i => c.fx.every(f => f.kind === 'rustle') || g.grid[i].k === g.grid[a].k).slice(0, 9); };   // the pieces that will line up
 function tapDrill() { const d = drill, s = LESSONS[d.key].steps[d.step], steps = act(g, d.key, s); sfx.tap(); if (!steps.length) return forward(); finger(false); tool = null; hud(); play(steps); }
 // She made something special by chance, before its lesson: stop and point it out
 function meet() {
@@ -288,10 +326,11 @@ export function book() {                               // everything she has met
 }
 
 /* ---------- cards ---------- */
-const goalRow = o => `<div class="row">${(L.boss ? [['moth', g.moths.filter(m => m.hp > 0).length]] : Object.entries(o)).map(([k, v]) => `<div><img src="img/${pic(k)}.webp" alt="${label(k)}">${v || '✓'}</div>`).join('')}</div>`;
+const goalRow = o => `<div class="row">${(L.boss ? [['moth', g.moths.filter(m => m.hp > 0).length]] : Object.entries(o)).map(([k, v]) => `<div><img src="img/${pic(k)}.webp" alt="${label(k)}">${v ? k === 'score' ? short(v) : v : '✓'}</div>`).join('')}</div>`;
 function start() {
   if (L.arcade) { say(L.time ? 'Go, go, go!' : 'Take your time', 'cheering'); return; }
-  card(`<h2>${nameOfLevel(L)}</h2><p>${L.boss ? `Chase off the moths in ${L.time} seconds` : L.time ? `Collect these in ${L.time} seconds` : `Collect these in ${L.moves} moves`}</p>${goalRow(L.goals)}<p>${L.tip || (L.hard ? 'This one is tricky. Take your time.' : 'Match 4 or more to make something special.')}</p>${big('go', 'Play')}<button class="link" id="tomap">${L.fest ? 'Back to the festival' : 'Back to the map'}</button>`);
+  const A = L.fest ? null : areaOf(L.n), arrive = A && L.n % 10 === 1; if (arrive) sfx.home();
+  card(`${arrive ? `<div class="arrive" style="background-image:url(img/place/map-${A.place}.webp)"><span class="cloth"><span>Welcome to ${A.name}</span></span></div>` : ''}<h2>${nameOfLevel(L)}${A && !arrive ? `<small>${A.name}</small>` : ''}</h2><p>${L.boss ? `Chase off the moths in ${L.time} seconds` : L.time ? `Collect these in ${L.time} seconds` : `Collect these in ${L.moves} moves`}</p>${goalRow(L.goals)}<p>${L.tip || (L.goals.score ? 'Every match earns points. Long chains earn the most.' : L.twist === 'wind' ? 'The wind turns every few moves. Watch the arrows.' : L.boss ? L.queen ? 'The Queen is back, and she brought friends!' : 'Every match knocks the first moth back.' : L.hard ? 'This one is tricky. Take your time.' : 'Match 4 or more to make something special.')}</p>${big('go', 'Play')}<button class="link" id="tomap">${L.fest ? 'Back to the festival' : 'Back to the map'}</button>`);
   $('#go').onclick = () => { wake(); close(); say(L.boss ? 'Not my dresses!' : "Let's sew!", L.boss ? 'surprised' : 'happy'); }; $('#tomap').onclick = () => { drop0(); away(); };
 }
 const drop0 = () => { S.game = null; save(); };
@@ -309,9 +348,9 @@ function bell() {                                      // the Clock Tower is ove
 function finish() { sfx.win(); alive++; (L.fest ? festWon : reward)(L, { score: g.score, stars: starsFor(g), prizes: Math.floor(g.prizes) }); }
 function lost() {
   if (L.arcade) return bell();
-  const n = g.counted ? S.losses[L.n] || 1 : (S.losses[L.n] || 0) + 1, help = n >= 3 && !g.helped, gift = n >= 5 && !g.counted; g.counted = true; S.losses[L.n] = n; if (gift) { S.items.puff++; } S.game = null; save(); sfx.lose(); face('worried');
-  const sum = o => Object.values(o).reduce((a, b) => a + b, 0), close1 = !L.boss && sum(g.goals) <= sum(L.goals) * .25;
-  card(`${help || gift ? '<img class="host" src="img/fox.webp" alt="The fox">' : ''}${help ? '<p>The fox found you something!</p>' : ''}<h2>${L.boss ? 'They got past!' : close1 ? 'So close!' : L.time ? "Time's up" : 'Out of moves'}</h2><p>${L.boss ? 'All your clothes are safe. Still to chase off:' : 'Still to collect'}</p>${goalRow(g.goals)}${help ? big('more', L.time ? '15 more seconds, free' : '5 more moves, free') : ''}${gift ? '<p>The fox left you an extra Powder Puff.</p>' : ''}${help ? '<button class="link" id="go">Try again</button>' : big('go', 'Try again')}<button class="link" id="tomap">${L.fest ? 'Back to the festival' : 'Back to the map'}</button>`);
+  const rang = g.rang, n = g.counted ? S.losses[L.n] || 1 : (S.losses[L.n] || 0) + 1, help = n >= 3 && !g.helped, gift = n >= 5 && !g.counted; g.counted = true; S.losses[L.n] = n; if (gift) { S.items.puff++; } S.game = null; save(); sfx.lose(); face('worried');
+  const sum = o => Object.values(o).reduce((a, b) => a + b, 0), close1 = !L.boss && !rang && sum(g.goals) <= sum(L.goals) * .25;
+  card(`${help || gift ? '<img class="host" src="img/fox.webp" alt="The fox">' : ''}${help ? '<p>The fox found you something!</p>' : ''}<h2>${L.boss ? 'They got past!' : close1 ? 'So close!' : g.rang ? 'The clock rang!' : L.time ? "Time's up" : 'Out of moves'}</h2><p>${L.boss ? 'All your clothes are safe. Still to chase off:' : 'Still to collect'}</p>${goalRow(g.goals)}${help ? big('more', L.time ? '15 more seconds, free' : '5 more moves, free') : ''}${gift ? '<p>The fox left you an extra Powder Puff.</p>' : ''}${help ? '<button class="link" id="go">Try again</button>' : big('go', 'Try again')}<button class="link" id="tomap">${L.fest ? 'Back to the festival' : 'Back to the map'}</button>`);
   if (help) $('#more').onclick = () => { g.helped = true; g.items = { ...S.items }; close(); const s = addMoves(g, 5); if (L.time) { left = 15; whole = Math.max(whole, 15); g.timeLeft = 15; clock(); } hud(); face(); keep(); play(s); };
   $('#go').onclick = () => { fresh(); close(); }; $('#tomap').onclick = away;
 }
@@ -320,12 +359,14 @@ function lost() {
 function keep() { if (L.practice) return; if (g.status !== 'play' || L.arcade) { save(); return; } const { level, rng, ...rest } = g; S.game = { ...rest, n: g.n, lv: L.n, left }; save(); }
 function fresh() { g = createGame(L); g.items = { ...S.items }; left = L.time || 0; whole = left; web = 0; setTool(null); load(); keep(); }
 function load() {
-  party = 0; skip = false; $('#tip').hidden = true; $('#tip').classList.remove('skip'); $('#level').classList.toggle('taught', !!drill); finger(false); spot = null; alive++; busy = false; shown = {}; sprites.clear(); fxs = []; dots = []; texts = []; g.grid.forEach((p, i) => { const s = sprite(p, i), { y } = xy(i); s.y = y - N; tween(s, { y }, 480, drop, (N - y) * 30); });
-  $('#level').dataset.area = Math.ceil(L.n / 10); $('#level h1 span').textContent = nameOfLevel(L); document.body.dataset.fest = L.fest ? 1 : ''; $('#moves span').textContent = L.time ? 'Seconds' : 'Moves'; $('#ring').toggleAttribute('hidden', !L.time); $('#ring .go').style.strokeDasharray = RING;
+  party = 0; skip = false; $('#tip').hidden = true; $('#tip').classList.remove('skip'); $('#level').classList.toggle('taught', !!drill); finger(false); spot = null; alive++; busy = false; shown = {}; sprites.clear(); fxs = []; dots = []; texts = [];
+  N = g.n; place = L.fest ? 'night' : L.arcade ? 'village' : L.practice ? place : areaOf(L.n)?.place || 'village'; const look = LOOK[place]; Object.entries({ '--b0': look[2], '--b1': look[3], '--deep': look[4] }).forEach(([k, v]) => document.body.style.setProperty(k, v)); document.body.dataset.place = L.arcade || L.fest ? '' : place; document.body.style.setProperty('--place', `url(${new URL(`img/place/${place}.webp`, document.baseURI)})`);
+  settle1(); g.grid.forEach((p, i) => { if (p.ob === 'gate') return; const s = sprites.get(p.id), { y } = xy(i); s.y = y - N; tween(s, { y }, 480, drop, (N - y) * 30); });
+  $('#level h1 span').textContent = nameOfLevel(L); document.body.dataset.fest = L.fest ? 1 : ''; $('#moves span').textContent = L.time ? 'Seconds' : 'Moves'; $('#ring').toggleAttribute('hidden', !L.time); $('#ring .go').style.strokeDasharray = RING;
   fever = hot = 0; queued = null; $('#items').hidden = !!L.arcade; $('#rush').hidden = !L.arcade; rush();
   $('#aims li b') && $('#aims ul').replaceChildren(); $('#moves b').textContent = ''; if (!drill) setGoals(); else { $('#aims>div').firstChild.data = 'Goals'; $('#aims ul').replaceChildren(); } if (L.time) clock(); setMoths(); hud(); face(); lastTouch = tick = now(); setTimeout(size);
 }
-const sound = (o, n) => o?.grid?.length === N * N && o.lv === n && o.grid.every(p => p && Number.isInteger(p.id)) && o.status === 'play' && Array.isArray(o.moths) && (LEVELS[n].time ? o.left > 0 : o.moves > 0);
+const sound = (o, n) => o?.grid?.length === LEVELS[n].size ** 2 && o.lv === n && o.dir !== undefined && o.grid.every(p => p && Number.isInteger(p.id)) && o.status === 'play' && Array.isArray(o.moths) && (LEVELS[n].time ? o.left > 0 : o.moves > 0);
 define('level', async n => {
   drill = null; $('#say').classList.remove('on');
   if (n?.drill) { mira.show($('#mira')).then(p => { pup = p; }); return begin([n.drill], () => n.from ? go('level', n.from) : go('home')); }
