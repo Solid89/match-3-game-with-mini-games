@@ -5,7 +5,6 @@ const score = k => S.arcade[k]?.best, starRow = n => `<i class="tri" role="img" 
 const LIST = [
   ['paths', 'garden', 'Garden Paths', 'Slide the blocks home', () => `${Object.keys(S.paths).length} of ${PATHS.length} gardens`],
   ['letters', 'letters', 'Secret Letters', 'Crack the number code', () => `${Object.keys(S.letters).length} of ${NOTES.length} letters`],
-  ['tramp', 'tramp', 'Trampoline', 'Bounce, flip, fly', () => score('tramp') ? `Best ${score('tramp').toLocaleString('en-US')}` : 'New'],
   ['clock', 'clock', 'Clock Tower', '60 seconds of matching', () => score('clock') ? `Best ${score('clock').toLocaleString('en-US')}` : 'New']];
 define('games', () => {
   $('#stalls').innerHTML = LIST.map(([k, pic, name, line, how]) => `<button class="stall cream" data-k="${k}"><span><img src="img/game-${pic}.webp" alt=""><b>${name}</b><em>${line}</em><small>${how()}</small>${S.arcade[k]?.stars ? starRow(S.arcade[k].stars) : ''}</span></button>`).join('');

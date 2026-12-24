@@ -175,8 +175,8 @@ test('the festival opens Friday to Sunday, and over the winter holidays', () => 
 });
 test('every treasure can be won in exactly one way, has a picture, and every achievement can be reached', () => {
   const ways = [...GR.WEEK_PRIZES, ...GR.FEST_PRIZES, ...GR.ACHIEVEMENTS.map(a => a[4]).filter(p => typeof p === 'string' && !LOOKS.includes(p))]; assert.deepEqual([...ways].sort(), Object.keys(GR.TREASURE).sort()); for (const k of ways) assert.ok(existsSync(new URL(`../img/town/${k}.webp`, import.meta.url)), k);
-  const S = blank(); for (let n = 1; n <= COUNT; n++) S.stars[n] = 3; for (let i = 0; i < 24; i++) S.paths[i] = { s: 1, t: 1 }; for (let i = 0; i < 7; i++) S.repairs[i] = 0; for (let i = 0; i < 24; i++) S.letters[i] = { s: 3, t: 1 }; S.arcade = { tramp: { stars: 3 }, clock: { stars: 3 } }; S.town = Object.fromEntries('abcdefghijkl'.split('').map((k, i) => [k, i])); const kinds = 'abcdefghi'.split(''); S.own.push(...kinds); for (const k of 'special quilt pieces chain hydra lamb cow chest web moth timed neat daily light fest flip triple patch fox key yarn tick flit'.split(' ')) S.stats[k] = 1e6;
-  GR.ACHIEVEMENTS.forEach((a, i) => { assert.ok(GR.ready(S, i, kinds), a[0]); assert.ok(!GR.ready(blank(), i, kinds), a[0]); });
+  const S = blank(); for (let n = 1; n <= COUNT; n++) S.stars[n] = 3; for (let i = 0; i < 24; i++) S.paths[i] = { s: 1, t: 1 }; for (let i = 0; i < 7; i++) S.repairs[i] = 0; for (let i = 0; i < 24; i++) S.letters[i] = { s: 3, t: 1 }; S.arcade = { clock: { stars: 3 } }; S.town = Object.fromEntries('abcdefghijkl'.split('').map((k, i) => [k, i])); const kinds = 'abcdefghi'.split(''); S.own.push(...kinds); for (const k of 'special quilt pieces chain hydra lamb cow chest web moth timed neat daily light fest flip triple patch fox key yarn tick flit'.split(' ')) S.stats[k] = 1e6;
+  GR.ACHIEVEMENTS.forEach((a, i) => { if (a[5]) return assert.ok(!GR.ready(S, i, kinds)); assert.ok(GR.ready(S, i, kinds), a[0]); assert.ok(!GR.ready(blank(), i, kinds), a[0]); });
 });
 test('festival nights: random play keeps the board whole, and lanterns are always there to light', () => { for (let n = 9001; n <= 9008; n++) for (let s = 0; s < 20; s++) { const r = rng(s * 17 + n), g = createGame(LEVELS[n], r); let k = 0; while (g.status === 'play' && k++ < 60) { const m = legalMoves(g); assert.ok(m.length); trySwap(g, ...m[Math.floor(r() * m.length)]); assert.equal(new Set(g.grid.map(p => p.id)).size, 49); if (g.goals.chest) assert.ok(g.grid.some(p => p.ob === 'chest')); } } });
 test('a save from the first version keeps everything and gains the new parts', () => { const old = blank(); for (const k of ['stats', 'daily', 'week', 'ach', 'treasures', 'town', 'fest']) delete old[k]; old.stars = { 1: 3 }; const S = heal(JSON.parse(JSON.stringify(old))); assert.deepEqual(S.stars, { 1: 3 }); assert.deepEqual(S.treasures, []); assert.deepEqual(S.stats, {}); GR.rollover(S, Date.now()); assert.equal(S.daily.goals.length, 3); const bad = heal({ ...old, daily: { goals: 4 }, week: 'x', fest: 7, treasures: null, town: 3 }); assert.equal(bad.daily, null); assert.equal(bad.fest, null); GR.rollover(bad, Date.now()); });
@@ -213,4 +213,10 @@ test('the last rush: specials go off, every move left is played, and it all coun
     rushes++; assert.equal(st.slice(f).filter(x => x.type === 'swap').length, st[f].moves); if (g.score > st[f].score) more++; let was = 0; for (const x of st) { assert.ok(x.score === undefined || x.score >= was); was = x.score ?? was; }
   }
   assert.ok(rushes > 60 && more === rushes);
+});
+
+test('a daily goal from the trampoline, now gone, becomes one she can do', () => {
+  const S = blank(), t = new Date(2027, 0, 13, 9).getTime(); GR.rollover(S, t); S.daily.goals[2].g = [2, 4, 1]; GR.rollover(S, t); assert.equal(GR.goalOfDay(S.daily.goals[2].g)[0], 'garden');
+  S.daily.goals[2].g = [2, 4, 0]; S.stats.flip = 8; GR.rollover(S, t); assert.equal(GR.goalOfDay(S.daily.goals[2].g)[0], 'flip'); assert.ok(GR.doneGoal(S, S.daily.goals[2]));   // finished ones still pay out
+  for (let d = 20000; d < 20400; d++) assert.ok(GR.goalsFor(d, 1000).every(x => GR.goalOfDay(x.g)[0] !== 'flip'));
 });

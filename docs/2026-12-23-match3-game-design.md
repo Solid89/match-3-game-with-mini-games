@@ -137,7 +137,6 @@ Ten attractions. The rules are my reading of each name and icon, so correct any 
 
 Two more get their own places:
 
-- **Trampoline**, in the back garden: tap as her feet touch the mat to go higher, tap in the air to flip. 60 seconds, or just bounce with no clock.
 - **Secret Letters**: cryptograms. 24 messages where each number stands for a letter. Wrong guesses and hints cost stars, never the puzzle.
 
 Timed games also have an untimed choice.
@@ -168,7 +167,7 @@ These run from the phone's date, so they work offline.
 1. **One playable level:** Level 24's board with real matching, specials, the four items, goals, moves and stars. Opens on a phone.
 2. **First version:** 30 levels, lamb and cow rescues, 3 moth bosses, the studio repair, wardrobe, Garden Paths, saving, offline play, Home Screen icon.
 3. **Reasons to return:** daily and weekly goals, collections, achievements, Lantern Festival.
-4. **More play:** Secret Letters, Trampoline, Clock Tower, then the other attractions.
+4. **More play:** Secret Letters, Clock Tower, then the other attractions.
 5. **More world:** the other seven rooms and yards, more levels, outfits and hairstyles.
 
 ## Art still needed
@@ -211,7 +210,7 @@ Mira does not move her mouth when she speaks (owner's choice); her words appear 
 - **Lessons:** 16 small practice boards. Mira explains, a finger shows the move, and she makes it herself. Each comes just before the first level that needs it. Items join one at a time: Seam Ripper at level 5, Powder Puff 6, Color Prism 8, Tailor's Swap 9. A special piece made by chance before its lesson is pointed out on the spot. "How to play" in Settings and on the pause card lists everything met so far, to read or practice again.
 - **Mira in a level:** she is painted down past her hips and stands behind the score bar and the board, so her picture never ends in mid-air.
 - **Hair:** every outfit has curls, head wrap, curly puff and box braids. The gowns have the low bun, loose curls, curly puff and box braids; the Iqhiya goes with the low bun.
-- **Fairground:** Garden Paths, Secret Letters, Trampoline and Clock Tower open from Games on the home screen. Each new star gives a gift, and so does the first timed round of the day. Three prizes for the town: Letter Chest, Little Trampoline, Bell Sheep.
+- **Fairground:** Garden Paths, Secret Letters and Clock Tower open from Games on the home screen. Each new star gives a gift, and so does the first timed round of the day. Three prizes for the town: Letter Chest, Little Trampoline, Bell Sheep.
 - **Studio:** every repair starts closed. Tapping one opens its three looks.
 - **Garden Paths:** a held block follows the finger any way, diagonals and corners included, and slides along whatever is in the way.
 - **Garden Paths:** a block that reaches its own gate is taken from the finger and pulled through; its gate glows while the block is held.

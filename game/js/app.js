@@ -4,7 +4,7 @@ import { S, save, pack, restore, starCount, nextLevel } from './save.js';
 import { $, $$, calm, wait, define, go, sfx, wake, card, close, big, toast, setMuted, screen } from './ui.js';
 import { LEVELS, COUNT, LANE } from './levels.js'; import { AREAS } from './areas.js';
 import { FILES, gotImage, book, dev as level } from './level.js';
-import { purse, fixed, REPAIRS } from './studio.js'; import './wardrobe.js'; import { dev as paths } from './paths.js'; import './games.js'; import { dev as letters } from './letters.js'; import { dev as tramp } from './tramp.js';
+import { purse, fixed, REPAIRS } from './studio.js'; import './wardrobe.js'; import { dev as paths } from './paths.js'; import './games.js'; import { dev as letters } from './letters.js';
 import { body, face, own, OUTFITS, HAIR, ACC, file, putOn } from './wear.js';
 import './goals.js'; import { town, placeOf } from './treasures.js'; import { festOpen, festInfo } from './festival.js'; import { goalsReady, achReady, time, track } from './track.js'; import { TREASURE } from './goals-rules.js'; import { catchUp } from './rewards.js'; catchUp();
 import { VERSION } from './version.js';
@@ -32,17 +32,17 @@ function drawMap(p) {
   art.classList.toggle('scenes', p > 0); $('#scenes').innerHTML = p ? areas.map((A, i) => `<i style="top:${(2 - i) * 100 / 3 - 3}%;z-index:${3 - i};background-image:url(img/place/map-${A.place}.webp)"></i>`).join('') : '';
   $('#thread').setAttribute('points', line(p ? spots : SPOTS.slice(0, 4))); $('#thread2').setAttribute('points', line(p ? spots : SPOTS.slice(22)));
   $('#nodes').innerHTML = areas.map((A, i) => `<span class="area cloth" style="top:${p ? (3 - i) * 100 / 3 - 1.3 : [97.4, 52.6, 31.2][i]}%"><span>${A.name}</span></span>`).join('') + spots.map(([x, y], i) => {
-    const n = first + i + 1, L = LEVELS[n], st = S.stars[n] || 0, lock = n > next; return `<button class="node${lock ? ' locked' : ''}${n === open && !st ? ' now' : ''}${L.boss ? ' boss' : ''}${n > 99 ? ' long' : ''}" style="left:${x}%;top:${y}%" data-n="${n}" ${lock ? 'disabled' : ''} aria-label="Level ${n}${lock ? ', locked' : st ? `, ${st} stars` : ''}${L.time ? ', timed' : ''}"><b>${n}</b>${L.boss ? `<img class="who" src="img/${L.queen ? 'queen' : 'moth-small'}.webp" alt="">` : L.time ? '<svg class="who clock" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 8.5v5l3 2M9.5 2.5h5"/></svg>' : ''}${st ? `<span class="pips">${[1, 2, 3].map(k => `<i class="${k <= st ? 'lit' : ''}"></i>`).join('')}</span>` : ''}</button>`;
+    const n = first + i + 1, L = LEVELS[n], st = S.stars[n] || 0, lock = n > next; return `<button class="node${lock ? ' locked' : ''}${n === open && !st ? ' now' : ''}${L.boss ? ' boss' : ''}${n > 99 ? ' long' : ''}" style="left:${x}%;top:${y}%" data-n="${n}" aria-label="Level ${n}${lock ? ', locked' : st ? `, ${st} stars` : ''}${L.time ? ', timed' : ''}"><b>${n}</b>${L.boss ? `<img class="who" src="img/${L.queen ? 'queen' : 'moth-small'}.webp" alt="">` : L.time ? '<svg class="who clock" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 8.5v5l3 2M9.5 2.5h5"/></svg>' : ''}${st ? `<span class="pips">${[1, 2, 3].map(k => `<i class="${k <= st ? 'lit' : ''}"></i>`).join('')}</span>` : ''}</button>`;
   }).join('');
-  $$('#nodes .node').forEach(b => { b.onclick = () => { wake(); sfx.tap(); go('level', +b.dataset.n); }; });
-  const far = Math.min(LAST, pageOf(open) + 1); $('#lanes b').textContent = `${first + 1} to ${first + LANE}`; $('#lanes [data-d="-1"]').disabled = !p; $('#lanes [data-d="1"]').disabled = p >= far; $('#town').hidden = p > 0;
+  $$('#nodes .node').forEach(b => { b.onclick = () => { wake(); sfx.tap(); b.classList.contains('locked') ? toast(`Win level ${next} first`) : go('level', +b.dataset.n); }; });
+  $('#lanes b').textContent = `${first + 1} to ${first + LANE}`; $('#lanes [data-d="-1"]').classList.toggle('none', !p); $('#lanes [data-d="1"]').classList.toggle('none', p >= LAST); $('#town').hidden = p > 0;
 }
 const seeSpot = (n, smooth) => { const box = $('#mapscroll'), art = $('#mapart'), [x, y] = spotsOf(page)[n - 1 - startOf(page)]; box.scrollTo({ top: art.offsetHeight * y / 100 - box.clientHeight / 2, left: art.offsetWidth * x / 100 - box.clientWidth / 2, behavior: smooth && !calm ? 'smooth' : 'auto' }); };
 function turnTo(p, end) { drawMap(p); if (!p) town(); const box = $('#mapscroll'); box.scrollTo({ top: end ? 0 : box.scrollHeight }); if (!calm) $('#mapart').animate([{ opacity: 0, transform: `translateY(${end ? -30 : 30}px)` }, { opacity: 1, transform: 'none' }], 320); }
 $$('#lanes [data-d]').forEach(b => { b.onclick = () => { wake(); sfx.swap(); turnTo(page + +b.dataset.d, b.dataset.d === '-1'); }; });
-$('#lanes .pick').onclick = () => {                      // jump to any lane reached so far
-  wake(); sfx.tap(); const far = pageOf(Math.min(nextLevel(), COUNT)); card(`<h2>Go to a lane</h2><div class="lanepick">${Array.from({ length: far + 1 }, (_, i) => { const f = startOf(i); return `<button class="cream${i === page ? ' on' : ''}" data-p="${i}"><span style="background-image:url(img/place/map-${AREAS[f / 10].place}.webp)"><b>${f + 1} to ${f + LANE}</b></span></button>`; }).join('')}</div>${big('x', 'Close')}`, { dismiss: true });
-  $('#x').onclick = close; $$('#card [data-p]').forEach(b => { b.onclick = () => { sfx.swap(); close(); turnTo(+b.dataset.p); const o = nextLevel(); if (pageOf(o) === page) seeSpot(o); }; });
+$('#lanes .pick').onclick = () => {                      // jump to any lane; the ones she has not reached yet are gray
+  wake(); sfx.tap(); const far = pageOf(Math.min(nextLevel(), COUNT)); card(`<h2>Go to a lane</h2><div class="lanepick">${Array.from({ length: LAST + 1 }, (_, i) => { const f = startOf(i); return `<button class="cream${i === page ? ' on' : ''}${i > far ? ' far' : ''}" data-p="${i}"><span style="background-image:url(img/place/map-${AREAS[f / 10].place}.webp)"><b>${f + 1} to ${f + LANE}</b></span></button>`; }).join('')}</div>${big('mine', `Back to level ${Math.min(nextLevel(), COUNT)}`)}<button class="link" id="x">Close</button>`, { dismiss: true });
+  $('#x').onclick = close; $('.lanepick .on').scrollIntoView({ block: 'center' }); $('#mine').onclick = () => { const o = Math.min(nextLevel(), COUNT); sfx.swap(); close(); turnTo(pageOf(o)); seeSpot(o); }; $$('#card [data-p]').forEach(b => { b.onclick = () => { sfx.swap(); close(); turnTo(+b.dataset.p); const o = nextLevel(); if (pageOf(o) === page) seeSpot(o); }; });
 };
 let moveOn; define('map', (arg = 0) => {
   const placing = arg?.place, won = placing ? 0 : arg, open = Math.min(nextLevel(), COUNT); $('#map .purse b').textContent = starCount(); drawMap(placing ? 0 : pageOf(won || open)); town(placing); $('#lanes').hidden = !!placing;
@@ -82,4 +82,4 @@ await loading(); await go('home'); $('#load').classList.add('gone'); setTimeout(
 navigator.storage?.persist?.().catch(() => {});           // ask the phone not to clear her progress
 // Works with no internet after the first visit. A new version downloads quietly and starts the next time the game is opened.
 if ('serviceWorker' in navigator && location.protocol.startsWith('http') && window.top === window) navigator.serviceWorker.register('sw.js').catch(() => {});
-if (location.hostname === 'localhost') window.dev = { time, track, level, paths, letters, tramp, go, S, save, unlockAll, putOn, file, body, face, get screen() { return screen; } };
+if (location.hostname === 'localhost') window.dev = { time, track, level, paths, letters, go, S, save, unlockAll, putOn, file, body, face, get screen() { return screen; } };
