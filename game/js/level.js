@@ -118,7 +118,8 @@ const PRAISE = ['', '', 'Lovely!', 'Gorgeous!', 'Stunning!', 'Show-stopper!', 'H
 let misses = 0;
 const freshen = grid => grid.forEach(p => { const s = p && sprites.get(p.id); if (s && !s.dead) s.p = p; });     // same piece, new state: a hedge with fewer leaves, a piece freed from its web
 async function play(steps) {
-  if (!steps.length) return; const me = alive; busy = true; hint = sel = null; $('#tip').hidden = true; let best = 0;
+  if (!steps.length) return; const me = alive; busy = true; S.items = { ...g.items }; keep(); hint = sel = null;   // saved at once, so closing mid-fall loses nothing
+  $('#tip').hidden = true; let best = 0;
   for (const st of steps) {
     if (me !== alive) return;
     if (st.type === 'nope') { const a = sprites.get(g.grid[st.a].id), b = sprites.get(g.grid[st.b].id), A = xy(st.a), Bq = xy(st.b); sfx.nope(); tween(a, Bq, 110); tween(b, A, 110); await wait(120); tween(a, A, 130); tween(b, Bq, 130); await wait(140); const o = g.grid[st.a].ob || g.grid[st.b].ob; if (o) say({ hydra: 'Make a match beside the purple ones', lamb: 'Clear a path down for the lamb', web: 'Make a match beside the web' }[o] || 'Make a match beside it'); else if (++misses % 3 === 0) say('Line up 3 of a kind'); continue; }
