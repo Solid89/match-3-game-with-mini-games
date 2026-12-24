@@ -167,7 +167,7 @@ function tally(g, gone, chain, fx = []) {
   let pts = 0;
   if (g.floor) sew(g, gone, fx);
   for (const { p, quiet } of gone) { if (quiet) continue; const key = goalOf(p); count(g, key); if (p.t) count(g, 'tick'); if (p.tied) count(g, 'tied'); if (p.alt !== undefined) count(g, 'flip'); pts += p.ob ? 60 : p.sp ? 60 : 20; }
-  pts *= Math.min(chain, 5); g.score += pts *= g.mult || 1; if (g.level.goals.score) g.goals.score = Math.max(0, g.level.goals.score - g.score);
+  pts *= Math.min(chain, 5); g.score += pts *= g.mult || 1;
   return { pts, hits: g.moths.length ? sting(g, gone, fx) : [] };
 }
 // Moths: every piece does 10 to the one in front, double in a big clear. Pincushions reach three moths, quilt stars all of them.
@@ -276,7 +276,7 @@ export function bestMove(g) {
 }
 function finish(g, steps) {
   if (isDone(g)) {
-    g.status = 'won';
+    g.status = 'won'; g.spared = g.level.time ? g.timeLeft ?? g.level.time : g.moves;
     if (!g.level.quiet) party(g, steps); g.moves = 0;
     snap(g, steps, 'won', { stars: starsFor(g) });
   } else {
@@ -285,7 +285,8 @@ function finish(g, steps) {
     if (!legalMoves(g).length) shuffle(g, steps);
   }
 }
-export const starsFor = g => Math.max(1, g.level.stars.filter(s => g.score >= s).length);
+// Three stars: win, use no items, and finish with moves (or seconds) to spare. Extra moves from the fox give up the third.
+export const starsOf = g => [g.status === 'won', !g.used, !g.extra && g.spared >= (g.level.spare || 0)], starsFor = g => starsOf(g).filter(Boolean).length;
 
 export function trySwap(g, a, b) {
   const steps = [];
@@ -332,7 +333,7 @@ export function useItem(g, name, i, j) {
   else if (name === 'ripper') { if (!tough(p)) return steps; }
   else if (name === 'swap') { const q = g.grid[j]; if (!q || p.k < 0 || q.k < 0 || p.k === q.k) return steps; }
   else if (name !== 'puff') return steps;
-  g.items[name]--;
+  g.items[name]--; g.used = (g.used || 0) + 1;
   if (name === 'prism') { const cells = ofColor(g, p.k); boom(g, steps, cells, [{ kind: 'star', i, cells }]); }
   if (name === 'ripper') {                                           // the whole obstacle, whatever it had left
     (p.ob === 'hedge' ? [0, 1, g.n, g.n + 1].map(d => p.gid + d) : [i]).forEach(c => { if (g.grid[c].hp) g.grid[c] = { ...g.grid[c], hp: 1 }; }); boom(g, steps, [i]);
@@ -346,7 +347,7 @@ export function useItem(g, name, i, j) {
   return steps;
 }
 
-export function addMoves(g, n) { if (g.status === 'lost') { g.moves += n; g.status = 'play'; g.rang = false; g.grid = g.grid.map(p => p?.t && p.t < 6 ? { ...p, t: 6 } : p); const s = []; if (!legalMoves(g).length) shuffle(g, s); return s; } return []; }
+export function addMoves(g, n) { if (g.status === 'lost') { g.moves += n; g.extra = true; g.status = 'play'; g.rang = false; g.grid = g.grid.map(p => p?.t && p.t < 6 ? { ...p, t: 6 } : p); const s = []; if (!legalMoves(g).length) shuffle(g, s); return s; } return []; }
 export function giveUp(g) { if (g.status === 'play') g.status = 'lost'; }        // the clock ran out, or a moth reached the clothes
 // The Moth Queen throws webs over plain pieces. Never so many that the board gets stuck.
 export function throwWebs(g, n) {

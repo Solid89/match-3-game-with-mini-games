@@ -1,4 +1,4 @@
-// Levels 1 to 20 and 30 by hand; the rest are in levels-more.js. Moves, seconds, star scores and moth health come from tuned.js, which game/test/tune.mjs works out by playing each level many times.
+// Levels 1 to 20 and 30 by hand; the rest are in levels-more.js. Moves, seconds, what the third star asks for (spare) and moth health come from tuned.js, which game/test/tune.mjs works out by playing each level many times.
 // Colors: c0 pink flower, c1 amber button, c2 teal spool, c3 blue drop, c4 purple bow.
 // Map: . any piece, # not part of the board, H hydrangea, L lamb, 1 2 3 chest (bronze, silver, gold), W web,
 // A hedge, G hedge hiding a gift, C hedge hiding a cow (all 2 by 2: mark the top left cell, leave - in the other three).
@@ -44,7 +44,7 @@ F.forEach((d, i) => { D[9001 + i] = { ...d, fest: i % 4 + 1 }; });
 D[9101] = { goals: {}, arcade: 'clock', endless: 1, timed: 1, stars: [7000, 14000, 24000] }; D[9102] = { goals: {}, arcade: 'slow', endless: 1, stars: [7000, 13000, 20000] };
 export const nameOfLevel = L => L.arcade ? 'Clock Tower' : L.practice ? 'Practice' : L.fest ? `Lanterns ${L.fest}` : `Level ${L.n}`;
 export const LEVELS = Object.fromEntries(Object.entries({ ...MORE, ...D }).map(([n, d]) => {
-  const t = TUNED[n] || {}, L = { n: +n, size: 7, stars: t.stars || [1, 5000, 8000], ...d };
+  const t = TUNED[n] || {}, L = { n: +n, size: 7, spare: t.spare || 0, ...d };
   if (d.timed || d.boss) L.time = d.time || t.time || (d.arcade ? 60 : 90); else L.moves = d.moves || t.moves || (d.arcade ? 25 : 20);
   if (d.boss) L.moths = d.boss.map(w => Math.max(40, Math.round(w * (d.unit || t.unit || 100) / 10) * 10));
   return [n, L];

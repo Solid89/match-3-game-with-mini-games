@@ -11,6 +11,11 @@ function worth(g, mv, r) {
   for (const { p } of f.gone) if (p.t) v += p.t < 4 ? 40 : 8;
   return v;
 }
+// The third star: how many moves, or seconds in steps of 5, are left over in two wins out of three
+export function spareOf(level, seed, N = 90) {
+  const left = Array.from({ length: N }, (_, s) => playOut({ ...level, quiet: 1 }, s * 13 + seed, 5, 90)).filter(r => r.won).map(r => r.spared).sort((a, b) => a - b), v = left[Math.floor(left.length / 3)] || 0;
+  return level.time ? Math.max(5, Math.floor(v / 5) * 5) : Math.max(1, v);
+}
 export function playOut(level, seed, look, cap = 400) {
   const r = rng(seed), g = createGame(level, r); let swaps = 0;
   while (g.status === 'play' && swaps < cap) {
@@ -20,5 +25,5 @@ export function playOut(level, seed, look, cap = 400) {
     if (level.webs && swaps % 4 === 0) throwWebs(g, level.webs);
     if (level.time && g.status === 'play' && swaps * PACE >= level.time) break;
   }
-  return { won: g.status === 'won', swaps, score: g.score, stars: g.status === 'won' ? starsFor(g) : 0 };
+  return { won: g.status === 'won', swaps, spared: g.spared, stars: g.status === 'won' ? starsFor(g) : 0 };
 }

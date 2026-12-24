@@ -1,5 +1,5 @@
 // A level being played: draws the board, plays the steps that rules.js returns, and handles touch, the clock and the moths.
-import { createGame, trySwap, useItem, legalMoves, addMoves, starsFor, giveUp, throwWebs, goalOf, isDone, copy } from './rules.js';
+import { createGame, trySwap, useItem, legalMoves, addMoves, starsFor, starsOf, giveUp, throwWebs, goalOf, isDone, copy } from './rules.js';
 import { LEVELS, nameOfLevel } from './levels.js';
 import { LESSONS, practice, due, act, ITEM_AT } from './lessons.js';
 import { areaOf, LOOK } from './areas.js';
@@ -9,8 +9,8 @@ import { face as mira } from './wear.js';
 import { won as reward } from './rewards.js'; import { track } from './track.js'; import { festWon } from './festival.js'; import { results } from './games.js';
 
 let N = 7; const ITEMS = [['prism', 'Color Prism', 'Tap a piece to clear its color'], ['ripper', 'Seam Ripper', 'Tap an obstacle to snip it away'], ['puff', 'Powder Puff', 'Tap the middle of a 5 by 5 puff'], ['swap', "Tailor's Swap", 'Tap the color to change']];
-export const PICS = { light: 'town/lantern', c0: 'p0', c1: 'p1', c2: 'p2', c3: 'p3', c4: 'p4', hydra: 'hydra', lamb: 'lamb', cow: 'cow', hedge: 'hedge', web: 'web', moth: 'moth-small', patch: 'patch', fox: 'fox', key: 'key', yarn: 'yarn', flit: 'moth-small', tick: 'clock-goal', tied: 'tie', flip: 'swap', score: 'gold-star', mkn: 'needle', mkp: 'pin0', mks: 'star' };
-const LABEL = { light: 'lanterns to light', c0: 'pink flowers', c1: 'amber buttons', c2: 'teal spools', c3: 'blue drops', c4: 'purple bows', hydra: 'hydrangeas', lamb: 'lambs', cow: 'cows', hedge: 'hedges', web: 'webs', chest: 'chests', moth: 'moths', patch: 'quilt squares', fox: 'foxes', key: 'keys', yarn: 'balls of yarn', flit: 'fluttering moths', tick: 'clocks', tied: 'stitched pieces', flip: 'turning pieces', score: 'points', mkn: 'needles to make', mkp: 'pincushions to make', mks: 'quilt stars to make' };
+export const PICS = { light: 'town/lantern', c0: 'p0', c1: 'p1', c2: 'p2', c3: 'p3', c4: 'p4', hydra: 'hydra', lamb: 'lamb', cow: 'cow', hedge: 'hedge', web: 'web', moth: 'moth-small', patch: 'patch', fox: 'fox', key: 'key', yarn: 'yarn', flit: 'moth-small', tick: 'clock-goal', tied: 'tie', flip: 'swap', mkn: 'needle', mkp: 'pin0', mks: 'star' };
+const LABEL = { light: 'lanterns to light', c0: 'pink flowers', c1: 'amber buttons', c2: 'teal spools', c3: 'blue drops', c4: 'purple bows', hydra: 'hydrangeas', lamb: 'lambs', cow: 'cows', hedge: 'hedges', web: 'webs', chest: 'chests', moth: 'moths', patch: 'quilt squares', fox: 'foxes', key: 'keys', yarn: 'balls of yarn', flit: 'fluttering moths', tick: 'clocks', tied: 'stitched pieces', flip: 'turning pieces', mkn: 'needles to make', mkp: 'pincushions to make', mks: 'quilt stars to make' };
 const names = ['p0', 'p1', 'p2', 'p3', 'p4', 'pin0', 'pin1', 'pin2', 'pin3', 'pin4', 'hydra', 'star', 'needle', 'lamb', 'cow', 'chest1', 'chest2', 'chest3', 'hedge', 'web', 'town/lantern', 'patch', 'patch2', 'cloth0', 'cloth1', 'lock', 'yarn', 'tie', 'clock', 'key', 'moth-small', 'fox'], art = {};
 export const FILES = [...names, 'queen', 'balloon', 'form', 'gold-star', 'clock-goal', ...ITEMS.map(i => i[0])].map(n => `img/${n}.webp`);
 export const gotImage = (src, i) => { const n = src.slice(4, -5); if (names.includes(n)) art[n] = i; if (n === 'town/lantern') art.unlit = dim(i); };
@@ -111,12 +111,19 @@ function setGoals() {
   const keys = L.boss ? ['moth'] : Object.keys(L.goals); $('#aims').dataset.n = keys.length;
   $('#aims ul').innerHTML = keys.map(k => `<li data-g="${k}"><img src="img/${pic(k)}.webp" alt="${label(k)} left"><b></b></li>`).join('');
 }
-const short = v => v >= 10000 ? (v / 1000).toFixed(1).replace(/\.0$/, '') + 'k' : v.toLocaleString('en-US');
+// What each star asks for. The third is a number of moves, or seconds on a timed level
+const spareWords = l => l.time ? `${l.spare} seconds left` : l.spare === 1 ? '1 move left' : `${l.spare} moves left`, starWords = l => ['Win', 'No items', spareWords(l)];
+function three(moves, over) {                          // the stars she can still win stay bright; the first lights up at the end
+  if (L.arcade || L.practice) return; const on = g.status === 'won' ? starsOf(g) : [false, !g.used, !g.extra && (L.time ? left : moves) >= L.spare]; if (!over) on[0] = false;
+  $$('#three li').forEach((e, i) => { if (e.classList.contains('on') === on[i]) return; e.classList.toggle('on', on[i]); if (i) e.classList.toggle('lost', !on[i]); });
+}
 function hud(o = g) {
-  if (L.arcade) { const e = $('#nextstar b'); if (e) e.textContent = (L.stars.find(s => o.score < s) || o.score).toLocaleString('en-US'); } else for (const li of $$('#aims li')) { const k = li.dataset.g, v = k === 'moth' ? g.moths.filter(m => m.hp > 0).length : o.goals[k]; put($('b', li), v ? k === 'score' ? short(v) : v : '✓'); li.classList.toggle('done', !v); }
+  if (L.arcade) { const e = $('#nextstar b'); if (e) e.textContent = (L.stars.find(s => o.score < s) || o.score).toLocaleString('en-US'); } else for (const li of $$('#aims li')) { const k = li.dataset.g, v = k === 'moth' ? g.moths.filter(m => m.hp > 0).length : o.goals[k]; put($('b', li), v || '✓'); li.classList.toggle('done', !v); }
   if (!L.time) { put($('#moves b'), o.moves); $('#moves').classList.toggle('low', o.moves <= 5); }
-  const top = L.stars[2] * 1.04; $('#track i').style.width = Math.min(100, o.score / top * 100) + '%'; $('#score b').textContent = o.score.toLocaleString('en-US'); $('#score').setAttribute('aria-label', `Score ${o.score}`);
+  three(o.moves, o === g); items0(o); if (!L.arcade) return; const top = L.stars[2] * 1.04; $('#track i').style.width = Math.min(100, o.score / top * 100) + '%'; $('#score b').textContent = o.score.toLocaleString('en-US'); $('#score').setAttribute('aria-label', `Score ${o.score}`);
   $$('#score>img').forEach((e, i) => { e.style.left = L.stars[i] / top * 100 + '%'; const lit = o.score >= L.stars[i]; if (lit && !e.classList.contains('lit') && shown.s) sfx.star(i); e.classList.toggle('lit', lit); }); shown.s = 1;
+}
+function items0(o) {
   $$('.it').forEach(b => { const k = b.dataset.k, n = o.items[k], shut = !drill && ITEM_AT[k] > nextLevel(); $('b', b).textContent = drill ? '' : shut ? 'Level ' + ITEM_AT[k] : n; b.classList.toggle('shut', shut); b.disabled = shut || !n || (!!drill && drill.item !== k && tool !== k); b.setAttribute('aria-pressed', tool === b.dataset.k); });
 }
 $('#items').innerHTML = ITEMS.map(([k, n]) => `<button class="it cloth" data-k="${k}" aria-label="${n}" aria-pressed="false"><span><img src="img/${k}.webp" alt=""></span><b></b></button>`).join('');
@@ -162,7 +169,7 @@ const freshen = grid => grid.forEach(p => { const s = p && sprites.get(p.id); if
 function tally(steps) {                                // everything one move did, for goals and achievements
   const o = {}, add = (k, n = 1) => { o[k] = (o[k] || 0) + n; }; let chain = 0; const down = new Set();
   for (const st of steps) {
-    if (st.type === 'finale') break;                   // the last rush is for the score alone
+    if (st.type === 'finale') break;                   // the last rush is only for show
     if (st.type === 'home') add('lamb', st.gone.length); if (st.type !== 'clear') continue; chain = Math.max(chain, st.chain || 0);
     for (const { p, quiet } of st.gone) if (!quiet) { const k = goalOf(p); if (k === 'c-1') continue; add(k === 'chest' && L.fest ? 'light' : k); if (k[0] === 'c' && k.length === 2) add('pieces'); }
     for (const { p } of st.made) { add('special'); if (p.sp === 'star') add('quilt'); } for (const h of st.hits || []) if (h.hp <= 0) down.add(h.id);
@@ -188,7 +195,7 @@ async function play(steps) {
       if (st.fx.some(f => 'big all pin'.includes(f.kind)) && !calm) $('#board').animate([{ transform: 'none' }, { transform: 'translate(3px,-3px)' }, { transform: 'translate(-3px,2px)' }, { transform: 'none' }], 220);
       const far = loud[0] ? xy(loud[0].i) : null; let sx = 0, sy = 0;
       for (const { i, p, stays } of st.gone) { const s = sprites.get(p.id), q = xy(i), d = far ? Math.hypot(q.x - far.x, q.y - far.y) * 28 : 0; sx += q.x; sy += q.y; if (s && !stays) { s.dead = true; tween(s, { s: 0, a: .2 }, 210, t => t * t, d); } setTimeout(() => burst(i, p), d); }
-      if (L.fest) st.gone.forEach(({ i, p }) => p.ob === 'chest' && glow(i)); freshen(st.grid); fly(st.gone); if (st.pts) texts.push({ v: '+' + st.pts, x: sx / st.gone.length + .5, y: sy / st.gone.length + .5, s: Math.min(.8, .42 + st.gone.length * .02), t0: now() });
+      if (L.fest) st.gone.forEach(({ i, p }) => p.ob === 'chest' && glow(i)); freshen(st.grid); fly(st.gone); if (st.pts && L.arcade) texts.push({ v: '+' + st.pts, x: sx / st.gone.length + .5, y: sy / st.gone.length + .5, s: Math.min(.8, .42 + st.gone.length * .02), t0: now() });
       if (L.arcade) { rush(st.gone.length); const plus = L.time ? st.made.reduce((a, { p }) => a + (p.sp === 'star' ? 3 : p.sp === 'pin' ? 2 : 1), 0) : 0; if (plus) { left += plus; whole = Math.max(whole, left); const q = xy(st.made[0].i); texts.push({ v: `+${plus} s`, x: q.x + .5, y: q.y, s: .7, t0: now() }); } }
       if (st.made.length) { sfx.make(); for (const { i, p } of st.made) { const s = sprite(p, i); s.s = 0; tween(s, { s: 1 }, 320, back, 60); } }
       const ids = new Set(st.grid.filter(Boolean).map(p => p.id)); for (const s of sprites.values()) if (!ids.has(s.id) && !s.dead) { s.dead = true; tween(s, { s: 0 }, 120); }
@@ -231,7 +238,7 @@ setInterval(() => {
 }, 100);
 function clock() {
   put($('#moves b'), Math.ceil(left)); $('#moves').classList.toggle('low', left <= 10);
-  const r = $('#ring .go'), k = Math.min(1, left / whole); r.style.strokeDashoffset = RING * (1 - k); $('#ring').dataset.c = left <= 10 ? 'red' : k < .5 ? 'gold' : 'green';
+  three(0, g.status === 'won' && !busy); const r = $('#ring .go'), k = Math.min(1, left / whole); r.style.strokeDashoffset = RING * (1 - k); $('#ring').dataset.c = left <= 10 ? 'red' : k < .5 ? 'gold' : 'green';
 }
 // Moths walk around the edge: along the top, down the right side, then back to the wardrobe in the bottom corner
 const lane = p => { const d = Math.max(-.2, p) * 3; return d <= 1 ? [d * 100, 0, 1] : d <= 2 ? [100, (d - 1) * 100, 1] : [100 - (d - 2) * 100, 100, -1]; };
@@ -326,14 +333,24 @@ export function book() {                               // everything she has met
 }
 
 /* ---------- cards ---------- */
-const goalRow = o => `<div class="row">${(L.boss ? [['moth', g.moths.filter(m => m.hp > 0).length]] : Object.entries(o)).map(([k, v]) => `<div><img src="img/${pic(k)}.webp" alt="${label(k)}">${v ? k === 'score' ? short(v) : v : '✓'}</div>`).join('')}</div>`;
+const goalRow = o => `<div class="row">${(L.boss ? [['moth', g.moths.filter(m => m.hp > 0).length]] : Object.entries(o)).map(([k, v]) => `<div><img src="img/${pic(k)}.webp" alt="${label(k)}">${v || '✓'}</div>`).join('')}</div>`;
+const asks = l => `<ul class="asks">${['Win', 'Use no items', `Finish with ${spareWords(l)}`].map(t => `<li><img src="img/gold-star.webp" alt="Star:">${t}</li>`).join('')}</ul>`;
+function newStars() {                                  // once, for anyone who played when stars came from points
+  S.seen.three = 1; save(); const row = (b, t) => `<li><img src="img/gold-star.webp" alt=""><span><b>${b}</b>${t}</span></li>`;
+  card(`<h2>New ways to win stars</h2><p>No more points! Each star asks for one thing:</p><ul class="asks tall">${row('Win', ' the level')}${row('Use no items', ' along the way')}${row('Finish early', ', with moves or seconds left')}</ul><p>You keep every star you have won.</p>${big('go', 'Lovely')}`);
+  $('#go').onclick = () => { wake(); start(); };
+}
 function start() {
   if (L.arcade) { say(L.time ? 'Go, go, go!' : 'Take your time', 'cheering'); return; }
+  if (!S.seen.three && Object.keys(S.stars).length) return newStars(); S.seen.three = 1;
   const A = L.fest ? null : areaOf(L.n), arrive = A && L.n % 10 === 1; if (arrive) sfx.home();
-  card(`${arrive ? `<div class="arrive" style="background-image:url(img/place/map-${A.place}.webp)"><span class="cloth"><span>Welcome to ${A.name}</span></span></div>` : ''}<h2>${nameOfLevel(L)}${A && !arrive ? `<small>${A.name}</small>` : ''}</h2><p>${L.boss ? `Chase off the moths in ${L.time} seconds` : L.time ? `Collect these in ${L.time} seconds` : `Collect these in ${L.moves} moves`}</p>${goalRow(L.goals)}<p>${L.tip || (L.goals.score ? 'Every match earns points. Long chains earn the most.' : L.twist === 'wind' ? 'The wind turns every few moves. Watch the arrows.' : L.boss ? L.queen ? 'The Queen is back, and she brought friends!' : 'Every match knocks the first moth back.' : L.hard ? 'This one is tricky. Take your time.' : 'Match 4 or more to make something special.')}</p>${big('go', 'Play')}<button class="link" id="tomap">${L.fest ? 'Back to the festival' : 'Back to the map'}</button>`);
+  card(`${arrive ? `<div class="arrive" style="background-image:url(img/place/map-${A.place}.webp)"><span class="cloth"><span>Welcome to ${A.name}</span></span></div>` : ''}<h2>${nameOfLevel(L)}${A && !arrive ? `<small>${A.name}</small>` : ''}</h2><p>${L.boss ? `Chase off the moths in ${L.time} seconds` : L.time ? `Collect these in ${L.time} seconds` : `Collect these in ${L.moves} moves`}</p>${goalRow(L.goals)}${asks(L)}<p>${L.tip || (L.twist === 'wind' ? 'The wind turns every few moves. Watch the arrows.' : L.boss ? L.queen ? 'The Queen is back, and she brought friends!' : 'Every match knocks the first moth back.' : L.hard ? 'This one is tricky. Take your time.' : 'Match 4 or more to make something special.')}</p>${big('go', 'Play')}<button class="link" id="tomap">${L.fest ? 'Back to the festival' : 'Back to the map'}</button>`);
   $('#go').onclick = () => { wake(); close(); say(L.boss ? 'Not my dresses!' : "Let's sew!", L.boss ? 'surprised' : 'happy'); }; $('#tomap').onclick = () => { drop0(); away(); };
 }
 const drop0 = () => { S.game = null; save(); };
+// The card after a win: each star with what it asked for
+export const starCard = (l, on, spared) => `<div class="row stars told" role="group" aria-label="${on.filter(Boolean).length} of 3 stars">${['You won', 'No items', spareWords(l)].map((t, i) => `<div><img src="img/gold-star.webp" alt="${on[i] ? 'Won:' : 'Missed:'}"><small>${t}</small></div>`).join('')}</div>`;
+export const lightStars = on => { let k = 0; $$('.stars img').forEach((e, i) => { if (on[i]) { const j = k++; setTimeout(() => { e.classList.add('lit'); sfx.star(j); }, 450 + j * 350); } }); };
 export function pause() {
   if (busy || drill || spot || cardOpen() || g.status !== 'play') return; setTool(null);
   card(`<h2>Paused</h2><div class="how"><img src="img/needle.webp" alt=""><span><b>4 in a row:</b> a needle clears a whole line</span><img src="img/pin0.webp" alt=""><span><b>L or T shape:</b> a pincushion blasts all around it</span><img src="img/star.webp" alt=""><span><b>5 in a row:</b> a quilt star clears one color</span></div>${big('go', 'Keep playing')}<button class="link" id="howto">How everything works</button><div class="links"><button class="link" id="mute"></button><button class="link" id="again">Start over</button><button class="link" id="tomap">Leave</button></div>`);
@@ -345,7 +362,7 @@ const away = () => go(L.arcade ? 'games' : L.fest ? 'festival' : 'map');
 function bell() {                                      // the Clock Tower is over
   g.status = 'over'; face('cheering'); alive++; const stars = L.stars.filter(s => g.score >= s).length, n = L.n; track({ clock: 1 }); results(L.arcade, { title: L.time ? 'Ding, ding, ding!' : 'Nicely matched!', score: g.score, stars, need: L.stars, again: () => go('level', n) });
 }
-function finish() { sfx.win(); alive++; (L.fest ? festWon : reward)(L, { score: g.score, stars: starsFor(g), prizes: Math.floor(g.prizes) }); }
+function finish() { sfx.win(); alive++; (L.fest ? festWon : reward)(L, { on: starsOf(g), spared: Math.floor(g.spared), stars: starsFor(g), prizes: Math.floor(g.prizes) }); }
 function lost() {
   if (L.arcade) return bell();
   const rang = g.rang, n = g.counted ? S.losses[L.n] || 1 : (S.losses[L.n] || 0) + 1, help = n >= 3 && !g.helped, gift = n >= 5 && !g.counted; g.counted = true; S.losses[L.n] = n; if (gift) { S.items.puff++; } S.game = null; save(); sfx.lose(); face('worried');
@@ -362,11 +379,12 @@ function load() {
   party = 0; skip = false; $('#tip').hidden = true; $('#tip').classList.remove('skip'); $('#level').classList.toggle('taught', !!drill); finger(false); spot = null; alive++; busy = false; shown = {}; sprites.clear(); fxs = []; dots = []; texts = [];
   N = g.n; place = L.fest ? 'night' : L.arcade ? 'village' : L.practice ? place : areaOf(L.n)?.place || 'village'; const look = LOOK[place]; Object.entries({ '--b0': look[2], '--b1': look[3], '--deep': look[4] }).forEach(([k, v]) => document.body.style.setProperty(k, v)); document.body.dataset.place = L.arcade || L.fest ? '' : place; document.body.style.setProperty('--place', `url(${new URL(`img/place/${place}.webp`, document.baseURI)})`);
   settle1(); g.grid.forEach((p, i) => { if (p.ob === 'gate') return; const s = sprites.get(p.id), { y } = xy(i); s.y = y - N; tween(s, { y }, 480, drop, (N - y) * 30); });
+  $('#score').classList.toggle('points', !!L.arcade); $('#three').innerHTML = L.arcade || L.practice ? '' : starWords(L).map((t, i) => `<li class="${i ? 'on' : ''}"><img src="img/gold-star.webp" alt="Star:"><span>${t}</span></li>`).join('');
   $('#level h1 span').textContent = nameOfLevel(L); document.body.dataset.fest = L.fest ? 1 : ''; $('#moves span').textContent = L.time ? 'Seconds' : 'Moves'; $('#ring').toggleAttribute('hidden', !L.time); $('#ring .go').style.strokeDasharray = RING;
   fever = hot = 0; queued = null; $('#items').hidden = !!L.arcade; $('#rush').hidden = !L.arcade; rush();
   $('#aims li b') && $('#aims ul').replaceChildren(); $('#moves b').textContent = ''; if (!drill) setGoals(); else { $('#aims>div').firstChild.data = 'Goals'; $('#aims ul').replaceChildren(); } if (L.time) clock(); setMoths(); hud(); face(); lastTouch = tick = now(); setTimeout(size);
 }
-const sound = (o, n) => o?.grid?.length === LEVELS[n].size ** 2 && o.lv === n && o.dir !== undefined && o.grid.every(p => p && Number.isInteger(p.id)) && o.status === 'play' && Array.isArray(o.moths) && (LEVELS[n].time ? o.left > 0 : o.moves > 0);
+const sound = (o, n) => o?.grid?.length === LEVELS[n].size ** 2 && o.lv === n && o.dir !== undefined && (LEVELS[n].boss || Object.keys(o.goals).join() === Object.keys(LEVELS[n].goals).join()) && o.grid.every(p => p && Number.isInteger(p.id)) && o.status === 'play' && Array.isArray(o.moths) && (LEVELS[n].time ? o.left > 0 : o.moves > 0);
 define('level', async n => {
   drill = null; $('#say').classList.remove('on');
   if (n?.drill) { mira.show($('#mira')).then(p => { pup = p; }); return begin([n.drill], () => n.from ? go('level', n.from) : go('home')); }

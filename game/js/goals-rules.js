@@ -8,7 +8,7 @@ const mix = n => { let a = n + 0x6D2B79F5 | 0; a = Math.imul(a ^ a >>> 15, a | 1
 // Saved games point at these by place, so a retired goal stays in the list with a level she can never reach.
 // counts, words, how many (early, after 10 levels, after 20), and the levels she must have won before it can appear
 export const DAILY = [
-  [['win', n => `Win ${n} levels`, [3, 4, 5], 0], ['score', n => `Score ${n.toLocaleString('en-US')} points`, [12000, 20000, 30000], 0]],
+  [['win', n => `Win ${n} levels`, [3, 4, 5], 0], ['score', n => `Score ${n.toLocaleString('en-US')} points`, [12000, 20000, 30000], Infinity], ['clean', n => `Win ${n} levels without items`, [2, 3, 4], 0]],
   [['c0', n => `Gather ${n} pink flowers`, [40, 70, 100], 0], ['c1', n => `Gather ${n} amber buttons`, [40, 70, 100], 0], ['c2', n => `Gather ${n} teal spools`, [40, 70, 100], 0], ['c3', n => `Gather ${n} blue drops`, [40, 70, 100], 0], ['c4', n => `Gather ${n} purple bows`, [40, 70, 100], 5], ['special', n => `Make ${n} special pieces`, [6, 10, 15], 2], ['hydra', n => `Pick ${n} hydrangeas`, [12, 18, 25], 3], ['quilt', n => n > 1 ? `Make ${n} quilt stars` : 'Make a quilt star', [1, 2, 3], 4]],
   [['star3', n => n > 1 ? `3 stars on ${n} levels` : 'Win a level with 3 stars', [1, 2, 3], 0], ['garden', n => n > 1 ? `Solve ${n} gardens` : 'Solve a garden', [1, 2, 3], 0], ['timed', n => n > 1 ? `Win ${n} timed levels` : 'Win a timed level', [1, 2, 3], 7], ['letter', n => n > 1 ? `Solve ${n} secret letters` : 'Solve a secret letter', [1, 2, 3], 1], ['flip', n => `Land ${n} trampoline flips`, [8, 15, 25], Infinity], ['clock', n => n > 1 ? `Play the Clock Tower ${n} times` : 'Play the Clock Tower', [1, 2, 3], 3]]];
 export const goalOfDay = ([slot, i, tier = 0]) => { const [k, words, n] = DAILY[slot][i] || DAILY[slot][0]; return [k, words(n[tier]), n[tier]]; };
@@ -22,7 +22,7 @@ export const doneGoal = (S, d) => progress(S, d) >= goalOfDay(d.g)[2];
 // A new day brings three new goals. Whatever was finished but not collected is collected for her, so nothing is ever lost. Returns gifts to hand over.
 export function rollover(S, now) {
   const day = dayOf(now), week = weekOf(day), w = S.week; if (w && !w.need) { w.need = needFrom(S.daily?.day ?? day); w.took = w.got ? 3 : 0; }   // a week begun before this version
-  S.daily?.goals.forEach(d => { if (goalOfDay(d.g)[0] === 'flip' && !d.got && !doneGoal(S, d)) d.g[1] = 1; });      // the trampoline is gone: a garden instead
+  S.daily?.goals.forEach(d => { if (goalOfDay(d.g)[0] === 'flip' && !d.got && !doneGoal(S, d)) d.g[1] = 1; if (goalOfDay(d.g)[0] === 'score' && !d.got && !doneGoal(S, d)) d.g[1] = 2; });      // the trampoline and the points are gone: a garden, or wins without items, instead
   if (S.daily?.day === day) return { items: 0, treasures: [] };
   let items = 0; const treasures = [];
   if (S.daily) for (const d of S.daily.goals) if (!d.got && doneGoal(S, d)) { d.got = true; items += 2; w.n++; S.stats.daily = (S.stats.daily || 0) + 1; }

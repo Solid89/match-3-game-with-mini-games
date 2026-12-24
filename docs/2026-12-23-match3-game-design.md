@@ -45,7 +45,7 @@ The owner's own paintings and asset pack are the art. Rules for anything new are
 - **Top left:** a large portrait of Mira. On timed levels, a timer ring drains around her: green, gold, then red for the last 10 seconds. The fox takes her place on some levels.
 - **Top middle:** the level plaque, with the goals below it.
 - **Top right:** moves left. On timed levels, seconds left.
-- **Between the goals and the board:** a score bar with three stars that light up as they are passed.
+- **Between the goals and the board:** three stars, each with what it asks for. One goes dark when it can no longer be won.
 - **Bottom:** the four items, with how many she has.
 - The level number shows on the plaque, as in the owner's Level 24 picture. **(my call: it was undecided)**
 
@@ -97,7 +97,7 @@ She starts with 3 of each. More come from goals, chests and festivals. Items nev
 - A simulated player plays every level thousands of times before it ships. Target: 60 to 85% wins on normal levels, about 45% on hard ones. **(my call)**
 - After 3 losses in a row on a level, she is offered 5 extra moves or 15 extra seconds. After 5, a free item.
 - Losing costs nothing except the win streak.
-- When the goals are done, every special on the board goes off, then each leftover move plays the best match there is (on timed levels, one for every 4 seconds left, up to 12). It all counts toward the score and stars. A tap skips to the end.
+- When the goals are done, every special on the board goes off, then each leftover move plays the best match there is (on timed levels, one for every 4 seconds left, up to 12). It is only for show, and a tap skips it. A tap skips to the end.
 - About one level in four is timed.
 
 ## Boss: the moths
@@ -113,7 +113,7 @@ Every 10th level.
 
 ## Renovating
 
-- Each win earns 1 to 3 stars, by score. Stars buy repairs. Coins buy extra decorations.
+- Each win earns 1 to 3 stars: one for winning, one for using no items, one for finishing with a few moves (or seconds) left. No points, except in the Clock Tower. Stars buy repairs. Coins buy extra decorations.
 - Eight places: sewing studio, entry, sitting room, kitchen, bedroom, dressing room, front yard, back garden.
 - Each goes from broken, to fixed, to decorated.
 - Every repair offers three finishes, and she can switch later for free.
@@ -200,7 +200,7 @@ Mira does not move her mouth when she speaks (owner's choice); her words appear 
 
 ## The first version, as built
 
-- **Levels:** `game/js/levels.js`. Moves, seconds, star scores and moth health come from `game/test/tune.mjs`, which plays every level hundreds of times and writes `tuned.js`. Casual player wins without items: about 76 to 99% on normal levels, 55 to 61% on the two hard ones (19 and 29).
+- **Levels:** `game/js/levels.js`. Moves, seconds, what the third star asks for (`spare`) and moth health come from `game/test/tune.mjs`, which plays every level hundreds of times and writes `tuned.js`. Casual player wins without items: about 76 to 99% on normal levels, 55 to 61% on the two hard ones (19 and 29).
 - **Timed levels** assume one swap every 3.3 seconds. That is a guess until real people play.
 - **Bosses:** the moths hurry so that the front one reaches the wardrobe exactly when the clock runs out.
 - **Garden Paths:** 24 gardens (from 13 on, some blocks move only one way) found by `game/test/make-paths.mjs`; each is kept only if the solver finishes it.
@@ -220,11 +220,12 @@ Mira does not move her mouth when she speaks (owner's choice); her words appear 
 
 ## A thousand levels
 
-- **Where they come from:** levels 1 to 20 and 30 are written by hand in `game/js/levels.js`. Levels 21 to 1000 are made by `game/test/make-levels.mjs`, which keeps a level only when a pretend player can finish it, and sets its moves, time, moth health and star scores. They are saved in `game/js/levels-more.js`. `MISSING=1` fills gaps, `REPEATS=1` remakes neighbors with the same shape.
+- **Where they come from:** levels 1 to 20 and 30 are written by hand in `game/js/levels.js`. Levels 21 to 1000 are made by `game/test/make-levels.mjs`, which keeps a level only when a pretend player can finish it, and sets its moves, time, moth health and what the third star asks for. They are saved in `game/js/levels-more.js`. `MISSING=1` fills gaps, `REPEATS=1` remakes neighbors with the same shape.
 - **Areas:** `game/js/areas.js` has 100 areas of ten levels, in 16 painted places, each with its own backdrop, board colors and map picture (`art/lane/place_art.py`).
 - **Boards:** 7, 8 or 9 wide, 44 shapes (`game/test/shapes.mjs`).
 - **New things:** 21 quilt squares, 31 keys and locked covers, 51 hidden foxes, 81 sewing orders, 121 ribbons, 161 yarn, 211 growing webs, 261 ticking clocks, 321 upside down, 391 two-sided pieces, 461 fluttering moths, 541 stitched-down pieces, 631 sideways, 731 changing wind. Each has a practice board.
-- **Rhythm in an area:** an easy start, timed and mixed levels, a score or fireworks level, two hard ones, and a boss every 20 levels. The Queen comes back every 100.
+- **Rhythm in an area:** an easy start, timed and mixed levels, a big gathering or fireworks level, two hard ones, and a boss every 20 levels. The Queen comes back every 100.
 - **Specials:** a new special that lands beside another sets both off.
 - **Wardrobe:** everything to wear comes from levels only, in an order where it can always be worn at once (`rewards-list.js`, tested). Achievements give items and treasures.
 - **Numbers above 9000:** 9001 to 9008 festival nights, 9101 and 9102 the Clock Tower.
+- **Third star:** `spare` is the number of moves or seconds left in two of three wins by the pretend player. `SPARE=1 node game/test/make-levels.mjs` works it out again for every level. Extra moves from the fox give up this star.

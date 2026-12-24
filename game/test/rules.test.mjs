@@ -1,5 +1,5 @@
 import test from 'node:test'; import assert from 'node:assert/strict';
-import { createGame, trySwap, useItem, findMatches, legalMoves, addMoves, throwWebs, giveUp, isDone, cellAt } from '../js/rules.js'; import { AREAS, PLACES, LOOK, NEW_AT, areaOf } from '../js/areas.js'; import { SHAPES } from './shapes.mjs';
+import { createGame, trySwap, useItem, findMatches, legalMoves, addMoves, throwWebs, giveUp, isDone, cellAt, starsOf, starsFor } from '../js/rules.js'; import { AREAS, PLACES, LOOK, NEW_AT, areaOf } from '../js/areas.js'; import { SHAPES } from './shapes.mjs';
 import { LEVELS, COUNT } from '../js/levels.js'; import { rng } from './bot.mjs'; import { PATHS } from '../js/paths-data.js'; import { solve, reach, gateFor, glide, route, occupied } from '../js/paths-rules.js'; import { read, write, restore, blank, heal, pack } from '../js/save.js'; import { PRIZE } from '../js/rewards-list.js';
 const LEVEL_24 = { n: 24, size: 7, moves: 22, goals: { c0: 20, hydra: 18 }, hydraStart: 8, hydraMax: 8, hydraChance: .1, stars: [2000, 5500, 8500], items: { prism: 3, ripper: 3, puff: 3, swap: 3 } };
 let id = 1e6;
@@ -115,7 +115,7 @@ test('the queen webs only plain pieces and always leaves a move', () => { for (l
 test('running out of time loses, and more time carries on', () => { const g = createGame(LEVELS[7], rng(1)); giveUp(g); assert.equal(g.status, 'lost'); assert.deepEqual(trySwap(g, 0, 1), []); addMoves(g, 5); assert.equal(g.status, 'play'); });
 // Plays every level badly on purpose, with items mixed in, and looks at the board after every step
 const whole = (n, games, most) => {
-  const L = LEVELS[n]; assert.ok(L.moves || L.time, `level ${n}`); assert.ok(L.stars[0] <= L.stars[1] && L.stars[1] < L.stars[2], `level ${n}: stars`); if (L.map) { assert.equal(L.map.length, L.size, `level ${n}`); assert.ok(L.map.every(q => q.length === L.size), `level ${n}`); }
+  const L = LEVELS[n]; assert.ok(L.moves || L.time, `level ${n}`); assert.ok(L.arcade ? L.stars[1] < L.stars[2] : L.spare >= 1 && L.spare < (L.moves || L.time) * .75 && (!L.time || L.spare % 5 === 0), `level ${n}: the third star`); assert.ok(!('score' in L.goals), `level ${n}`); if (L.map) { assert.equal(L.map.length, L.size, `level ${n}`); assert.ok(L.map.every(q => q.length === L.size), `level ${n}`); }
   for (let s = 0; s < games; s++) { const r = rng(s * 31 + n), g = createGame(L, r), all = L.size ** 2, still = () => g.grid.map((p, i) => p.ob === 'hole' ? i : -1).join(), holes = still(); let k = 0; assert.ok(!g.floor || g.floor.every((f, i) => !f || g.grid[i].ob !== 'hole'), `level ${n}: a quilt square nobody can reach`);
     while (g.status === 'play' && k++ < most) {
       const m = legalMoves(g); assert.ok(m.length, `level ${n} stuck`); const st = k % 9 === 0 ? useItem(g, ['prism', 'puff', 'ripper', 'swap'][k / 9 % 4], Math.floor(r() * all), Math.floor(r() * all)) : trySwap(g, ...m[Math.floor(r() * m.length)]);
@@ -209,7 +209,7 @@ test('the last rush: specials go off, every move left is played, and it all coun
   let rushes = 0, more = 0;
   for (const n of [1, 5, 9, 10, 13, 24, 31, 121, 321, 391]) for (let s = 0; s < 25; s++) {
     const L = LEVELS[n], r = rng(s * 3 + n), g = createGame(L, r); let k = 0, st = []; while (g.status === 'play' && k++ < 200) { const m = legalMoves(g); g.timeLeft = Math.max(0, (L.time || 0) - k * 3); st = trySwap(g, ...m[Math.floor(r() * m.length)]); } if (g.status !== 'won') continue;
-    const f = st.findIndex(x => x.type === 'finale'), end = st.at(-1); assert.equal(end.type, 'won'); assert.equal(end.score, g.score); assert.equal(g.moves, 0); assert.ok(!g.grid.some(p => p?.sp)); assert.equal(end.stars, L.stars.filter(x => g.score >= x).length || 1); if (f < 0) continue;
+    const f = st.findIndex(x => x.type === 'finale'), end = st.at(-1); assert.equal(end.type, 'won'); assert.equal(end.score, g.score); assert.equal(g.moves, 0); assert.ok(!g.grid.some(p => p?.sp)); assert.equal(end.stars, 2 + (g.spared >= L.spare)); if (f >= 0 && !L.time) assert.equal(st[f].moves, g.spared); if (f < 0) continue;
     rushes++; assert.equal(st.slice(f).filter(x => x.type === 'swap').length, st[f].moves); if (g.score > st[f].score) more++; let was = 0; for (const x of st) { assert.ok(x.score === undefined || x.score >= was); was = x.score ?? was; }
   }
   assert.ok(rushes > 60 && more === rushes);
@@ -219,4 +219,18 @@ test('a daily goal from the trampoline, now gone, becomes one she can do', () =>
   const S = blank(), t = new Date(2027, 0, 13, 9).getTime(); GR.rollover(S, t); S.daily.goals[2].g = [2, 4, 1]; GR.rollover(S, t); assert.equal(GR.goalOfDay(S.daily.goals[2].g)[0], 'garden');
   S.daily.goals[2].g = [2, 4, 0]; S.stats.flip = 8; GR.rollover(S, t); assert.equal(GR.goalOfDay(S.daily.goals[2].g)[0], 'flip'); assert.ok(GR.doneGoal(S, S.daily.goals[2]));   // finished ones still pay out
   for (let d = 20000; d < 20400; d++) assert.ok(GR.goalsFor(d, 1000).every(x => GR.goalOfDay(x.g)[0] !== 'flip'));
+});
+
+test('three stars: win, use no items, and finish with moves or seconds to spare', () => {
+  const near = (n, more = {}) => { const g = createGame({ ...LEVELS[n], ...more, quiet: 1 }, rng(4)); for (const k in g.goals) g.goals[k] = 0; g.moths.forEach(m => { m.hp = 1; }); return g; }, end = g => { let k = 0; while (g.status === 'play' && k++ < 30) trySwap(g, ...legalMoves(g)[0]); assert.equal(g.status, 'won'); return starsOf(g); };
+  const a = near(12); a.moves = LEVELS[12].spare + 1; assert.deepEqual(end(a), [true, true, true]); assert.equal(starsFor(a), 3);
+  const b = near(12); b.moves = LEVELS[12].spare; assert.deepEqual(end(b), [true, true, false]);
+  const c = near(12); c.goals.c2 = 99; c.items = { puff: 1 }; assert.ok(useItem(c, 'puff', 30).length); assert.equal(c.used, 1); c.goals = { hydra: 0, c2: 0 }; assert.deepEqual(end(c), [true, false, true]);
+  const d = near(12); d.status = 'lost'; addMoves(d, 40); assert.deepEqual(end(d), [true, true, false], 'free moves from the fox are not moves to spare');
+  const e = near(13); e.timeLeft = LEVELS[13].spare; assert.deepEqual(end(e), [true, true, true]); const f = near(13); f.timeLeft = LEVELS[13].spare - .1; assert.deepEqual(end(f), [true, true, false]);
+  const w = createGame(LEVELS[12], rng(1)); w.items = { ripper: 1 }; assert.equal(useItem(w, 'ripper', w.grid.findIndex(p => !p.ob)).length, 0); assert.ok(!w.used, 'a wrong target costs nothing');
+});
+test('a daily goal for points, now gone, becomes wins without items', () => {
+  const S = blank(), t = new Date(2027, 0, 13, 9).getTime(); GR.rollover(S, t); S.daily.goals[0].g = [0, 1, 1]; GR.rollover(S, t); assert.equal(GR.goalOfDay(S.daily.goals[0].g)[0], 'clean');
+  for (let d = 20000; d < 20400; d++) assert.ok(GR.goalsFor(d, 1000).every(x => GR.goalOfDay(x.g)[0] !== 'score'));
 });

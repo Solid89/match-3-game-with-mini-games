@@ -1,12 +1,12 @@
-// Works out moves, seconds, star scores and moth health: node game/test/tune.mjs [games] writes game/js/tuned.js. Uses every processor core.
+// Works out moves, seconds, what the third star asks for and moth health: node game/test/tune.mjs [games] writes game/js/tuned.js. Uses every processor core.
 import { Worker, isMainThread, workerData, parentPort } from 'node:worker_threads'; import { writeFileSync } from 'node:fs'; import { cpus } from 'node:os';
-import { LEVELS } from '../js/levels.js'; import { playOut, PACE } from './bot.mjs'; import { TUNED } from '../js/tuned.js';
+import { LEVELS } from '../js/levels.js'; import { playOut, spareOf, PACE } from './bot.mjs'; import { TUNED } from '../js/tuned.js';
 const N = +process.argv[2] || 160, q = (a, p) => a[Math.min(a.length - 1, Math.floor(a.length * p))], up = (a, b) => a - b;
 const target = n => n > 9000 ? .82 : n <= 3 ? .95 : n <= 6 ? .88 : LEVELS[n].hard ? .52 : LEVELS[n].boss ? .74 : .75;      // how often the casual player should win without items
 function tune(n) {
-  const keep = process.env.STARS && TUNED[n], L = { ...LEVELS[n], moves: 999, quiet: 1, stars: [1, 1, 1] }, o = {};     // STARS=1: only the star scores
+  const keep = process.env.STARS && TUNED[n], L = { ...LEVELS[n], moves: 999, quiet: 1 }, o = {};     // STARS=1: only the what the third star asks for
   const runs = lv => Array.from({ length: N }, (_, s) => playOut(lv, s * 7 + n, 5));
-  if (keep) { const { stars, ...rest } = keep; Object.assign(o, rest); } else if (L.boss) {                                       // time is fixed, so the moths' health is what changes
+  if (keep) { const { stars, spare, ...rest } = keep; Object.assign(o, rest); } else if (L.boss) {                                       // time is fixed, so the moths' health is what changes
     const turns = Math.floor(90 / PACE); let lo = 20, hi = 900; o.time = 90;
     for (let k = 0; k < 7; k++) { const u = (lo + hi) / 2, t = { ...L, time: 90, moths: L.boss.map(w => Math.round(w * u / 10) * 10) }; let w = 0; const M = Math.round(N / 2); for (let s = 0; s < M; s++) w += playOut(t, s * 7 + n, 5, turns + 1).won; w / M > target(n) ? lo = u : hi = u; }
     o.unit = Math.round((lo + hi) / 2);
@@ -14,9 +14,9 @@ function tune(n) {
     if (L.time) L.time = 9999; const need = runs(L).map(r => r.swaps).sort(up), m = q(need, target(n));
     if (L.time) o.time = Math.ceil(m * PACE / 5) * 5; else o.moves = Math.max(8, m);
   }
-  const F = { ...L, quiet: 0, ...o }; if (L.boss) F.moths = L.boss.map(w => Math.max(40, Math.round(w * o.unit / 10) * 10));
-  const res = runs(F), won = res.filter(r => r.won).map(r => r.score).sort(up), r100 = v => Math.round(v / 100) * 100;
-  o.stars = [Math.max(100, r100(q(won, .05) * .7)), r100(q(won, .3)), r100(q(won, .68))];
+  const F = { ...L, ...o }; if (L.boss) F.moths = L.boss.map(w => Math.max(40, Math.round(w * o.unit / 10) * 10));
+  const res = runs(F), won = res.filter(r => r.won);
+  o.spare = spareOf(F, n, N);
   const careful = keep ? 0 : Array.from({ length: 60 }, (_, s) => playOut(F, s * 11 + 5, 12)).filter(r => r.won).length / 60;
   return [n, o, Math.round(won.length / N * 100), Math.round(careful * 100)];
 }
