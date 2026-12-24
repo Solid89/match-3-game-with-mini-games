@@ -1,4 +1,5 @@
 // Patchwork Lane: loading, the street at home, the map, settings.
+import './touch.js';
 import { S, save, pack, restore, starCount, nextLevel } from './save.js';
 import { $, $$, calm, wait, define, go, sfx, wake, card, close, big, toast, setMuted, screen } from './ui.js';
 import { LEVELS, COUNT, LANE } from './levels.js'; import { AREAS } from './areas.js';
@@ -78,7 +79,6 @@ async function loading() {
   await wait(Math.max(300, 1300 - (performance.now() - t0)));   // long enough to see, never long enough to mind
 }
 await loading(); await go('home'); $('#load').classList.add('gone'); setTimeout(() => $('#load').remove(), 500);
-document.addEventListener('gesturestart', e => e.preventDefault());
 navigator.storage?.persist?.().catch(() => {});           // ask the phone not to clear her progress
 // Works with no internet after the first visit. A new version downloads quietly and starts the next time the game is opened.
 if ('serviceWorker' in navigator && location.protocol.startsWith('http') && window.top === window) navigator.serviceWorker.register('sw.js').catch(() => {});
