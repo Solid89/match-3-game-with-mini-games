@@ -1,5 +1,5 @@
 // Garden Paths: drag blocks to the gates of their color.
-import { S, save } from './save.js'; import { PATHS } from './paths-data.js'; import { reach, gateFor } from './paths-rules.js'; import { $, $$, calm, define, go, sfx, wake, card, big, close, toast } from './ui.js'; import { giveItems, itemRow } from './rewards.js'; import { track } from './track.js';
+import { S, save } from './save.js'; import { PATHS } from './paths-data.js'; import { reach, gateFor, glide, route, occupied } from './paths-rules.js'; import { $, $$, calm, define, go, sfx, wake, card, big, close, toast } from './ui.js'; import { giveItems, itemRow } from './rewards.js'; import { track } from './track.js';
 const COLOR = ['#e0557f', '#e39a2b', '#1f8a88', '#3a8fd8', '#9a4fb0'], NAME = ['pink', 'amber', 'teal', 'blue', 'purple']; let n = -1, P, bs, slides, u, done, drag = null, t0 = 0, spentMs = 0, past = [];
 const lot = $('#lot'), open = i => i === 0 || S.paths[i - 1] || S.paths[i];
 function list() {
@@ -15,7 +15,7 @@ function begin(i) {
   h += P.gates.map((g, j) => `<i class="gate ${g.side}${g.lock ? ' lock' : ''}" data-g="${j}" style="--at:${g.at};--len:${g.len};--c:${COLOR[g.k]}" role="img" aria-label="${NAME[g.k]} gate${g.lock ? ', locked' : ''}"><img src="img/p${g.k}.webp" alt="">${g.lock ? '<svg viewBox="0 0 24 24"><path d="M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3"/></svg>' : ''}</i>`).join('');
   h += bs.map((b, j) => `<button class="block" data-b="${j}" style="--x:${b.x};--y:${b.y};--bw:${b.w};--bh:${b.h};--c:${COLOR[b.k]}" aria-label="${NAME[b.k]} block${b.key ? ' with a key' : ''}"><span><img src="img/${b.key ? 'key' : 'p' + b.k}.webp" alt=""></span></button>`).join('');
   lot.innerHTML = h; $$('.block', lot).forEach(e => hook(e, +e.dataset.b)); tell(); lock();
-  if (!S.seen.paths) { S.seen.paths = 1; save(); card(`<img class="host" src="img/garden.webp" alt=""><h2>Garden Paths</h2><p>Slide each block to the gate of its own color, and the gate pulls it through.</p><div class="row"><img src="img/key.webp" alt="Key"><img src="img/gate.webp" alt="Gate"></div><p>A locked gate opens when the block with the key goes home.</p>${big('go', 'Play')}`); $('#go').onclick = () => { wake(); close(); }; }
+  if (!S.seen.paths) { S.seen.paths = 1; save(); card(`<img class="host" src="img/garden.webp" alt=""><h2>Garden Paths</h2><p>Drag each block any way you like, around corners too. Bring it to the gate of its own color and the gate pulls it through.</p><div class="row"><img src="img/key.webp" alt="Key"><img src="img/gate.webp" alt="Gate"></div><p>A locked gate opens when the block with the key goes home.</p>${big('go', 'Play')}`); $('#go').onclick = () => { wake(); close(); }; }
 }
 const tell = () => { $('#slides').textContent = slides; $('#par').textContent = P.best; $('#undo').disabled = !past.length; };
 const lock = () => { const shut = bs.some(b => b.key && !b.out); P.gates.forEach((g, j) => { if (g.lock) $(`[data-g="${j}"]`, lot).classList.toggle('lock', shut); }); };
@@ -30,12 +30,13 @@ function pull(e, b, g) {
   gate.animate([{ transform: 'none', filter: 'brightness(1)' }, { transform: 'scale(1.1)', filter: 'brightness(1.35)', offset: .35 }, { transform: 'scale(1.06)', filter: 'brightness(1.25)', offset: .75 }, { transform: 'none', filter: 'brightness(1)' }], { duration: 620 });
 }
 function hook(e, i) {
-  e.onpointerdown = v => { if (done || bs[i].out || drag) return; wake(); t0 ||= performance.now(); u = lot.clientWidth / P.w; drag = { i, id: v.pointerId, x: v.clientX, y: v.clientY, spots: reach(P, bs, i), at: [bs[i].x, bs[i].y] }; e.setPointerCapture(v.pointerId); e.classList.add('held'); $$('.gate', lot).forEach(q => q.classList.toggle('want', P.gates[+q.dataset.g].k === bs[i].k && !q.classList.contains('lock'))); };
+  e.onpointerdown = v => { if (done || bs[i].out || drag) return; wake(); t0 ||= performance.now(); u = lot.clientWidth / P.w; drag = { i, id: v.pointerId, x: v.clientX, y: v.clientY, o: occupied(P, bs, i), from: [bs[i].x, bs[i].y], pos: [bs[i].x, bs[i].y], at: [bs[i].x, bs[i].y] }; e.setPointerCapture(v.pointerId); e.classList.add('held'); $$('.gate', lot).forEach(q => q.classList.toggle('want', P.gates[+q.dataset.g].k === bs[i].k && !q.classList.contains('lock'))); };
   e.onpointermove = v => {
-    if (!drag || drag.i !== i || drag.id !== v.pointerId) return; const X = bs[i].x + (v.clientX - drag.x) / u, Y = bs[i].y + (v.clientY - drag.y) / u; let best = drag.at, d = 1e9; for (const s of drag.spots) { const k = (s[0] - X) ** 2 + (s[1] - Y) ** 2; if (k < d) { d = k; best = s; } }
-    drag.at = best; if (Math.hypot(v.clientX - drag.x, v.clientY - drag.y) > 8 && gateFor(P, bs, bs[i], ...best)) { letGo(e); drop(i, best); return; }     // close enough: its gate takes it from her
-    const free = (a, b) => drag.spots.some(s => s[0] === a && s[1] === b), lim = (v, c, f) => Math.max(c - (f(-1) ? .5 : .06), Math.min(c + (f(1) ? .5 : .06), v)), hx = lim(X, best[0], q => free(best[0] + q, best[1])), hy = lim(Y, best[1], q => free(best[0], best[1] + q));
-    Math.abs(hx - best[0]) > Math.abs(hy - best[1]) ? setAt(e, hx, best[1]) : setAt(e, best[0], hy);     // follows the finger, but never through another block
+    if (!drag || drag.i !== i || drag.id !== v.pointerId) return; const b = bs[i], want = [drag.from[0] + (v.clientX - drag.x) / u, drag.from[1] + (v.clientY - drag.y) / u]; let pos = glide(P, drag.o, b, drag.pos, want);
+    const cell = q => [Math.max(0, Math.min(P.w - b.w, Math.round(q[0]))), Math.max(0, Math.min(P.h - b.h, Math.round(q[1])))];
+    if (Math.hypot(pos[0] - want[0], pos[1] - want[1]) > .8) { const a = cell(pos), z = cell(want), way = route(P, drag.o, b, a, z); if (way) { for (const q of way) pos = glide(P, drag.o, b, pos, q); pos = glide(P, drag.o, b, pos, want); } }     // there is a way around, so it takes it
+    drag.pos = pos; const at = drag.at = cell(pos); setAt(e, ...pos);
+    if (Math.hypot(v.clientX - drag.x, v.clientY - drag.y) > 8 && Math.abs(pos[0] - at[0]) < .3 && Math.abs(pos[1] - at[1]) < .3 && gateFor(P, bs, b, ...at)) { letGo(e); drop(i, at); }     // close enough: its gate takes it from her
   };
   const up = v => { if (!drag || drag.i !== i || drag.id !== v.pointerId) return; const at = drag.at; letGo(e); drop(i, at); }; e.onpointerup = up; e.onpointercancel = up;
   e.onkeydown = v => { const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[v.key]; if (!d || done || bs[i].out) return; v.preventDefault(); t0 ||= performance.now(); const at = [bs[i].x + d[0], bs[i].y + d[1]]; if (reach(P, bs, i).some(s => s[0] === at[0] && s[1] === at[1])) drop(i, at); else sfx.nope(); };

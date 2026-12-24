@@ -16,7 +16,7 @@ export const gotImage = (src, i) => { const n = src.slice(4, -5); if (names.incl
 function dim(i) { const c = document.createElement('canvas'), x = c.getContext('2d'); c.width = c.height = Math.max(i.naturalWidth, i.naturalHeight); x.drawImage(i, (c.width - i.naturalWidth) / 2, (c.height - i.naturalHeight) / 2); x.globalCompositeOperation = 'source-atop'; x.fillStyle = '#33204a66'; x.fillRect(0, 0, c.width, c.height); return c; }   // a lantern before it is lit
 let L = LEVELS[1], g, busy = false, tool = null, first = null, sel = null, hint = null, lastTouch = performance.now(), sprites = new Map(), fxs = [], dots = [], texts = [], pup = null, alive = 0, drill = null, spot = null;
 const chestPic = () => 'chest' + ((L.map || []).join('').match(/[123]/)?.[0] || 1), pic = k => k === 'chest' ? L.fest ? PICS.light : chestPic() : PICS[k], label = k => LABEL[k === 'chest' && L.fest ? 'light' : k];
-const now = () => performance.now(), pace = () => L.arcade ? .6 : 1, beat = ms => wait(ms * pace());
+const now = () => performance.now(), pace = () => L.arcade ? .6 : party ? Math.max(.38, .8 - party++ * .012) : 1, beat = ms => wait(ms * pace());
 
 /* ---------- drawing ---------- */
 const cv = $('#board canvas'), cx = cv.getContext('2d'); let W = 0, C = 0, live = true;
@@ -128,11 +128,13 @@ function burst(i, p) { if (calm) return; const { x, y } = xy(i), c = p.ob ? { he
 
 /* ---------- playing the steps ---------- */
 const PRAISE = ['', '', 'Lovely!', 'Gorgeous!', 'Stunning!', 'Show-stopper!', 'Haute couture!'];
-let misses = 0;
+let misses = 0, party = 0, skip = false;     // party: the last rush after a win. It gets quicker, and a tap jumps to the end
+$('#level').addEventListener('pointerdown', () => { if (party) skip = true; });
 const freshen = grid => grid.forEach(p => { const s = p && sprites.get(p.id); if (s && !s.dead) s.p = p; });     // same piece, new state: a hedge with fewer leaves, a piece freed from its web
 function tally(steps) {                                // everything one move did, for goals and achievements
   const o = {}, add = (k, n = 1) => { o[k] = (o[k] || 0) + n; }; let chain = 0; const down = new Set();
   for (const st of steps) {
+    if (st.type === 'finale') break;                   // the last rush is for the score alone
     if (st.type === 'home') add('lamb', st.gone.length); if (st.type !== 'clear') continue; chain = Math.max(chain, st.chain || 0);
     for (const { p, quiet } of st.gone) if (!quiet) { const k = goalOf(p); if (k === 'c-1') continue; add(k === 'chest' && L.fest ? 'light' : k); if (k[0] === 'c' && k.length === 2) add('pieces'); }
     for (const { p } of st.made) { add('special'); if (p.sp === 'star') add('quilt'); } for (const h of st.hits || []) if (h.hp <= 0) down.add(h.id);
@@ -143,10 +145,12 @@ async function play(steps) {
   if (!steps.length) return; const me = alive; busy = true; if (L.arcade && !L.time && steps.some(s => s.type === 'swap')) cool(1); if (!drill) { S.items = { ...g.items }; keep(); tally(steps); } hint = sel = null;   // saved at once, so closing mid-fall loses nothing
   $('#tip').hidden = true; let best = 0;
   for (const st of steps) {
-    if (me !== alive) return;
+    if (me !== alive) return; if (skip) break;
+    if (st.type === 'finale') { party = 1; sfx.home(); say(st.moves ? 'Every stitch counts!' : 'Finishing touches!', 'cheering'); $('#tip').hidden = false; $('#tip').textContent = 'Tap to skip'; $('#tip').classList.add('skip'); await wait(650); continue; }
+    if (party && L.time && st.type === 'swap') { left = st.moves * 4; clock(); }
     if (st.type === 'nope') { const a = sprites.get(g.grid[st.a].id), b = sprites.get(g.grid[st.b].id), A = xy(st.a), Bq = xy(st.b); sfx.nope(); tween(a, Bq, 110); tween(b, A, 110); await beat(120); tween(a, A, 130); tween(b, Bq, 130); await beat(140); const o = g.grid[st.a].ob || g.grid[st.b].ob; if (o) say({ hydra: 'Make a match beside the purple ones', lamb: 'Clear a path down for the lamb', web: 'Make a match beside the web' }[o] || 'Make a match beside it'); else if (++misses % 3 === 0) say('Line up 3 of a kind'); continue; }
     if (st.type === 'swap') { sfx.swap(); st.grid.forEach((p, i) => { const s = sprites.get(p.id), q = xy(i); if (s && (s.x !== q.x || s.y !== q.y)) tween(s, q, 150); }); hud(st); await beat(160); }
-    if (st.type === 'bonus') { if (g.status === 'won') { say('Finishing touches!', 'cheering'); hud(st); } sfx.make(); reconcile(st.grid); await beat(420); }
+    if (st.type === 'bonus') { sfx.make(); reconcile(st.grid); await beat(420); }
     if (st.type === 'web') { sfx.nope(); reconcile(st.grid); freshen(st.grid); st.grid.forEach(p => { if (p.ob === 'web') sprites.get(p.id).shake = now(); }); live = true; await beat(260); }
     if (st.type === 'clear') {
       best = Math.max(best, st.chain); const loud = st.fx.filter(f => f.kind !== 'rustle'), boom = loud.length > 0; pup?.kick(boom ? 1.1 : .35); sfx.match(st.chain - 1 + (st.gone.length > 4 ? 1 : 0)); if (boom) { sfx.boom(); navigator.vibrate?.(25); }
@@ -165,7 +169,7 @@ async function play(steps) {
     if (st.type === 'fall') { let far = 0; st.grid.forEach((p, i) => { const q = xy(i); let s = sprites.get(p.id); if (!s) { s = sprite(p, i); s.y = st.from[p.id] ?? q.y; s.top = st.top[p.id] || 0; } const d = q.y - s.y; if (d) { far = Math.max(far, d); tween(s, q, 170 + d * 52, drop, q.x * 8); } }); await beat(200 + far * 48); }
     if (st.type === 'shuffle') { say('Shuffling the basket', 'surprised'); reconcile(st.grid); st.grid.forEach((p, i) => tween(sprites.get(p.id), xy(i), 420)); await beat(480); }
   }
-  if (me !== alive) return;
+  if (me !== alive) return; if (party) { if (skip) { fxs = []; texts = []; } party = 0; skip = false; $('#tip').hidden = true; $('#tip').classList.remove('skip'); if (L.time) { left = 0; clock(); } }
   const boom = steps.some(s => s.fx?.some(f => 'big star all'.includes(f.kind)));
   if (best > 1 && g.status !== 'won') say(PRAISE[Math.min(best, 6)], best > 3 ? 'cheering' : boom ? 'surprised' : 'happy'); else if (g.status === 'play') { if (boom) say('Oh my!', 'surprised'); else if (!$('#say').classList.contains('on')) face(); }
   sprites.clear(); g.grid.forEach((p, i) => sprite(p, i)); live = true;   // the rules are the truth: line up exactly
@@ -316,7 +320,7 @@ function lost() {
 function keep() { if (L.practice) return; if (g.status !== 'play' || L.arcade) { save(); return; } const { level, rng, ...rest } = g; S.game = { ...rest, n: g.n, lv: L.n, left }; save(); }
 function fresh() { g = createGame(L); g.items = { ...S.items }; left = L.time || 0; whole = left; web = 0; setTool(null); load(); keep(); }
 function load() {
-  $('#level').classList.toggle('taught', !!drill); finger(false); spot = null; alive++; busy = false; shown = {}; sprites.clear(); fxs = []; dots = []; texts = []; g.grid.forEach((p, i) => { const s = sprite(p, i), { y } = xy(i); s.y = y - N; tween(s, { y }, 480, drop, (N - y) * 30); });
+  party = 0; skip = false; $('#tip').hidden = true; $('#tip').classList.remove('skip'); $('#level').classList.toggle('taught', !!drill); finger(false); spot = null; alive++; busy = false; shown = {}; sprites.clear(); fxs = []; dots = []; texts = []; g.grid.forEach((p, i) => { const s = sprite(p, i), { y } = xy(i); s.y = y - N; tween(s, { y }, 480, drop, (N - y) * 30); });
   $('#level').dataset.area = Math.ceil(L.n / 10); $('#level h1 span').textContent = nameOfLevel(L); document.body.dataset.fest = L.fest ? 1 : ''; $('#moves span').textContent = L.time ? 'Seconds' : 'Moves'; $('#ring').toggleAttribute('hidden', !L.time); $('#ring .go').style.strokeDasharray = RING;
   fever = hot = 0; queued = null; $('#items').hidden = !!L.arcade; $('#rush').hidden = !L.arcade; rush();
   $('#aims li b') && $('#aims ul').replaceChildren(); $('#moves b').textContent = ''; if (!drill) setGoals(); else { $('#aims>div').firstChild.data = 'Goals'; $('#aims ul').replaceChildren(); } if (L.time) clock(); setMoths(); hud(); face(); lastTouch = tick = now(); setTimeout(size);

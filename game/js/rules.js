@@ -219,18 +219,28 @@ function shuffle(g, steps) {
 }
 
 export const isDone = g => g.level.endless ? false : g.moths.length ? g.moths.every(m => m.hp <= 0) : Object.values(g.goals).every(v => v === 0);
+// The last rush: every special on the board goes off, each move left makes the best match there is, and whatever that made goes off too
+const spare = g => g.level.time ? Math.min(Math.floor((g.timeLeft || 0) / 4), 12) : g.moves;
+function party(g, steps) {
+  const pop = () => { for (let n = 0, i; n < 40 && (i = g.grid.findIndex(p => p?.sp)) >= 0; n++) boom(g, steps, [i]); };
+  g.moves = spare(g); if (!g.moves && !g.grid.some(p => p?.sp)) return; snap(g, steps, 'finale'); pop();
+  while (g.moves > 0) { if (!legalMoves(g).length) shuffle(g, steps); const m = bestMove(g); if (!m) break; g.moves--; exchange(g, steps, ...m); }
+  pop();
+}
+export function bestMove(g) {
+  const worth = { h: 100, v: 100, pin: 160, star: 260 }; let top = -1, best = null;
+  for (const [a, b] of legalMoves(g)) {
+    const p = g.grid[a], q = g.grid[b]; let v = 0;
+    if (combo(p, q)) v = 200 + (worth[p.sp] || 0) * 2 + (worth[q.sp] || 0) * 2;
+    else { swapped(g, a, b); for (const m of findMatches(g)) { v += m.cells.length * 20 + (m.best >= 5 ? worth.star : m.cross.length ? worth.pin : m.best === 4 ? worth.h : 0); for (const i of m.cells) v += worth[g.grid[i].sp] || 0; } swapped(g, a, b); }
+    if (v > top) { top = v; best = [a, b]; }
+  }
+  return best;
+}
 function finish(g, steps) {
   if (isDone(g)) {
     g.status = 'won';
-    let left = g.level.time ? Math.min(Math.floor((g.timeLeft || 0) / 4), 12) : Math.min(g.moves, 15); if (!g.level.time) g.moves = 0;
-    if (left) {
-      const plain = g.grid.flatMap((p, i) => movable(p) && !p.sp ? [i] : []), seeds = [], made = [];
-      while (left-- && plain.length) {
-        const i = plain.splice(Math.floor(g.rng() * plain.length), 1)[0];
-        g.grid[i] = piece(g.grid[i].k, pick(g, ['h', 'v'])); seeds.push(i); made.push({ i, p: g.grid[i] });
-      }
-      snap(g, steps, 'bonus', { made }); boom(g, steps, seeds);
-    }
+    if (!g.level.quiet) party(g, steps); g.moves = 0;
     snap(g, steps, 'won', { stars: starsFor(g) });
   } else {
     if (!g.level.time && g.moves <= 0) { g.status = 'lost'; snap(g, steps, 'lost'); return; }
@@ -243,8 +253,12 @@ export function trySwap(g, a, b) {
   const steps = [];
   if (g.status !== 'play' || !neighbors(g, a).includes(b) || solid(g.grid[a]) || solid(g.grid[b])) return steps;
   if (!works(g, a, b)) { steps.push({ type: 'nope', a, b }); return steps; }
-  const p = g.grid[a], q = g.grid[b], kinds = [p.sp, q.sp];
   if (!g.level.time) g.moves--;
+  exchange(g, steps, a, b); finish(g, steps);
+  return steps;
+}
+function exchange(g, steps, a, b) {
+  const p = g.grid[a], q = g.grid[b], kinds = [p.sp, q.sp];
   swapped(g, a, b); snap(g, steps, 'swap');     // p now sits at b, q at a
   if (!combo(p, q)) settle(g, steps, [b, a]);
   else {
@@ -269,8 +283,6 @@ export function trySwap(g, a, b) {
     }
     boom(g, steps, [a, b, ...seeds], fx);
   }
-  finish(g, steps);
-  return steps;
 }
 
 // Items cost no move. A wrong target returns no steps and spends nothing.

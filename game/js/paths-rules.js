@@ -17,6 +17,29 @@ export function reach(p, blocks, i) {
   for (const [x, y] of list) for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const X = x + dx, Y = y + dy, k = Y * p.w + X; if (!seen.has(k) && fits(p, o, b, X, Y)) { seen.add(k); list.push([X, Y]); } }
   return list;
 }
+// Glides a held block toward the finger, any way at all. It slides along what is in the way and lines itself up with a gap it is pushed at.
+const SLACK = .1;
+export function glide(p, o, b, [x, y], [gx, gy]) {
+  const free = (X, Y) => { for (let j = Math.floor(Y + SLACK); j < Y + b.h - SLACK; j++) for (let i = Math.floor(X + SLACK); i < X + b.w - SLACK; i++) if (o[j * p.w + i]) return false; return true; };
+  const cap = (v, m) => Math.max(-m, Math.min(m, v)); gx = Math.max(0, Math.min(p.w - b.w, gx)); gy = Math.max(0, Math.min(p.h - b.h, gy));
+  for (let n = 0; n < 400; n++) {
+    const dx = gx - x, dy = gy - y, d = Math.hypot(dx, dy); if (d < .001) break; const k = Math.min(1, .08 / d), X = x + dx * k, Y = y + dy * k;
+    if (free(X, Y)) { x = X; y = Y; continue; }
+    const mx = cap(dx, .08), my = cap(dy, .08), goX = Math.abs(dx) > .001 && free(x + mx, y), goY = Math.abs(dy) > .001 && free(x, y + my);
+    const rx = Math.round(x), ry = Math.round(y), wide = Math.abs(dx) >= Math.abs(dy);
+    const inX = () => { if (Math.abs(dx) > .15 && Math.abs(ry - y) > .001 && free(x + mx, ry)) { y += cap(ry - y, .08); return true; } }, inY = () => { if (Math.abs(dy) > .15 && Math.abs(rx - x) > .001 && free(rx, y + my)) { x += cap(rx - x, .08); return true; } };   // a gap just beside it: ease into line
+    if (wide ? goX : goY) { wide ? x += mx : y += my; continue; } if (wide ? inX() : inY()) continue;
+    if (wide ? goY : goX) { wide ? y += my : x += mx; continue; } if (wide ? inY() : inX()) continue;
+    break;
+  }
+  return [x, y];
+}
+// The shortest way from one place to another, cell by cell, for a finger that is quicker than the block
+export function route(p, o, b, [x, y], [gx, gy]) {
+  const id = (a, c) => c * p.w + a, from = { [id(x, y)]: null }, list = [[x, y]];
+  for (const at of list) { if (at[0] === gx && at[1] === gy) { const way = []; for (let q = at; q; q = from[id(...q)]) way.unshift(q); return way; } for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const q = [at[0] + dx, at[1] + dy]; if (fits(p, o, b, ...q) && !(id(...q) in from)) { from[id(...q)] = at; list.push(q); } } }
+  return null;
+}
 export function gateFor(p, blocks, b, x, y) {
   const open = !blocks.some(q => q.key && !q.out);
   return p.gates.find(g => g.k === b.k && (!g.lock || open) && (g.side === 't' ? y === 0 : g.side === 'b' ? y + b.h === p.h : g.side === 'l' ? x === 0 : x + b.w === p.w)

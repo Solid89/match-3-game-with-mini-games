@@ -1,2 +1,2 @@
-// What each level gives the first time it is won
-export const PRIZE = { 1: 'pearl-drops', 2: 'berry-headband', 3: 'rose-evening', 4: 'silk-scarf', 6: 'golden-market', 7: 'watch-rose', 8: 'wrap', 9: 'gold-hoops', 10: 'patchwork-wrap-dress', 11: 'flower-clip', 12: 'puff', 13: 'band', 14: 'teal-jumpsuit', 15: 'gem-brooch', 16: 'braids', 17: 'plum-purse', 18: 'winter-coat', 19: 'ring-v', 20: 'umbhaco', 21: 'iqhiya', 22: 'intsimbi', 23: 'cuffs', 24: 'cable-knit', 25: 'watch-silver', 26: 'daisies', 28: 'ring-oval', 29: 'induku', 30: 'umtshakazi' };
+// Something to wear from every third level, the first time it is won. The rest of the wardrobe comes from achievements (goals-rules.js).
+export const PRIZE = { 3: 'pearl-drops', 6: 'rose-evening', 9: 'gold-hoops', 12: 'golden-market', 15: 'wrap', 18: 'patchwork-wrap-dress', 21: 'puff', 24: 'umbhaco', 27: 'iqhiya', 30: 'umtshakazi' };

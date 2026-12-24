@@ -97,7 +97,7 @@ She starts with 3 of each. More come from goals, chests and festivals. Items nev
 - A simulated player plays every level thousands of times before it ships. Target: 60 to 85% wins on normal levels, about 45% on hard ones. **(my call)**
 - After 3 losses in a row on a level, she is offered 5 extra moves or 15 extra seconds. After 5, a free item.
 - Losing costs nothing except the win streak.
-- Leftover moves turn into needles and go off for bonus points.
+- When the goals are done, every special on the board goes off, then each leftover move plays the best match there is (on timed levels, one for every 4 seconds left, up to 12). It all counts toward the score and stars. A tap skips to the end.
 - About one level in four is timed.
 
 ## Boss: the moths
@@ -206,13 +206,14 @@ Mira does not move her mouth when she speaks (owner's choice); her words appear 
 - **Bosses:** the moths hurry so that the front one reaches the wardrobe exactly when the clock runs out.
 - **Garden Paths:** 12 gardens found by `game/test/make-paths.mjs`; each is kept only if the solver finishes it.
 - **Studio:** seven repairs, 32 stars, three finishes each, switchable for free.
-- **Prizes:** `game/js/rewards-list.js`. Items also come from chests, hedges, first 3-star wins and gardens.
+- **Prizes:** `game/js/rewards-list.js`: something to wear every third level, an outfit every sixth. The other 18 pieces come from achievements. Items also come from chests, hedges, first 3-star wins and gardens.
 - **Reasons to return, as built:** three daily goals (finished ones are collected for her if she forgets), a weekly prize for 15 goals with gifts at 5 and 10, goals that grow after levels 10 and 20, 15 treasures in 3 collections with 15 places on the map, 41 achievements (most give items, six give a treasure), and a Lantern Festival of 4 nights every Friday to Sunday and from December 20 to January 3. Two sets of nights take turns.
 - **Lessons:** 16 small practice boards. Mira explains, a finger shows the move, and she makes it herself. Each comes just before the first level that needs it. Items join one at a time: Seam Ripper at level 5, Powder Puff 6, Color Prism 8, Tailor's Swap 9. A special piece made by chance before its lesson is pointed out on the spot. "How to play" in Settings and on the pause card lists everything met so far, to read or practice again.
 - **Mira in a level:** she is painted down past her hips and stands behind the score bar and the board, so her picture never ends in mid-air.
 - **Hair:** every outfit has curls, head wrap, curly puff and box braids. The gowns have the low bun, loose curls, curly puff and box braids; the Iqhiya goes with the low bun.
 - **Fairground:** Garden Paths, Secret Letters, Trampoline and Clock Tower open from Games on the home screen. Each new star gives a gift, and so does the first timed round of the day. Three prizes for the town: Letter Chest, Little Trampoline, Bell Sheep.
 - **Studio:** every repair starts closed. Tapping one opens its three looks.
+- **Garden Paths:** a held block follows the finger any way, diagonals and corners included, and slides along whatever is in the way.
 - **Garden Paths:** a block that reaches its own gate is taken from the finger and pulled through; its gate glows while the block is held.
 - **Not in yet:** coins, music, levels hosted by the fox.
 - **Trying it out:** in Settings, hold the version line for 3 seconds to unlock everything.

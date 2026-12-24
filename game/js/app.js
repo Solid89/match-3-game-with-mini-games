@@ -5,7 +5,7 @@ import { LEVELS, COUNT, AREAS } from './levels.js';
 import { FILES, gotImage, book, dev as level } from './level.js';
 import { purse, fixed, REPAIRS } from './studio.js'; import './wardrobe.js'; import { dev as paths } from './paths.js'; import './games.js'; import { dev as letters } from './letters.js'; import { dev as tramp } from './tramp.js';
 import { body, face, own, OUTFITS, HAIR, ACC, file, putOn } from './wear.js';
-import './goals.js'; import { town, placeOf } from './treasures.js'; import { festOpen, festInfo } from './festival.js'; import { goalsReady, achReady, time, track } from './track.js'; import { TREASURE } from './goals-rules.js';
+import './goals.js'; import { town, placeOf } from './treasures.js'; import { festOpen, festInfo } from './festival.js'; import { goalsReady, achReady, time, track } from './track.js'; import { TREASURE } from './goals-rules.js'; import { catchUp } from './rewards.js'; catchUp();
 import { VERSION } from './version.js';
 
 /* ---------- home ---------- */

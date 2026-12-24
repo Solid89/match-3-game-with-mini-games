@@ -1,6 +1,6 @@
 import test from 'node:test'; import assert from 'node:assert/strict';
 import { createGame, trySwap, useItem, findMatches, legalMoves, addMoves, throwWebs, giveUp } from '../js/rules.js';
-import { LEVELS, COUNT } from '../js/levels.js'; import { rng } from './bot.mjs'; import { PATHS } from '../js/paths-data.js'; import { solve, reach, gateFor } from '../js/paths-rules.js'; import { read, write, restore, blank, heal, pack } from '../js/save.js'; import { PRIZE } from '../js/rewards-list.js';
+import { LEVELS, COUNT } from '../js/levels.js'; import { rng } from './bot.mjs'; import { PATHS } from '../js/paths-data.js'; import { solve, reach, gateFor, glide, route, occupied } from '../js/paths-rules.js'; import { read, write, restore, blank, heal, pack } from '../js/save.js'; import { PRIZE } from '../js/rewards-list.js';
 const LEVEL_24 = { n: 24, size: 7, moves: 22, goals: { c0: 20, hydra: 18 }, hydraStart: 8, hydraMax: 8, hydraChance: .1, stars: [2000, 5500, 8500], items: { prism: 3, ripper: 3, puff: 3, swap: 3 } };
 let id = 1e6;
 // Letters: 0-4 pieces, H hydrangea, a-e horizontal needles, p-t pincushions, * quilt star
@@ -132,6 +132,8 @@ test('saving: two copies, the newest healthy one wins, and a backup comes back w
   m['lane-a'] = m['lane-a'].slice(0, -9); assert.deepEqual(read(ls).stars, { 1: 3 }); m['lane-b'] = 'nonsense'; assert.deepEqual(read(ls).stars, {}); assert.deepEqual(heal({ stars: null, items: { puff: -4 }, own: 5 }).items.puff, 0);
   assert.equal(restore('nope'), false); assert.equal(restore(pack({ ...blank(), stars: { 5: 2 } })), true);
 });
+const LOOKS = 'rose-evening golden-market patchwork-wrap-dress teal-jumpsuit winter-coat cable-knit umbhaco umtshakazi wrap puff braids pearl-drops gold-hoops daisies berry-headband flower-clip silk-scarf gem-brooch plum-purse watch-rose watch-silver band ring-v ring-oval iqhiya intsimbi cuffs induku'.split(' ');
+test('the wardrobe: everything can be won in exactly one way, and never on two levels in a row', () => { const ways = [...Object.values(PRIZE), ...GR.ACHIEVEMENTS.map(a => a[4]).filter(p => typeof p === 'string' && !(p in GR.TREASURE))]; assert.deepEqual(ways.sort(), [...LOOKS].sort()); const at = Object.keys(PRIZE).map(Number); at.slice(1).forEach((n, i) => assert.ok(n - at[i] >= 3)); });
 test('prizes: each thing is won once, on a real level', () => { const v = Object.values(PRIZE); assert.equal(new Set(v).size, v.length); assert.ok(Object.keys(PRIZE).every(n => n >= 1 && n <= COUNT)); });
 /* goals, achievements, festival */
 import * as GR from '../js/goals-rules.js'; import { existsSync } from 'node:fs';
@@ -150,7 +152,7 @@ test('the festival opens Friday to Sunday, and over the winter holidays', () => 
   assert.equal(o(2026, 12, 24).id, o(2027, 1, 2).id); assert.equal(o(2026, 12, 24).ends, at0(2027, 1, 4, 0)); for (let d = 1; d < 400; d++) { const t = at0(2027, 1, 1) + d * 864e5, f = GR.festival(t); assert.ok(f.open ? f.ends > t : f.starts > t); assert.ok(LEVELS[GR.festLevel(f.set, 3)].fest === 4); }
 });
 test('every treasure can be won in exactly one way, has a picture, and every achievement can be reached', () => {
-  const ways = [...GR.WEEK_PRIZES, ...GR.FEST_PRIZES, ...GR.ACHIEVEMENTS.map(a => a[4]).filter(p => typeof p === 'string')]; assert.deepEqual([...ways].sort(), Object.keys(GR.TREASURE).sort()); for (const k of ways) assert.ok(existsSync(new URL(`../img/town/${k}.webp`, import.meta.url)), k);
+  const ways = [...GR.WEEK_PRIZES, ...GR.FEST_PRIZES, ...GR.ACHIEVEMENTS.map(a => a[4]).filter(p => typeof p === 'string' && !LOOKS.includes(p))]; assert.deepEqual([...ways].sort(), Object.keys(GR.TREASURE).sort()); for (const k of ways) assert.ok(existsSync(new URL(`../img/town/${k}.webp`, import.meta.url)), k);
   const S = blank(); for (let n = 1; n <= COUNT; n++) S.stars[n] = 3; for (let i = 0; i < 12; i++) S.paths[i] = { s: 1, t: 1 }; for (let i = 0; i < 7; i++) S.repairs[i] = 0; for (let i = 0; i < 24; i++) S.letters[i] = { s: 3, t: 1 }; S.arcade = { tramp: { stars: 3 }, clock: { stars: 3 } }; S.town = { a: 0, b: 1, c: 2, d: 3, e: 4 }; const kinds = ['a', 'b', 'c', 'd', 'e', 'f']; S.own.push(...kinds); for (const k of 'special quilt pieces chain hydra lamb cow chest web moth timed neat daily light fest flip triple'.split(' ')) S.stats[k] = 1e6;
   GR.ACHIEVEMENTS.forEach((a, i) => { assert.ok(GR.ready(S, i, kinds), a[0]); assert.ok(!GR.ready(blank(), i, kinds), a[0]); });
 });
@@ -173,4 +175,20 @@ import { FITS } from '../js/fits.js';
 test('every outfit has a picture, a fitting and accessories for every hairstyle it offers', () => {
   const day = ['rose-evening', 'golden-market', 'patchwork-wrap-dress', 'teal-jumpsuit', 'winter-coat', 'cable-knit'].flatMap(o => [o, o + '-head-wrap', o + '-puff', o + '-braids']), gowns = ['umbhaco', 'umtshakazi'].flatMap(o => ['plain', 'curls', 'puff', 'braids'].map(h => o + '-' + h));
   for (const n of [...day, ...gowns, 'teal-atelier', 'head-wrap', 'curly-puff', 'box-braids']) { assert.ok(FITS[n], n); for (const e of ['', '-acc']) assert.ok(existsSync(new URL(`../img/looks/${n}${e}.webp`, import.meta.url)), n + e); }
+});
+
+test('a held block follows the finger any way, never into anything, and always rests on a place it can reach', () => {
+  const p = { w: 5, h: 6, walls: [], blocks: [{ x: 0, y: 0, w: 1, h: 1, k: 0 }], gates: [] }, at = glide(p, occupied(p, p.blocks, 0), p.blocks[0], [0, 0], [2.4, 3.6]); assert.ok(Math.hypot(at[0] - 2.4, at[1] - 3.6) < .01);
+  PATHS.forEach((q, n) => q.blocks.forEach((b, i) => { const r = rng(n * 31 + i), o = occupied(q, q.blocks, i), spots = reach(q, q.blocks, i).map(String); let pos = [b.x, b.y]; for (let t = 0; t < 120; t++) { pos = glide(q, o, b, pos, [r() * (q.w + 2) - 1, r() * (q.h + 2) - 1]); assert.ok(spots.includes(String(pos.map(Math.round).map(Math.abs))), `garden ${n + 1} block ${i}`); } }));
+  const w = { w: 3, h: 3, walls: [[1, 0], [1, 2]], blocks: [{ x: 0, y: 0, w: 1, h: 1, k: 0 }], gates: [] }, g = glide(w, occupied(w, w.blocks, 0), w.blocks[0], [0, .7], [2, .7]); assert.ok(g[0] > 1.9, 'lines up with a gap beside it');
+  assert.deepEqual(route(w, occupied(w, w.blocks, 0), w.blocks[0], [0, 0], [2, 0]), [[0, 0], [0, 1], [1, 1], [2, 1], [2, 0]]);
+});
+test('the last rush: specials go off, every move left is played, and it all counts', () => {
+  let rushes = 0, more = 0;
+  for (const n of [1, 5, 9, 10, 13, 24]) for (let s = 0; s < 25; s++) {
+    const L = LEVELS[n], r = rng(s * 3 + n), g = createGame(L, r); let k = 0, st = []; while (g.status === 'play' && k++ < 200) { const m = legalMoves(g); g.timeLeft = Math.max(0, (L.time || 0) - k * 3); st = trySwap(g, ...m[Math.floor(r() * m.length)]); } if (g.status !== 'won') continue;
+    const f = st.findIndex(x => x.type === 'finale'), end = st.at(-1); assert.equal(end.type, 'won'); assert.equal(end.score, g.score); assert.equal(g.moves, 0); assert.ok(!g.grid.some(p => p?.sp)); assert.equal(end.stars, L.stars.filter(x => g.score >= x).length || 1); if (f < 0) continue;
+    rushes++; assert.equal(st.slice(f).filter(x => x.type === 'swap').length, st[f].moves); if (g.score > st[f].score) more++; let was = 0; for (const x of st) { assert.ok(x.score === undefined || x.score >= was); was = x.score ?? was; }
+  }
+  assert.ok(rushes > 60 && more === rushes);
 });

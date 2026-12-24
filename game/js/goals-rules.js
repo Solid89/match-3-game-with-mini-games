@@ -38,26 +38,26 @@ export const SETS = [
   ['Fairground Prizes', [['letter-chest', 'Letter Chest', 'Every secret in it is a kind one.'], ['trampoline', 'Little Trampoline', 'The hedgehogs use it after dark.'], ['bell-sheep', 'Bell Sheep', 'She rings on the hour, more or less.']]]];
 export const TREASURE = Object.fromEntries(SETS.flatMap(([, l]) => l.map(([k, n, t]) => [k, { n, t }])));
 
-/* ---------- achievements: name, words, how many, what counts, and what it gives (a treasure, or a number of items) ---------- */
+/* ---------- achievements: name, words, how many, what counts, and what it gives (a treasure, something to wear, or a number of items) ---------- */
 const stat = k => S => S.stats[k] || 0, wins = S => Object.keys(S.stars).length, stars = S => Object.values(S.stars).reduce((a, b) => a + b, 0), threes = S => Object.values(S.stars).filter(n => n === 3).length, gardens = S => Object.keys(S.paths).length, repairs = S => Object.keys(S.repairs).length, letters = S => Object.keys(S.letters || {}).length, arcade = k => S => S.arcade?.[k]?.stars || 0;
 export const ACHIEVEMENTS = [
-  ['First Stitch', 'Win 3 levels', 3, wins, 2], ['Royal Appointment', 'Win 5 levels', 5, wins, 'pins'], ['Walking the Lane', 'Win 15 levels', 15, wins, 3], ['The Whole Lane', 'Win all 30 levels', 30, wins, 6],
-  ['Stargazer', 'Earn 15 stars', 15, stars, 2], ['Star Collector', 'Earn 35 stars', 35, stars, 3], ['Golden Fox', 'Earn 60 stars', 60, stars, 'fox-gold'], ['Every Last Star', 'Earn all 90 stars', 90, stars, 8],
-  ['Best Dressed', '3 stars on 5 levels', 5, threes, 3], ['Show-stopper', '3 stars on 15 levels', 15, threes, 5],
-  ['Sharp Needle', 'Make 25 special pieces', 25, stat('special'), 2], ['Golden Scissors', 'Make 100 special pieces', 100, stat('special'), 'scissors'], ['Master of the Trade', 'Make 400 special pieces', 400, stat('special'), 5],
-  ['Quilt Maker', 'Make 5 quilt stars', 5, stat('quilt'), 2], ['Star Quilt', 'Make 40 quilt stars', 40, stat('quilt'), 4],
-  ['Button Box', 'Gather 1,000 pieces', 1000, stat('pieces'), 2], ['Haberdashery', 'Gather 5,000 pieces', 5000, stat('pieces'), 3], ['Whole Warehouse', 'Gather 20,000 pieces', 20000, stat('pieces'), 6],
-  ['Domino Hem', '4 matches from one move', 4, stat('chain'), 2], ['Haute Couture', '6 matches from one move', 6, stat('chain'), 4],
+  ['First Stitch', 'Win 3 levels', 3, wins, 2], ['Royal Appointment', 'Win 5 levels', 5, wins, 'pins'], ['Walking the Lane', 'Win 15 levels', 15, wins, 3], ['The Whole Lane', 'Win all 30 levels', 30, wins, 'intsimbi'],
+  ['Stargazer', 'Earn 15 stars', 15, stars, 2], ['Star Collector', 'Earn 35 stars', 35, stars, 'silk-scarf'], ['Golden Fox', 'Earn 60 stars', 60, stars, 'fox-gold'], ['Every Last Star', 'Earn all 90 stars', 90, stars, 'induku'],
+  ['Best Dressed', '3 stars on 5 levels', 5, threes, 'flower-clip'], ['Show-stopper', '3 stars on 15 levels', 15, threes, 'teal-jumpsuit'],
+  ['Sharp Needle', 'Make 25 special pieces', 25, stat('special'), 2], ['Golden Scissors', 'Make 100 special pieces', 100, stat('special'), 'scissors'], ['Master of the Trade', 'Make 400 special pieces', 400, stat('special'), 'gem-brooch'],
+  ['Quilt Maker', 'Make 5 quilt stars', 5, stat('quilt'), 2], ['Star Quilt', 'Make 40 quilt stars', 40, stat('quilt'), 'band'],
+  ['Button Box', 'Gather 1,000 pieces', 1000, stat('pieces'), 2], ['Haberdashery', 'Gather 5,000 pieces', 5000, stat('pieces'), 'plum-purse'], ['Whole Warehouse', 'Gather 20,000 pieces', 20000, stat('pieces'), 'watch-silver'],
+  ['Domino Hem', '4 matches from one move', 4, stat('chain'), 2], ['Haute Couture', '6 matches from one move', 6, stat('chain'), 'ring-v'],
   ['Flower Girl', 'Pick 25 hydrangeas', 25, stat('hydra'), 2], ['Forever Bloom', 'Pick 100 hydrangeas', 100, stat('hydra'), 'cloche'],
-  ['Little Shepherd', 'Walk 3 lambs home', 3, stat('lamb'), 2], ['Flower Lamb', 'Walk 8 lambs home', 8, stat('lamb'), 'lamb-flower'], ['Up and Away', 'Free 5 cows', 5, stat('cow'), 3],
-  ['Lucky Locks', 'Open 12 chests', 12, stat('chest'), 3], ['Spring Cleaning', 'Brush away 40 webs', 40, stat('web'), 3], ['Shoo!', 'Chase off 4 moths', 4, stat('moth'), 2], ['Moth Proof', 'Chase off 16 moths', 16, stat('moth'), 4],
-  ['Against the Clock', 'Win 5 timed levels', 5, stat('timed'), 3],
-  ['Garden Gate', 'Solve 3 gardens', 3, gardens, 2], ['Green Fingers', 'Solve all 12 gardens', 12, gardens, 5], ['Not a Step Wasted', 'Gold star in 4 gardens', 4, stat('neat'), 3],
+  ['Little Shepherd', 'Walk 3 lambs home', 3, stat('lamb'), 2], ['Flower Lamb', 'Walk 8 lambs home', 8, stat('lamb'), 'lamb-flower'], ['Up and Away', 'Free 5 cows', 5, stat('cow'), 'daisies'],
+  ['Lucky Locks', 'Open 12 chests', 12, stat('chest'), 3], ['Spring Cleaning', 'Brush away 40 webs', 40, stat('web'), 3], ['Shoo!', 'Chase off 4 moths', 4, stat('moth'), 2], ['Moth Proof', 'Chase off 16 moths', 16, stat('moth'), 'ring-oval'],
+  ['Against the Clock', 'Win 5 timed levels', 5, stat('timed'), 'watch-rose'],
+  ['Garden Gate', 'Solve 3 gardens', 3, gardens, 2], ['Green Fingers', 'Solve all 12 gardens', 12, gardens, 'braids'], ['Not a Step Wasted', 'Gold star in 4 gardens', 4, stat('neat'), 3],
   ['Handy with a Hammer', 'Make 3 studio repairs', 3, repairs, 2], ['Open for Business', 'Finish the studio', 7, repairs, 'banner'],
   ['Full Wardrobe', 'Own 6 outfits', 6, (S, o) => S.own.filter(k => o.includes(k)).length, 3],
-  ['Good Habits', 'Finish 10 daily goals', 10, stat('daily'), 3], ['Part of the Lane', 'Finish 50 daily goals', 50, stat('daily'), 6],
-  ['Lantern Lighter', 'Light 20 lanterns', 20, stat('light'), 3], ['Lucky Night', 'Finish a Lantern Festival', 1, stat('fest'), 3], ['Making it Home', 'Place 5 treasures in town', 5, S => Object.keys(S.town).length, 3],
-  ['Pen Pal', 'Solve 4 secret letters', 4, letters, 2], ['Letter Chest', 'Solve 12 secret letters', 12, letters, 'letter-chest'], ['Every Last Word', 'Solve all 24 secret letters', 24, letters, 6],
+  ['Good Habits', 'Finish 10 daily goals', 10, stat('daily'), 'berry-headband'], ['Part of the Lane', 'Finish 50 daily goals', 50, stat('daily'), 'winter-coat'],
+  ['Lantern Lighter', 'Light 20 lanterns', 20, stat('light'), 'cuffs'], ['Lucky Night', 'Finish a Lantern Festival', 1, stat('fest'), 3], ['Making it Home', 'Place 5 treasures in town', 5, S => Object.keys(S.town).length, 3],
+  ['Pen Pal', 'Solve 4 secret letters', 4, letters, 2], ['Letter Chest', 'Solve 12 secret letters', 12, letters, 'letter-chest'], ['Every Last Word', 'Solve all 24 secret letters', 24, letters, 'cable-knit'],
   ['Head over Heels', 'Land 40 trampoline flips', 40, stat('flip'), 3], ['Triple Twirl', '3 flips in one jump', 3, stat('triple'), 3], ['Little Trampoline', '3 stars on the Trampoline', 3, arcade('tramp'), 'trampoline'], ['Beat the Bell', '3 stars at the Clock Tower', 3, arcade('clock'), 'bell-sheep']];
 export const reached = (S, i, outfits) => Math.min(ACHIEVEMENTS[i][2], ACHIEVEMENTS[i][3](S, outfits)), ready = (S, i, outfits) => !S.ach[i] && reached(S, i, outfits) >= ACHIEVEMENTS[i][2];
 
