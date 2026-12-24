@@ -1,19 +1,20 @@
 // Turns one painted picture into a living puppet. The picture is laid on a fine net; "joints" pull parts of the net
 // every frame, so paint bends smoothly: breathing, head turns, swinging hair, waving. Blinks are drawn in the painting's own skin color.
 const VS = `attribute vec2 p,t;varying vec2 u;void main(){u=t;gl_Position=vec4(p,0,1);}`;
-const FS = `precision mediump float;varying vec2 u;uniform sampler2D A,B,C,D;uniform float m,b,arm;uniform vec4 ea,eb;uniform vec2 ha,hb;
-vec4 lid(sampler2D T,vec4 c,vec2 e,float h){vec2 r=vec2(.0275,h);vec2 d=(u-e)/r;float s=d.y<0.?1.75:1.25;float k=dot(vec2(d.x,d.y/s),vec2(d.x,d.y/s));if(k>1.||b<.02)return c;
+const FS = `precision mediump float;varying vec2 u;uniform sampler2D A,B,C,D;uniform float m,b,arm;uniform vec2 lw;uniform vec4 ea,eb;uniform vec2 ha,hb;
+vec4 lid(sampler2D T,vec4 c,vec2 e,float h,float wide){vec2 r=vec2(wide,h);vec2 d=(u-e)/r;float s=d.y<0.?1.75:1.25;float k=dot(vec2(d.x,d.y/s),vec2(d.x,d.y/s));if(k>1.||b<.02)return c;
  float w=sqrt(max(0.,1.-d.x*d.x));float edge=mix(-1.75*w,.8*w,b);vec4 skin=mix(texture2D(T,vec2(e.x+d.x*r.x*.55,e.y-h*2.15)),texture2D(T,vec2(e.x+d.x*r.x*.5,e.y+h*2.9)),.45);float soft=1.-smoothstep(.82,1.,k);
  vec3 lash=vec3(.13,.06,.06);vec4 o=c;if(d.y<edge)o=vec4(skin.rgb*(1.-.10*b*(1.+d.y*.4)),1.);o.rgb=mix(o.rgb,lash,(1.-smoothstep(.12,.42,abs(d.y-edge)))*.92);return mix(c,o,soft*smoothstep(0.,.15,b));}
-vec4 face(sampler2D T,vec4 e,vec2 h){vec4 c=texture2D(T,u);if(h.x>0.){c=lid(T,c,e.xy,h.x);c=lid(T,c,e.zw,h.x);}return c;}
+vec4 face(sampler2D T,vec4 e,vec2 h,float wide){vec4 c=texture2D(T,u);if(h.x>0.){c=lid(T,c,e.xy,h.x,wide);c=lid(T,c,e.zw,h.x,wide);}return c;}
 // the mask says which paint belongs to raised hands: red = draw it with the hands, green = leave it out of the body
 float part(sampler2D M){vec2 k=texture2D(M,u).rg;return arm>.5?k.r:1.-k.g;}
-void main(){vec4 a=face(A,ea,ha)*part(C),z=face(B,eb,hb)*part(D);gl_FragColor=mix(a,z,m);if(u.x<0.||u.y<0.||u.x>1.||u.y>1.)gl_FragColor=vec4(0.);}`;
+void main(){vec4 a=face(A,ea,ha,lw.x)*part(C),z=face(B,eb,hb,lw.y)*part(D);gl_FragColor=mix(a,z,m);if(u.x<0.||u.y<0.||u.x>1.||u.y>1.)gl_FragColor=vec4(0.);}`;
 const S = Math.sin;
 const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 
-export async function picture(src) {   // through a blob, so the drawing chip may always read it
+export async function picture(src) {
+  if (src instanceof HTMLCanvasElement) return src;   // through a blob, so the drawing chip may always read it
   const i = new Image(); let url = src;
   try { const r = await fetch(src); if (r.ok) url = URL.createObjectURL(await r.blob()); } catch { /* use the plain address */ }
   i.src = url; await i.decode(); return i;
@@ -26,10 +27,10 @@ export async function puppet(canvas, poses, start, { pad = .1, N = 34 } = {}) {
   if (!gl) throw Error('no webgl');
   const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(o)); return o; };
   const pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(pr); gl.useProgram(pr);
-  const U = n => gl.getUniformLocation(pr, n), un = Object.fromEntries(['A', 'B', 'C', 'D', 'arm', 'm', 'b', 'ea', 'eb', 'ha', 'hb'].map(n => [n, U(n)]));
+  const U = n => gl.getUniformLocation(pr, n), un = Object.fromEntries(['A', 'B', 'C', 'D', 'arm', 'm', 'b', 'ea', 'eb', 'ha', 'hb', 'lw'].map(n => [n, U(n)]));
   const none = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, none); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([0, 0, 0, 255]));
   let aspect = 1;
-  await Promise.all(Object.values(poses).map(async q => {
+  const ready = set => Promise.all(Object.values(set).map(async q => {
     const i = await picture(q.src); aspect = i.width / i.height; q.tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, q.tex);
     gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, i);
     for (const w of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, w, gl.CLAMP_TO_EDGE);
@@ -40,6 +41,7 @@ export async function puppet(canvas, poses, start, { pad = .1, N = 34 } = {}) {
       for (const [a, b] of [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, gl.LINEAR]]) gl.texParameteri(gl.TEXTURE_2D, a, b);
     }
   }));
+  await ready(poses);
   const V = (N + 1) ** 2, uv = new Float32Array(V * 2), pos = new Float32Array(V * 2), ix = [];
   for (let y = 0; y <= N; y++) for (let x = 0; x <= N; x++) { const i = y * (N + 1) + x; uv[i * 2] = x / N; uv[i * 2 + 1] = y / N; if (x < N && y < N) ix.push(i, i + 1, i + N + 1, i + 1, i + N + 2, i + N + 1); }
   const buf = (n, data, use) => { const o = gl.createBuffer(), l = gl.getAttribLocation(pr, n); gl.bindBuffer(gl.ARRAY_BUFFER, o); gl.bufferData(gl.ARRAY_BUFFER, data, use); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, 2, gl.FLOAT, false, 0, 0); return o; };
@@ -79,7 +81,7 @@ export async function puppet(canvas, poses, start, { pad = .1, N = 34 } = {}) {
     const O = poses[old], e0 = [0, 0, 0, 0, 0];
     gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, O.tex); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, P.tex); gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, O.mask || none); gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, P.mask || none);
     gl.uniform1f(un.m, smooth(.05, .2, k)); gl.uniform1f(un.b, calm ? 0 : bl);
-    const E = O.eyes || e0, F = P.eyes || e0; gl.uniform4f(un.ea, ...E.slice(0, 4)); gl.uniform4f(un.eb, ...F.slice(0, 4)); gl.uniform2f(un.ha, E[4], 0); gl.uniform2f(un.hb, F[4], 0);
+    const E = O.eyes || e0, F = P.eyes || e0; gl.uniform4f(un.ea, ...E.slice(0, 4)); gl.uniform4f(un.eb, ...F.slice(0, 4)); gl.uniform2f(un.ha, E[4], 0); gl.uniform2f(un.hb, F[4], 0); gl.uniform2f(un.lw, O.lid || .0275, P.lid || .0275);
     gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
     const draw = (J, arm) => { bend(J); gl.uniform1f(un.arm, arm); gl.bindBuffer(gl.ARRAY_BUFFER, pb); gl.bufferSubData(gl.ARRAY_BUFFER, 0, pos); gl.drawElements(gl.TRIANGLES, ix.length, gl.UNSIGNED_SHORT, 0); };
     draw(J, 0);                                                       // the body, with her hair
@@ -87,7 +89,12 @@ export async function puppet(canvas, poses, start, { pad = .1, N = 34 } = {}) {
     if (Q) draw(calm ? [] : [...J.filter(j => !j.head), ...Q.arms(t, since)], 1);
   }
   requestAnimationFrame(frame);
-  return { st, get pose() { return cur; }, look(x) { st.look = Math.max(-1, Math.min(1, x)); }, kick(v = 1) { st.bounce.d += v; st.head.d += (Math.random() - .5) * v * .5; }, blink() { blinkAt = performance.now(); }, stop() { dead = true; },
+  // Change clothes: new pictures in, old ones out of the chip's memory
+  async function dress(next, first) {
+    await ready(next); const before = poses; poses = next; cur = old = first; swapAt = -1e9; st.since = performance.now();
+    for (const q of Object.values(before)) { gl.deleteTexture(q.tex); if (q.mask) gl.deleteTexture(q.mask); q.tex = q.mask = null; }
+  }
+  return { st, dress, get pose() { return cur; }, look(x) { st.look = Math.max(-1, Math.min(1, x)); }, kick(v = 1) { st.bounce.d += v; st.head.d += (Math.random() - .5) * v * .5; }, blink() { blinkAt = performance.now(); }, stop() { dead = true; },
     set(p) { if (p === cur) return; const now = performance.now(); old = cur; cur = p; swapAt = now; st.since = now; st.bounce.d += poses[p].hop ?? 1; } };
 }
 
@@ -115,6 +122,15 @@ export const MIRA = {
   surprised: { src: DIR + '-surprised.webp', eyes: [.4585, .209, .5515, .209, .0155], hop: 1.9, joints: (t, st, s, now) => { const g = Math.exp(-s * 2.2); return [...body(t, st), { x: .51, y: .2, rx: .45, ry: .4, soft: .5, py: .4, sx: 1 + .05 * g, sy: 1 + .06 * g }, { x: .5, y: .56, rx: .13, ry: .09, soft: .4, my: -.01 * Math.abs(S(t * 5)) * (s < 2 ? 1 : .3) }]; } },
   worried: { src: DIR + '-worried.webp', eyes: [.4495, .2215, .552, .207, .012], hop: -.8, tilt: -.035, joints: (t, st, s, now) => [...body(t, st), { x: .51, y: .22, rx: .42, ry: .36, soft: .5, mx: S(t * 2.1) * .006 }, { x: .47, y: .425, rx: .08, ry: .05, soft: .3, py: .47, turn: Math.max(0, S(t * 6)) * .09 }] },
 };
+// Mira in anything she owns. The joints were made for the portrait; this maps them onto any crop of her full picture.
+// pics: {idle, happy, cheering, surprised, worried} canvases of the same crop; at: {x, y, w, h, eyes: [lx, ly, rx, ry, r]} from wear.js
+export function wearing(pics, at) {
+  const X = v => at.x + v * at.w, Y = v => at.y + v * at.h;
+  const map = J => J.map(j => j.all ? j : { ...j, x: X(j.x), y: Y(j.y), rx: j.rx * at.w, ry: j.ry * at.h, px: X(j.px ?? j.x), py: Y(j.py ?? j.y), mx: (j.mx || 0) * at.w, my: (j.my || 0) * at.h });
+  const extra = { cheering: (t, s) => [{ all: 1, my: -.014 * pump(s) }], surprised: (t, s) => { const g = Math.exp(-s * 2.2); return map([{ x: .51, y: .2, rx: .45, ry: .4, soft: .5, py: .4, sx: 1 + .04 * g, sy: 1 + .05 * g }]); }, worried: t => map([{ x: .51, y: .22, rx: .42, ry: .36, soft: .5, mx: S(t * 2.1) * .006 }]) };
+  const mood = { idle: { hop: .5 }, happy: { hop: .9, tilt: .03 }, cheering: { hop: 1.7 }, surprised: { hop: 1.9 }, worried: { hop: -.8, tilt: -.035 } };
+  return Object.fromEntries(Object.entries(pics).map(([n, src]) => [n, { src, ...mood[n], eyes: at.eyes, lid: .0275 * at.w, joints: (t, st, s) => [...map(body(t, st)), ...(extra[n]?.(t, s) || [])] }]));
+}
 export const mira = canvas => puppet(canvas, MIRA, 'idle');
 
 /* ---------- Moth soldier: marches on the spot; the page moves him along ---------- */

@@ -1,14 +1,14 @@
 import test from 'node:test'; import assert from 'node:assert/strict';
-import { createGame, trySwap, useItem, findMatches, legalMoves, addMoves } from '../js/rules.js';
-import { LEVEL_24 } from '../js/level24.js';
-export function rng(s) { return () => { s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+import { createGame, trySwap, useItem, findMatches, legalMoves, addMoves, throwWebs, giveUp } from '../js/rules.js';
+import { LEVELS, COUNT } from '../js/levels.js'; import { rng } from './bot.mjs'; import { PATHS } from '../js/paths-data.js'; import { solve, reach, gateFor } from '../js/paths-rules.js'; import { read, write, restore, blank, heal, pack } from '../js/save.js'; import { PRIZE } from '../js/rewards-list.js';
+const LEVEL_24 = { n: 24, size: 7, moves: 22, goals: { c0: 20, hydra: 18 }, hydraStart: 8, hydraMax: 8, hydraChance: .1, stars: [2000, 5500, 8500], items: { prism: 3, ripper: 3, puff: 3, swap: 3 } };
 let id = 1e6;
 // Letters: 0-4 pieces, H hydrangea, a-e horizontal needles, p-t pincushions, * quilt star
 function board(rows, seed = 1) {
   const g = createGame(LEVEL_24, rng(seed));
-  g.grid = rows.flatMap(r => [...r].map(ch => ({ id: id++, ob: ch === 'H' ? 'hydra' : null,
+  g.grid = rows.flatMap(r => [...r].map(ch => ({ id: id++, ob: { H: 'hydra', L: 'lamb', W: 'web', X: 'chest', Z: 'hole' }[ch] || null, ...(ch === 'W' ? { under: 4 } : ch === 'X' ? { hp: 2, max: 2 } : {}),
     sp: ch === '*' ? 'star' : 'abcde'.includes(ch) ? 'h' : 'pqrst'.includes(ch) ? 'pin' : null,
-    k: 'H*'.includes(ch) ? -1 : 'abcde'.includes(ch) ? 'abcde'.indexOf(ch) : 'pqrst'.includes(ch) ? 'pqrst'.indexOf(ch) : +ch })));
+    k: 'H*LWXZ'.includes(ch) ? -1 : 'abcde'.includes(ch) ? 'abcde'.indexOf(ch) : 'pqrst'.includes(ch) ? 'pqrst'.indexOf(ch) : +ch })));
   return g;
 }
 const at = (r, c) => r * 7 + c, first = s => s.find(x => x.type === 'clear'), ids = s => first(s).gone.map(x => x.i);
@@ -30,7 +30,7 @@ test('far swaps and row wrap are refused', () => {
 test('match 3 clears, counts flowers and collects a hydrangea beside it', () => {
   const g = board(quiet({ '3,0': '0010', '2,2': '0', '2,1': 'H' })); g.rng = rng(5); // move the 0 above into the gap
   const s = trySwap(g, at(2, 2), at(3, 2)), c = first(s);
-  assert.ok(c.gone.some(x => x.p.ob === 'hydra')); assert.ok(c.goals.flower <= 17); assert.equal(c.goals.hydra, 17); assert.equal(g.moves, 21);
+  assert.ok(c.gone.some(x => x.p.ob === 'hydra')); assert.ok(c.goals.c0 <= 17); assert.equal(c.goals.hydra, 17); assert.equal(g.moves, 21);
 });
 test('a piece can trade places with a hydrangea when that makes a match, and picks it', () => {
   for (const flip of [0, 1]) {
@@ -69,7 +69,7 @@ test('items: right target spends one and no move, wrong target spends nothing', 
   g.items.puff = 0; assert.deepEqual(useItem(g, 'puff', 3), []);
 });
 test('meeting the goals on the last move wins', () => {
-  const g = board(quiet({ '3,0': '0010', '2,2': '0' })); g.moves = 1; g.goals = { flower: 3, hydra: 0 };
+  const g = board(quiet({ '3,0': '0010', '2,2': '0' })); g.moves = 1; g.goals = { c0: 3, hydra: 0 };
   const s = trySwap(g, at(2, 2), at(3, 2)); assert.equal(s.at(-1).type, 'won'); assert.equal(g.status, 'won'); assert.deepEqual(trySwap(g, 0, 1), []);
 });
 test('running out loses, and extra moves carry on', () => {
@@ -78,7 +78,7 @@ test('running out loses, and extra moves carry on', () => {
 test('a stuck board reshuffles, keeping hydrangeas and specials', () => {
   let seen = 0;
   for (let s = 0; s < 400 && !seen; s++) { // play random boards crowded with hydrangeas until one sticks
-    const g = createGame({ ...LEVEL_24, moves: 60, hydraMax: 34, hydraStart: 25, hydraChance: .6, goals: { flower: 900, hydra: 900 } }, rng(s));
+    const g = createGame({ ...LEVEL_24, moves: 60, hydraMax: 34, hydraStart: 25, hydraChance: .6, goals: { c0: 900, hydra: 900 } }, rng(s));
     while (g.status === 'play') { const m = legalMoves(g); assert.ok(m.length); const st = trySwap(g, ...m[0]); const k = st.findIndex(x => x.type === 'shuffle');
       if (k > 0) { seen++; const f = x => st[x].grid.map((p, i) => p.ob ? i : -1).join(); assert.equal(f(k), f(k - 1)); const sp = x => st[x].grid.filter(p => p.sp).length; assert.ok(sp(k) >= sp(k - 1)); assert.equal(st[k].moves, st[k - 1].moves); } }
   }
@@ -88,3 +88,48 @@ test('300 random games always end, with a full board and unique pieces', () => {
   for (let s = 0; s < 300; s++) { const r = rng(s), g = createGame(LEVEL_24, r); let n = 0;
     while (g.status === 'play') { const m = legalMoves(g); trySwap(g, ...m[Math.floor(r() * m.length)]); assert.ok(++n <= 22); assert.ok(g.grid.every(Boolean)); assert.equal(new Set(g.grid.map(p => p.id)).size, 49); assert.equal(findMatches(g).length, 0); } }
 });
+
+/* ---------- everything added for the 30 levels ---------- */
+const hedge = (g, r, c, inside) => [0, 1, 7, 8].forEach((d, part) => { g.grid[at(r, c) + d] = { id: id++, k: -1, sp: null, ob: 'hedge', gid: at(r, c), part, hp: 4, inside }; });
+const go = (edits, prep = () => {}) => { const g = board(quiet({ '3,0': '0010', '2,2': '0', ...edits })); prep(g); return [g, trySwap(g, at(2, 2), at(3, 2))]; };
+test('a chest takes its hits one match at a time, then opens', () => {
+  const [g, s] = go({ '4,0': 'X' }, g => { g.goals = { chest: 1, c0: 99 }; }); assert.ok(s.some(x => x.grid.some(p => p?.ob === 'chest' && p.hp === 1))); const h = board(quiet({ '3,3': 'X' })); h.goals = { chest: 1, c0: 9 };
+  const w = useItem(h, 'ripper', at(3, 3)); assert.equal(first(w).goals.chest, 0); assert.equal(h.prizes, .5);
+});
+test('a web lets go of its piece without removing it', () => { const [, s] = go({ '4,0': 'W' }, g => { g.goals = { web: 1, c0: 99 }; }), c = first(s); assert.equal(c.grid[at(4, 0)].k, 4); assert.equal(c.grid[at(4, 0)].ob, null); assert.equal(c.goals.web, 0); });
+test('webbed pieces and hedges cannot be swapped', () => { const g = board(quiet({ '3,3': 'W' })); assert.deepEqual(trySwap(g, at(3, 3), at(3, 4)).map(x => x.type), ['nope']); hedge(g, 4, 4); assert.deepEqual(trySwap(g, at(4, 3), at(4, 4)), []); });
+test('a hedge takes 4 matches beside it, one hit per blast, and stays put', () => {
+  const g = board(quiet()); hedge(g, 4, 2, 'gift'); g.goals = { hedge: 1, c0: 99 }; const s = useItem(g, 'puff', at(4, 2)), c = first(s); assert.equal(c.grid[at(4, 2)].hp, 3); assert.equal(c.grid[at(5, 3)].hp, 3); assert.equal(g.goals.hedge, 1);
+  const t = useItem(g, 'ripper', at(5, 3)); assert.equal(first(t).goals.hedge, 0); assert.equal(g.prizes, 1); assert.equal(first(t).gone.filter(x => !x.quiet).length, 1);
+});
+test('freeing a cow counts once and the balloon clears the columns above', () => { const g = board(quiet()); hedge(g, 4, 2, 'cow'); g.goals = { cow: 1, c0: 999 }; const c = first(useItem(g, 'ripper', at(4, 2))); assert.equal(c.goals.cow, 0); assert.ok(c.fx.some(f => f.kind === 'balloon')); for (let r = 0; r < 4; r++) assert.ok(c.gone.some(x => x.i === at(r, 2)) && c.gone.some(x => x.i === at(r, 3))); });
+test('a lamb walks home from the bottom, and nothing can hurt it', () => {
+  const g = board(quiet({ '5,3': 'L' })); g.goals = { lamb: 1, c0: 99 }; g.made.lamb = 1; g.level = { ...g.level, goals: g.goals }; const s = useItem(g, 'puff', at(4, 3)); assert.ok(first(s).grid[at(5, 3)].ob === 'lamb');
+  const i = s.findIndex(x => x.type === 'home'); assert.ok(i > 0); assert.equal(s[i].goals.lamb, 0);
+});
+test('moths: damage in order, double for big clears, everyone for a quilt star', () => {
+  const L = { ...LEVEL_24, goals: {}, moths: [100, 500, 500, 500], time: 90 }; let g = createGame(L, rng(4)); g.grid = board(quiet({ '3,0': '0014', '2,2': '0' })).grid; const c = first(trySwap(g, at(2, 2), at(3, 2))); assert.equal(c.hits[0].id, 0); assert.equal(c.hits.reduce((a, h) => a + h.dmg, 0), 30); assert.equal(g.moves, 22);
+  g = createGame(L, rng(4)); g.grid = board(quiet()).grid; const h = first(useItem(g, 'prism', 0)).hits; assert.equal(new Set(h.map(x => x.id)).size, 4);
+});
+test('the queen webs only plain pieces and always leaves a move', () => { for (let s = 0; s < 60; s++) { const g = createGame(LEVELS[30], rng(s)); for (let j = 0; j < 6; j++) throwWebs(g, 3); assert.ok(g.grid.filter(p => p.ob === 'web').length <= 10); assert.ok(legalMoves(g).length); assert.ok(g.grid.every(p => p.ob !== 'web' || p.under >= 0)); } });
+test('running out of time loses, and more time carries on', () => { const g = createGame(LEVELS[7], rng(1)); giveUp(g); assert.equal(g.status, 'lost'); assert.deepEqual(trySwap(g, 0, 1), []); addMoves(g, 5); assert.equal(g.status, 'play'); });
+for (const part of [0, 1, 2]) test(`levels ${part * 10 + 1} to ${part * 10 + 10}: random play keeps the board whole`, () => {
+  for (let n = part * 10 + 1; n <= part * 10 + 10; n++) { const L = LEVELS[n]; assert.ok(L.moves || L.time); assert.ok(L.stars[0] <= L.stars[1] && L.stars[1] < L.stars[2]);
+    for (let s = 0; s < 25; s++) { const r = rng(s * 31 + n), g = createGame(L, r); let k = 0; const holes = g.grid.map((p, i) => p.ob === 'hole' ? i : -1).join();
+      while (g.status === 'play' && k++ < 70) {
+        const m = legalMoves(g); assert.ok(m.length, `level ${n} stuck`); if (k % 9 === 0) useItem(g, ['prism', 'puff', 'ripper', 'swap'][k / 9 % 4], Math.floor(r() * 49), Math.floor(r() * 49)); else trySwap(g, ...m[Math.floor(r() * m.length)]);
+        assert.ok(g.grid.every(Boolean)); assert.equal(new Set(g.grid.map(p => p.id)).size, 49); if (g.status === 'play') assert.equal(findMatches(g).length, 0); assert.equal(g.grid.map((p, i) => p.ob === 'hole' ? i : -1).join(), holes); assert.ok(Object.values(g.goals).every(v => v >= 0));
+        for (const p of g.grid) if (p.ob === 'hedge') assert.equal(g.grid.filter(q => q.gid === p.gid && q.ob === 'hedge').length, 4);
+        for (const ob of ['lamb', 'cow', 'chest', 'web', 'hedge', 'hydra']) if (g.goals[ob] && !L.webs) assert.ok(ob === 'hydra' || ob === 'lamb' || g.grid.some(p => ob === 'cow' ? p.inside === 'cow' : p.ob === ob), `level ${n}: ${ob} missing`);
+      } } }
+});
+test('every garden can be solved in the number of slides shown for its gold star', () => {
+  assert.equal(PATHS.length, 12);
+  for (const p of PATHS) { const path = solve(p); assert.ok(path.length <= p.best); let bs = p.blocks.map(b => ({ ...b })); for (const [i, x, y] of path) { assert.ok(reach(p, bs, i).some(s => s[0] === x && s[1] === y)); const out = !!gateFor(p, bs, bs[i], x, y); bs[i] = { ...bs[i], x, y, out }; } assert.ok(bs.every(b => b.out)); }
+});
+test('saving: two copies, the newest healthy one wins, and a backup comes back whole', () => {
+  const m = {}, ls = { getItem: k => m[k] ?? null, setItem: (k, v) => { m[k] = v; } }, s = read(ls); s.stars[1] = 3; write(ls, s); s.stars[2] = 2; write(ls, s); assert.deepEqual(read(ls).stars, { 1: 3, 2: 2 });
+  m['lane-a'] = m['lane-a'].slice(0, -9); assert.deepEqual(read(ls).stars, { 1: 3 }); m['lane-b'] = 'nonsense'; assert.deepEqual(read(ls).stars, {}); assert.deepEqual(heal({ stars: null, items: { puff: -4 }, own: 5 }).items.puff, 0);
+  assert.equal(restore('nope'), false); assert.equal(restore(pack({ ...blank(), stars: { 5: 2 } })), true);
+});
+test('prizes: each thing is won once, on a real level', () => { const v = Object.values(PRIZE); assert.equal(new Set(v).size, v.length); assert.ok(Object.keys(PRIZE).every(n => n >= 1 && n <= COUNT)); });

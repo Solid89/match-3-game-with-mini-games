@@ -1,8 +1,8 @@
 # match-3-game-with-mini-games
 
-A cozy, fashion-themed match-3 game that will install from the Home Screen and play offline. So far this holds the design and the 3D art samples. The first playable level is in `game/`.
+A cozy, fashion-themed match-3 game that installs from the Home Screen and plays offline. The first version, with 30 levels, is in `game/`.
 
-- `game/`: the playable Level 24. Run `python3 -m http.server -d game` and open http://localhost:8000. Tests: `node --test game/test/rules.test.mjs`. Win rate: `node game/test/simulate.mjs`.
+- `game/`: the game. Run `python3 -m http.server -d game` and open http://localhost:8000. Tests: `node --test game/test/rules.test.mjs`. Balance the levels: `node game/test/tune.mjs 400`. Before every release: `node game/tools/pack.mjs`.
 - `docs/`: the game design, the art style guide and `art-requests.md`, the pictures still to make
 - `art/`: Python scripts that model and render the art in Blender
 - `samples/`: the art sample page and its images
@@ -27,6 +27,8 @@ The Patchwork Lane look now uses the owner's own artwork in `art/original/`. To 
 
 1. Enlarge the four sheets with `art/original/tools/enlarge.py` (its header says what to download) into one folder as `F_0ec7.png` (screens_a), `F_0095.png` (screens_b), `F_23a1.png` (fair_island) and `F_4382.png` (rooms).
 2. In `art/lane`, run `python screens.py FOLDER`, then `python assets.py` for the cutouts in `art/original/pack/`.
+
+The pictures inside the game come from `game_art.py`, `faces.py`, `scene_art.py`, `dress.py` and `thumbs.py`, all run from `art/lane`.
 
 Which picture is used where, and the rules for new ones, are in `docs/art-style.md`.
 

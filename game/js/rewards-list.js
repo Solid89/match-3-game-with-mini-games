@@ -1,0 +1,2 @@
+// What each level gives the first time it is won
+export const PRIZE = { 1: 'pearl-drops', 2: 'berry-headband', 3: 'rose-evening', 4: 'silk-scarf', 6: 'golden-market', 7: 'watch-rose', 8: 'wrap', 9: 'gold-hoops', 10: 'patchwork-wrap-dress', 11: 'flower-clip', 12: 'puff', 13: 'band', 14: 'teal-jumpsuit', 15: 'gem-brooch', 16: 'braids', 17: 'plum-purse', 18: 'winter-coat', 19: 'ring-v', 20: 'umbhaco', 21: 'iqhiya', 22: 'intsimbi', 23: 'cuffs', 24: 'cable-knit', 25: 'watch-silver', 26: 'daisies', 28: 'ring-oval', 29: 'induku', 30: 'umtshakazi' };

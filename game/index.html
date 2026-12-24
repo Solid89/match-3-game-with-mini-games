@@ -1,26 +1,61 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><title>Patchwork Lane: Level 24</title>
-<meta name="claude:search" content="A playable match-3 puzzle level from Patchwork Lane, a cozy sewing-village game. Swap flowers, buttons, thread spools, drops and bows on a 7 by 7 board to collect pink flowers and hydrangeas in 22 moves, with special pieces, four helper items and three stars. Painted storybook look in burgundy, teal, cream and brass.">
+<html lang="en"><head><meta charset="utf-8"><title>Patchwork Lane</title>
+<meta name="claude:search" content="Patchwork Lane, a cozy match-3 game about Mira, a dressmaker. 30 levels on a painted map with lamb and cow rescues, chests, hedges, timed levels and three moth bosses. Stars repair her sewing studio, wins fill her wardrobe with outfits, gowns and jewelry, and Garden Paths is a sliding block puzzle with gates and keys.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<meta name="theme-color" content="#4c122e">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:wght@700;800&display=swap">
+<meta name="theme-color" content="#4c122e"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Patchwork"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/icon-180.png"><link rel="icon" href="icons/icon-192.png">
 <link rel="preload" as="image" href="img/street.webp">
 <link rel="stylesheet" href="style.css"></head><body>
 <div id="load"><div class="cloth sign"><span>Patchwork<br>Lane</span></div>
   <div class="stitch"><div id="bar" role="progressbar" aria-label="Loading" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i><img src="img/p2.webp" alt=""></div><p>Threading the needle…</p></div></div>
 <main id="game">
-  <header>
-    <div id="mira"><img src="img/mira-happy.webp" alt="Mira"><canvas hidden role="img" aria-label="Mira"></canvas></div>
-    <div id="say" role="status"></div>
-    <h1 class="cloth"><span>Level 24</span></h1>
-    <button id="menu" class="cloth" aria-label="Pause"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg></span></button>
-    <section class="cream" id="goals" aria-label="Goals"><div>Goals<ul><li id="gf"><img src="img/p0.webp" alt="Pink flowers left"><b></b></li><li id="gh"><img src="img/hydra.webp" alt="Hydrangeas left"><b></b></li></ul></div></section>
-    <section class="cloth" id="moves"><div>Moves<b></b></div></section>
-  </header>
-  <div id="score" role="img"><div id="track"><i></i></div><img src="img/gold-star.webp" alt=""><img src="img/gold-star.webp" alt=""><img src="img/gold-star.webp" alt=""><b></b><div id="tip" role="status" hidden></div></div>
-  <div id="board"><canvas aria-label="Game board. Swipe a piece to swap it with its neighbor."></canvas></div>
-  <footer id="items"></footer>
-  <div id="over" hidden><div class="cream" role="dialog" tabindex="-1" aria-modal="true" aria-labelledby="ot"><div id="card"></div></div></div>
+
+  <section id="home" class="scr" hidden>
+    <div class="bar"><div class="purse cream"><span><img src="img/gold-star.webp" alt="Stars to spend"><b></b></span></div><button id="gear" class="round cloth" aria-label="Settings"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></span></button></div>
+    <h1 class="cloth name"><span>Patchwork Lane</span></h1>
+    <div id="stand"></div><p class="hello"></p>
+    <nav><button id="play" class="big cloth"><span></span></button>
+      <div class="doors"><button class="door cream" data-go="map"><span><img src="img/cottage.webp" alt="">Map</span></button><button class="door cream" id="tostudio" data-go="studio"><span><img src="img/hammer.webp" alt="">Studio<small></small></span></button><button class="door cream" data-go="wardrobe"><span><img src="img/form.webp" alt="">Wardrobe</span></button><button class="door cream" data-go="paths"><span><img src="img/garden.webp" alt="">Gardens</span></button></div></nav>
+  </section>
+
+  <section id="map" class="scr" hidden>
+    <div class="bar"><button class="round cloth back" data-go="home" aria-label="Home"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></span></button><h1 class="cloth"><span>The Lane</span></h1><div class="purse cream"><span><img src="img/gold-star.webp" alt="Stars earned"><b></b></span></div></div>
+    <div id="mapscroll"><div id="mapart"><img src="img/map.webp" alt="" width="1000" height="2154"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polyline id="thread"/><polyline id="thread2"/></svg><div id="nodes"></div></div></div>
+  </section>
+
+  <section id="level" class="scr" hidden>
+    <header>
+      <svg id="ring" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46"/><circle class="go" cx="50" cy="50" r="46"/></svg>
+      <div id="mira"></div><div id="say" role="status"></div>
+      <h1 class="cloth"><span></span></h1>
+      <button id="menu" class="round cloth" aria-label="Pause"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg></span></button>
+      <section class="cream" id="goals" aria-label="Goals"><div>Goals<ul></ul></div></section>
+      <section class="cloth" id="moves"><div><span>Moves</span><b></b></div></section>
+    </header>
+    <div id="score" role="img"><div id="track"><i></i></div><img src="img/gold-star.webp" alt=""><img src="img/gold-star.webp" alt=""><img src="img/gold-star.webp" alt=""><b></b><div id="tip" role="status" hidden></div></div>
+    <div id="board"><canvas aria-label="Game board. Swipe a piece to swap it with its neighbor."></canvas><div id="lane" hidden><img src="img/form.webp" alt="Mira's wardrobe"><div id="moths"></div></div></div>
+    <footer id="items"></footer>
+  </section>
+
+  <section id="studio" class="scr" hidden>
+    <div class="bar"><button class="round cloth back" data-go="home" aria-label="Home"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></span></button><h1 class="cloth"><span>Sewing Studio</span></h1><div class="purse cream"><span><img src="img/gold-star.webp" alt="Stars to spend"><b></b></span></div></div>
+    <div id="room"><canvas role="img" aria-label="Mira's sewing studio"></canvas><div id="spots"></div></div><p class="done"></p><div id="jobs"></div>
+  </section>
+
+  <section id="wardrobe" class="scr" hidden>
+    <div class="bar"><button class="round cloth back" data-go="home" aria-label="Home"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></span></button><h1 class="cloth"><span>Wardrobe</span></h1></div>
+    <div id="fit"></div><div class="side"><p id="fitname"></p><button id="full" class="chip" aria-pressed="true" hidden>Complete look</button></div>
+    <div class="closet cream"><div><div id="tabs" role="tablist"></div><div id="rack"></div></div></div>
+  </section>
+
+  <section id="paths" class="scr" hidden>
+    <div class="bar"><button class="round cloth back" aria-label="Back"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></span></button><h1 class="cloth"><span></span></h1></div>
+    <div id="pathlist"><img src="img/garden.webp" alt=""><div class="grid"></div></div>
+    <div id="pathplay" hidden><p class="count">Slides <b id="slides"></b><span>Gold star: <b id="par"></b></span></p><div class="fence"><div id="lot"></div></div><div class="tools"><button id="undo" class="mini cloth"><span>Undo</span></button><button id="redo" class="mini cloth"><span>Start over</span></button></div></div>
+  </section>
+
+  <div id="toast" role="status"></div>
+  <div id="over" hidden><div class="cream" role="dialog" tabindex="-1" aria-modal="true"><div id="card"></div></div></div>
 </main>
 <script type="module" src="js/app.js"></script>
 </body></html>

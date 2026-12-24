@@ -69,7 +69,7 @@ const S=[
 ['Fair island','island',0,446,'All ten attractions, each with its own icon. Tap one for its name.',[],'pins'],
 ['Renovate','renovate',4,446,'Repair opens the cottage rooms.',[[18,8,60,48,'Home','Home'],[82,642,370,700,'Rooms','Repair']]],
 ['Rooms','',0,0,'Your eight rooms. Slide from broken to restored.',[],'rooms'],
-['Wardrobe','',0,0,'Nine outfits on the left, scroll for more. Hairstyles on the right. Tap the accessories to put them on her. The two purple gowns come complete, with their own head wrap and jewelry.',[],'fits'],
+['Wardrobe','',0,0,'Nine outfits on the left, scroll for more. Hairstyles on the right. Tap the accessories to put them on her. The two gowns, inspired by traditional Xhosa dress, are shown complete here; in the game every piece also goes on separately.',[],'fits'],
 ['Collections','collections',875,432,'Trophies she earns, then places in town.',[[885,8,926,48,'Home','Home'],[945,642,1238,700,'Home','Place in town']]],
 ['Goals','goals',1315,403,'Daily and weekly goals with a weekly prize.',[[1325,8,1366,48,'Home','Home']]],
 ['Festival','festival',1727,442,'A timed event with its own reward track.',[[1738,8,1779,48,'Home','Home']]]];
@@ -77,7 +77,7 @@ const at=(x0,y0,x1,y1,l,w)=>`left:${(x0-l)/w*100}%;top:${(y0-2)/7.2}%;width:${(x
 const RM=[['sewing','Sewing room'],['living','Living room'],['kitchen','Kitchen'],['bedroom','Quilt bedroom'],['dressing','Dressing room'],['hall','Entry hall'],['cottage','Cottage front'],['garden','Garden']];
 const items=(l,w,d)=>[['color-prism',3,893,987],['seam-ripper',5,993,1084],['powder-puff',4,1089,1181],['tailors-swap',6,1186,1279]].map(([n,k,a,b])=>`<div class="cl it" style="${at(a+d,603,b+d,698,l,w)}"><div>${I(n)}<b>${k}</b></div></div>`).join('');
 const PN=[['pattern-spin','Pattern Spin',27,13],['ribbon-run','Ribbon Run',73,14],['market-sort','Market Sort',25,28],['pond-catch','Pond Catch',68,28],['runway-recall','Runway Recall',24,42],['garden-paths','Garden Paths',74,41.5],['lantern-echo','Lantern Echo',26,57],['pastry-balance','Pastry Balance',73,56],['sheep-roundup','Sheep Roundup',26,75],['clock-tower','Clock Tower',74,73]];
-const FT=[['teal-atelier','Teal Atelier'],['rose-evening','Rose Evening'],['golden-market','Golden Market'],['patchwork-wrap-dress','Patchwork Wrap'],['teal-jumpsuit','Teal Jumpsuit'],['winter-coat','Winter Coat'],['cable-knit','Cable Knit'],['royal-gown','Royal Purple Gown'],['evening-gown','Purple Evening Gown']];
+const FT=[['teal-atelier','Teal Atelier'],['rose-evening','Rose Evening'],['golden-market','Golden Market'],['patchwork-wrap-dress','Patchwork Wrap'],['teal-jumpsuit','Teal Jumpsuit'],['winter-coat','Winter Coat'],['cable-knit','Cable Knit'],['royal-gown','Umtshakazi Wedding Gown'],['evening-gown','Umbhaco Evening Gown']];
 const HR=[['','Curls','teal-atelier'],['box-braids','Box Braids','box-braids'],['curly-puff','Curly Puff','curly-puff'],['head-wrap','Head Wrap','head-wrap']];
 // Each accessory is fitted to every look (art/lane/wear.py): one strip, one cell per look in this order, shown in this window of her 532 x 1044 picture.
 const CELL=[...FT.slice(0,7).map(f=>f[0]),'box-braids','curly-puff','head-wrap',...FT.slice(1,7).map(f=>f[0]+'-head-wrap')];

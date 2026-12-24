@@ -1,6 +1,6 @@
 # Patchwork Lane: game plan
 
-Status: **approved 2026-12-23.** Step 1, the playable Level 24, is in `game/`.
+Status: **approved 2026-12-23.** Steps 1 and 2 (the first version) are built, in `game/`. What differs from this plan is listed at the end.
 Items marked **(my call)** were not asked for or decided by the owner. Any of them can change.
 
 ## What it is
@@ -24,7 +24,7 @@ The owner's own paintings and asset pack are the art. Rules for anything new are
 - **Starting outfits:** Teal Atelier (worn at the start), Rose Evening, Golden Market. The last two are won.
 - **Accessories:** gold hoops, pearl drops, berry headband, flower clip, silk scarf, gem brooch, plum purse. One pair of earrings and one hair piece at a time.
 - What she wears in the wardrobe shows everywhere her full figure appears.
-- **Later (my call):** more hairstyles, such as braids, a high puff and head wraps.
+- **Gowns:** the owner's two gowns are inspired by traditional Xhosa dress and are named for it: the **Umtshakazi Wedding Gown** (umtshakazi: bride) and the **Umbhaco Evening Gown** (umbhaco: the traditional Xhosa cloth and dress). Their pieces are **iqhiya** (head wrap), **intsimbi** (beads) and **induku** (carved stick). A fluent isiXhosa speaker should check these before the game is shared widely.
 
 ## Screens
 
@@ -195,6 +195,18 @@ Characters are the owner's paintings, bent live by `game/js/puppet.js`: one pict
 
 Raised hands have their own layer (`*-hand.webp` masks), so waving and cheering never pull her hair.
 
-Accessories are fitted to every look by `art/lane/wear.py`: it finds her face and hands in each picture, places the accessory, hides the parts that belong behind her neck, chin, hair or collar, and adds a soft shadow. A new outfit in the usual pose needs one line there. The two purple gowns are complete looks, without extra accessories or hairstyles.
+Accessories are fitted to every look by `art/lane/wear.py`: it finds her face and hands in each picture, places the accessory, hides the parts that belong behind her neck, chin, hair or collar, and adds a soft shadow. A new outfit in the usual pose needs one line there. The two gowns have two pictures each, dressed up and plain; on the plain one every piece goes on separately (`art/lane/dress.py`).
 
 Mira does not move her mouth when she speaks (owner's choice); her words appear in the speech bubble beside her.
+
+## The first version, as built
+
+- **Levels:** `game/js/levels.js`. Moves, seconds, star scores and moth health come from `game/test/tune.mjs`, which plays every level hundreds of times and writes `tuned.js`. Casual player wins without items: about 76 to 99% on normal levels, 55 to 61% on the two hard ones (19 and 29).
+- **Timed levels** assume one swap every 3.3 seconds. That is a guess until real people play.
+- **Bosses:** the moths hurry so that the front one reaches the wardrobe exactly when the clock runs out.
+- **Garden Paths:** 12 gardens found by `game/test/make-paths.mjs`; each is kept only if the solver finishes it.
+- **Studio:** seven repairs, 32 stars, three finishes each, switchable for free.
+- **Prizes:** `game/js/rewards-list.js`. Items also come from chests, hedges, first 3-star wins and gardens.
+- **Not in yet:** coins, music, a fairground screen (Garden Paths opens from home), levels hosted by the fox.
+- **Trying it out:** in Settings, hold the version line for 3 seconds to unlock everything.
+- **Releasing:** run `node --test game/test/rules.test.mjs`, then `node game/tools/pack.mjs`, then push. Phones fetch the new copy in the background and use it the next time the game opens.
