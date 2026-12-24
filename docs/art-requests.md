@@ -8,7 +8,7 @@ Attach two pictures: the outfit, and the hairstyle (`art/original/expansion/Hair
 
 > Picture 1 is my character Mira in an outfit. Picture 2 is Mira with a different hairstyle. Redraw Picture 1 exactly as it is, and change only her hair to the hairstyle in Picture 2.
 >
-> Keep everything else the same as Picture 1: her face, expression, skin tone, full bust, defined waist, wide hips, pose, hands on hips, outfit, shoes, camera angle, size and position in the frame. Her ears must show. No earrings, necklace, scarf, bag, ring or watch.
+> Keep everything else the same as Picture 1: her face, expression, skin tone, full bust, defined waist, wide hips, pose, hands on hips, outfit, shoes, camera angle, size and position in the frame. Her ears must show. Do not add any jewelry or accessories that are not already in Picture 1.
 >
 > Hand-painted cozy storybook style with warm light from the upper left, soft painterly shading and visible fabric weave. No black outlines, not glossy, not photorealistic.
 >
