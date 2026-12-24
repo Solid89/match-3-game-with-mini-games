@@ -209,6 +209,9 @@ Mira does not move her mouth when she speaks (owner's choice); her words appear 
 - **Prizes:** `game/js/rewards-list.js`. Items also come from chests, hedges, first 3-star wins and gardens.
 - **Reasons to return, as built:** three daily goals (finished ones are collected for her if she forgets), a weekly prize for 15 goals with gifts at 5 and 10, goals that grow after levels 10 and 20, 15 treasures in 3 collections with 15 places on the map, 41 achievements (most give items, six give a treasure), and a Lantern Festival of 4 nights every Friday to Sunday and from December 20 to January 3. Two sets of nights take turns.
 - **Lessons:** 16 small practice boards. Mira explains, a finger shows the move, and she makes it herself. Each comes just before the first level that needs it. Items join one at a time: Seam Ripper at level 5, Powder Puff 6, Color Prism 8, Tailor's Swap 9. A special piece made by chance before its lesson is pointed out on the spot. "How to play" in Settings and on the pause card lists everything met so far, to read or practice again.
+- **Mira in a level:** she is painted down past her hips and stands behind the score bar and the board, so her picture never ends in mid-air.
+- **Hair:** every outfit has curls, head wrap, curly puff and box braids. The gowns have the low bun, loose curls, curly puff and box braids; the Iqhiya goes with the low bun.
+- **Garden Paths:** a block that reaches its own gate is taken from the finger and pulled through; its gate glows while the block is held.
 - **Not in yet:** coins, music, a fairground screen (Garden Paths opens from home), levels hosted by the fox.
 - **Trying it out:** in Settings, hold the version line for 3 seconds to unlock everything.
 - **Releasing:** run `node --test game/test/rules.test.mjs`, then `node game/tools/pack.mjs`, then push. Phones fetch the new copy in the background and use it the next time the game opens.

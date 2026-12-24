@@ -54,10 +54,10 @@ if __name__=='__main__':
     for a,b in(('color-prism','prism'),('seam-ripper','ripper'),('powder-puff','puff'),('tailors-swap','swap')): save(square(clean(P+a+'.png'),160),b)
     save(square(clean('../original/pack/navigation/gold-star.png'),160),'gold-star')
     f=Image.open('../original/fox.png').convert('RGBA'); f.thumbnail((420,420)); save(f,'fox')
-    m=clean('../original/pack/wardrobe/Mira_Teal_Atelier.png',False).crop((52,15,482,410)).resize((871,801),3).filter(ImageFilter.UnsharpMask(1.8,80,2)); save(m,'mira',90)
+    m=clean('../original/pack/wardrobe/Mira_Teal_Atelier.png',False).crop((52,15,482,506)).resize((871,995),3).filter(ImageFilter.UnsharpMask(1.8,80,2)); save(m,'mira',90)
     X='../original/expansion/'
     for n,cx,fy in(('Cheering',516,187),('Happy',519,185),('Surprised',523,192),('Worried',516,203)):  # face placed as in mira.webp, so she doesn't jump between pictures
-        q=clean(X+f'Mira_Expressions/Mira_{n}.png',False); q=q.crop((cx-436,fy-176,cx+435,fy+625)); save(q,'mira-'+n.lower(),88)
+        q=clean(X+f'Mira_Expressions/Mira_{n}.png',False); q=q.crop((cx-436,fy-176,cx+435,fy+819)); save(q,'mira-'+n.lower(),88)
         if n in HANDS: hands(q,*HANDS[n]).save(O+'mira-'+n.lower()+'-hand.webp',lossless=True)
     mo=clean(X+'Moths_And_Web/Moth_Soldier.png',False); save(mo.resize((800,800),3),'moth',88)
     g=Image.open(X+'Backgrounds/Level_Clean.png').convert('RGB').resize((650,1400),3); save(g,'bg',72); save(Image.open(X+'Backgrounds/Street_Clean.png').convert('RGB').resize((780,1680),3),'street',74)

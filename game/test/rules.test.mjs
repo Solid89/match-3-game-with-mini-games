@@ -167,3 +167,10 @@ test('each new thing is taught before the first level that has it, never more th
   const seen = {}; for (let n = 1; n <= COUNT; n++) { const d = due(LEVELS[n], seen); assert.ok(d.length <= 2, `level ${n}: ${d}`); d.forEach(k => { seen['t:' + k] = 1; }); for (const o of Object.keys(LEVELS[n].goals)) if (LESSONS[o]) assert.ok(seen['t:' + o]); }
   for (const k in LESSONS) assert.ok(seen['t:' + k] || k === 'lantern', k); assert.deepEqual(due(LEVELS[101], { 't:match': 1 }), ['lantern']); assert.deepEqual(due(LEVELS[12], { 't:hydra': 1 }), ['match']); assert.deepEqual(Object.keys(ITEM_AT).sort(), ['prism', 'puff', 'ripper', 'swap']);
 });
+
+/* the wardrobe */
+import { FITS } from '../js/fits.js';
+test('every outfit has a picture, a fitting and accessories for every hairstyle it offers', () => {
+  const day = ['rose-evening', 'golden-market', 'patchwork-wrap-dress', 'teal-jumpsuit', 'winter-coat', 'cable-knit'].flatMap(o => [o, o + '-head-wrap', o + '-puff', o + '-braids']), gowns = ['umbhaco', 'umtshakazi'].flatMap(o => ['plain', 'curls', 'puff', 'braids'].map(h => o + '-' + h));
+  for (const n of [...day, ...gowns, 'teal-atelier', 'head-wrap', 'curly-puff', 'box-braids']) { assert.ok(FITS[n], n); for (const e of ['', '-acc']) assert.ok(existsSync(new URL(`../img/looks/${n}${e}.webp`, import.meta.url)), n + e); }
+});

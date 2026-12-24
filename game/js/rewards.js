@@ -3,7 +3,7 @@ import { ITEM_AT } from './lessons.js'; import { S, save, nextLevel } from './sa
 import { track } from './track.js'; import { PRIZE } from './rewards-list.js'; export { PRIZE };
 export const ITEM = { prism: 'Color Prism', ripper: 'Seam Ripper', puff: 'Powder Puff', swap: "Tailor's Swap" };
 export const isLook = k => OUTFITS.some(o => o[0] === k);
-export const thumb = k => isLook(k) ? `<span class="peek"><img src="img/looks/${k}.webp" alt=""></span>` : HAIR.some(h => h[0] === k) ? `<span class="peek hair"><img src="img/looks/${{ curls: 'teal-atelier', wrap: 'head-wrap', puff: 'curly-puff', braids: 'box-braids' }[k]}.webp" alt=""></span>` : `<img src="img/acc/${k}.webp" alt="">`;
+export const thumb = k => isLook(k) ? `<span class="peek"><img src="img/looks/${k}.webp" alt=""></span>` : HAIR.some(h => h[0] === k) ? `<span class="peek hair"><img src="img/looks/${{ curls: 'teal-atelier', wrap: 'head-wrap', puff: 'curly-puff', braids: 'box-braids', bun: 'umbhaco-plain' }[k]}.webp" alt=""></span>` : `<img src="img/acc/${k}.webp" alt="">`;
 export function giveItems(n) { const got = {}, open = Object.keys(ITEM).filter(k => ITEM_AT[k] <= nextLevel()), all = open.length ? open : Object.keys(ITEM); while (n-- > 0) { const k = all[Math.floor(Math.random() * all.length)]; S.items[k]++; got[k] = (got[k] || 0) + 1; } save(); return got; }
 export const itemRow = got => Object.keys(got).length ? `<div class="row got">${Object.entries(got).map(([k, n]) => `<div><img src="img/${k}.webp" alt="${ITEM[k]}">+${n}</div>`).join('')}</div>` : '';
 export function won(L, { score, stars, prizes }) {

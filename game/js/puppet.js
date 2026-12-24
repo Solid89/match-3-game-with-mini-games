@@ -113,7 +113,7 @@ function body(t, st) {
 const DIR = 'img/mira';
 const raised = (left, y0, y1) => (x, y) => (x < .5) === left ? 1 - smooth(y0, y1, y) : 0;   // bends from the cuff up, on one side only
 const pump = s => Math.abs(S(s * 7.5)) * (s < 3 ? 1 : .3);
-export const MIRA = {
+const POSES = {
   idle: { src: DIR + '.webp', eyes: [.4694, .2085, .5578, .2085, .0115], hop: .5, joints: (t, st, s, now) => body(t, st) },
   happy: { src: DIR + '-happy.webp', eyes: [.4655, .211, .5585, .209, .0115], hop: .9, tilt: .03, hands: DIR + '-happy-hand.webp', joints: (t, st, s, now) => body(t, st),
     arms: (t, s) => [{ on: raised(false, .36, .585), px: .79, py: .63, turn: s < 2.3 ? S(s * 11) * .2 * smooth(0, .25, s) * (1 - smooth(1.7, 2.3, s)) : S(t * 1.4) * .025 }] },
@@ -122,6 +122,9 @@ export const MIRA = {
   surprised: { src: DIR + '-surprised.webp', eyes: [.4585, .209, .5515, .209, .0155], hop: 1.9, joints: (t, st, s, now) => { const g = Math.exp(-s * 2.2); return [...body(t, st), { x: .51, y: .2, rx: .45, ry: .4, soft: .5, py: .4, sx: 1 + .05 * g, sy: 1 + .06 * g }, { x: .5, y: .56, rx: .13, ry: .09, soft: .4, my: -.01 * Math.abs(S(t * 5)) * (s < 2 ? 1 : .3) }]; } },
   worried: { src: DIR + '-worried.webp', eyes: [.4495, .2215, .552, .207, .012], hop: -.8, tilt: -.035, joints: (t, st, s, now) => [...body(t, st), { x: .51, y: .22, rx: .42, ry: .36, soft: .5, mx: S(t * 2.1) * .006 }, { x: .47, y: .425, rx: .08, ry: .05, soft: .3, py: .47, turn: Math.max(0, S(t * 6)) * .09 }] },
 };
+// Those numbers were measured on a picture 801 tall. The pictures now show more of her skirt (995 tall), so every height is scaled to match.
+const F = 801 / 995, taller = J => J.map(j => ({ ...j, y: (j.y ?? .5 / F) * F, ry: j.ry * F, py: (j.py ?? j.y ?? .5 / F) * F, my: (j.my || 0) * F, ...(j.on && { on: (x, y) => j.on(x, y / F) }) }));
+export const MIRA = Object.fromEntries(Object.entries(POSES).map(([k, p]) => [k, { ...p, eyes: p.eyes.map((v, i) => i % 2 || i === 4 ? v * F : v), joints: (...a) => taller(p.joints(...a)), ...(p.arms && { arms: (...a) => taller(p.arms(...a)) }) }]));
 // Mira in anything she owns. The joints were made for the portrait; this maps them onto any crop of her full picture.
 // pics: {idle, happy, cheering, surprised, worried} canvases of the same crop; at: {x, y, w, h, eyes: [lx, ly, rx, ry, r]} from wear.js
 export function wearing(pics, at) {
