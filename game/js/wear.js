@@ -43,11 +43,11 @@ let last = null; function shade(box) {
   const c = last; if (!c) return; const [o, x] = sheet(W * 2, H * .55), ox = W * .4, oy = H * .55, g = sheet(W / 2, H / 2), k = g[1]; k.drawImage(c, 0, 0, W / 2, H / 2); const px = k.getImageData(0, 0, W / 2, H / 2).data, w = W / 2, h = H / 2; let foot = 0;
   for (let y = h - 1; y > 0 && !foot; y--) { let n = 0; for (let i = 0; i < w; i++) n += px[(y * w + i) * 4 + 3] > 120; if (n > 3) foot = y; }
   const runs = []; for (let i = 0, on = -1; i <= w; i++) { let solid = false; for (let y = foot - 5; i < w && y <= foot; y++) solid ||= px[(y * w + i) * 4 + 3] > 120; if (solid && on < 0) on = i; if (!solid && on >= 0) { const near = runs.at(-1); if (near && on - near[1] < 5) near[1] = i; else runs.push([on, i]); on = -1; } }
-  k.globalCompositeOperation = 'source-in'; const fade = k.createLinearGradient(0, 0, 0, foot); fade.addColorStop(0, '#2a0d2000'); fade.addColorStop(1, '#2a0d20'); k.fillStyle = fade; k.fillRect(0, 0, w, h);
-  const Y = foot * 2 - oy; x.save(); x.filter = 'blur(7px)'; x.globalAlpha = .5; x.setTransform(1, 0, -.42, .17, ox + .42 * foot * 2, Y - .17 * foot * 2 - 2); x.drawImage(g[0], 0, 0, W, H); x.restore();
-  const spot = (a, b, rise, tall, blur, al) => { x.save(); x.filter = `blur(${blur}px)`; x.globalAlpha = al; x.fillStyle = '#23091a'; x.beginPath(); x.ellipse(ox + a + b, Y - rise, b - a > 0 ? (b - a) * 1.08 : 4, tall, 0, 0, 7); x.fill(); x.restore(); };
-  const A = runs[0]?.[0] ?? 0, Z1 = runs.at(-1)?.[1] ?? w; spot(A - 8, Z1 + 14, 8, 26, 12, .5); runs.forEach(([a, b]) => { spot(a - 1, b + 5, 3, 11, 4, .75); });
-  o.className = 'ground'; box.querySelector('.ground')?.remove(); box.prepend(o);
+  k.globalCompositeOperation = 'source-in'; const fade = k.createLinearGradient(0, 0, 0, foot); fade.addColorStop(0, '#2a0d2066'); fade.addColorStop(1, '#2a0d20'); k.fillStyle = fade; k.fillRect(0, 0, w, h);
+  const Y = foot * 2 - oy, [o2, z] = sheet(W * 2, H * .55); x.setTransform(1, 0, -.62, .2, ox + .62 * foot * 2, Y - .2 * foot * 2); x.drawImage(g[0], 0, 0, W, H);      // softened by the page, because not every phone can blur here
+  const spot = (q, a, b, rise, tall, al) => { q.globalAlpha = al; q.fillStyle = '#23091a'; q.beginPath(); q.ellipse(ox + a + b, Y - rise, (b - a) * 1.1 + 4, tall, 0, 0, 7); q.fill(); };
+  x.setTransform(1, 0, 0, 1, 0, 0); spot(x, runs[0]?.[0] ?? 0, runs.at(-1)?.[1] ?? w, 10, 30, 1); runs.forEach(([a, b]) => { spot(z, a, b + 4, 4, 12, 1); });
+  box.querySelectorAll('.ground').forEach(e => e.remove()); o.className = 'ground far'; o2.className = 'ground near'; box.prepend(o, o2);
 }
 export async function figure() { const c = last = await dressed(); return wearing({ idle: c }, place(file(), [0, 0, W, H])); }
 export async function portrait() {

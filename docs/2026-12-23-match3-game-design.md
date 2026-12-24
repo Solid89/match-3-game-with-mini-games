@@ -204,7 +204,7 @@ Mira does not move her mouth when she speaks (owner's choice); her words appear 
 - **Levels:** `game/js/levels.js`. Moves, seconds, star scores and moth health come from `game/test/tune.mjs`, which plays every level hundreds of times and writes `tuned.js`. Casual player wins without items: about 76 to 99% on normal levels, 55 to 61% on the two hard ones (19 and 29).
 - **Timed levels** assume one swap every 3.3 seconds. That is a guess until real people play.
 - **Bosses:** the moths hurry so that the front one reaches the wardrobe exactly when the clock runs out.
-- **Garden Paths:** 12 gardens found by `game/test/make-paths.mjs`; each is kept only if the solver finishes it.
+- **Garden Paths:** 24 gardens (from 13 on, some blocks move only one way) found by `game/test/make-paths.mjs`; each is kept only if the solver finishes it.
 - **Studio:** seven repairs, 32 stars, three finishes each, switchable for free.
 - **Prizes:** `game/js/rewards-list.js`: something to wear every third level, an outfit every sixth. The other 18 pieces come from achievements. Items also come from chests, hedges, first 3-star wins and gardens.
 - **Reasons to return, as built:** three daily goals (finished ones are collected for her if she forgets), a weekly prize for 15 goals with gifts at 5 and 10, goals that grow after levels 10 and 20, 15 treasures in 3 collections with 15 places on the map, 41 achievements (most give items, six give a treasure), and a Lantern Festival of 4 nights every Friday to Sunday and from December 20 to January 3. Two sets of nights take turns.
@@ -218,3 +218,14 @@ Mira does not move her mouth when she speaks (owner's choice); her words appear 
 - **Not in yet:** coins, music, levels hosted by the fox.
 - **Trying it out:** in Settings, hold the version line for 3 seconds to unlock everything.
 - **Releasing:** run `node --test game/test/rules.test.mjs`, then `node game/tools/pack.mjs`, then push. Phones fetch the new copy in the background and use it the next time the game opens.
+
+## A thousand levels
+
+- **Where they come from:** levels 1 to 20 and 30 are written by hand in `game/js/levels.js`. Levels 21 to 1000 are made by `game/test/make-levels.mjs`, which keeps a level only when a pretend player can finish it, and sets its moves, time, moth health and star scores. They are saved in `game/js/levels-more.js`. `MISSING=1` fills gaps, `REPEATS=1` remakes neighbors with the same shape.
+- **Areas:** `game/js/areas.js` has 100 areas of ten levels, in 16 painted places, each with its own backdrop, board colors and map picture (`art/lane/place_art.py`).
+- **Boards:** 7, 8 or 9 wide, 44 shapes (`game/test/shapes.mjs`).
+- **New things:** 21 quilt squares, 31 keys and locked covers, 51 hidden foxes, 81 sewing orders, 121 ribbons, 161 yarn, 211 growing webs, 261 ticking clocks, 321 upside down, 391 two-sided pieces, 461 fluttering moths, 541 stitched-down pieces, 631 sideways, 731 changing wind. Each has a practice board.
+- **Rhythm in an area:** an easy start, timed and mixed levels, a score or fireworks level, two hard ones, and a boss every 20 levels. The Queen comes back every 100.
+- **Specials:** a new special that lands beside another sets both off.
+- **Wardrobe:** everything to wear comes from levels only, in an order where it can always be worn at once (`rewards-list.js`, tested). Achievements give items and treasures.
+- **Numbers above 9000:** 9001 to 9008 festival nights, 9101 and 9102 the Clock Tower.

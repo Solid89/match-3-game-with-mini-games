@@ -4,6 +4,23 @@ The first version needs nothing more. These are for the next steps, most useful 
 
 Done: Mira's hairstyles on every outfit (18 pictures) are in the game.
 
+## Most useful now: new areas
+
+The hundred areas share 16 paintings. Every new one makes the lane fresher. Tall 3:4 pictures, no people, no text, the lower half calm because the level path goes on top. Attach two finished Patchwork Lane pictures as the style to match.
+
+1. A seaside village with striped beach huts and sailing boats
+2. A lavender farm at sunset with a windmill
+3. An autumn forest with a covered wooden bridge
+4. A cozy bookshop with a spiral staircase
+5. A greenhouse full of ferns and orchids
+6. A mountain railway station in the snow
+7. A chocolate and cake shop window
+8. A treehouse village with rope bridges
+9. An African fabric market with bright bolts of cloth and woven baskets
+10. A ballroom with chandeliers, ready for a fashion show
+
+Also useful, square with a transparent background: a ball of yarn, a small brass alarm clock, a pink gingham quilt square, and a quilted burgundy cover with a gold button (the game draws these itself for now).
+
 ## Things and places
 
 Pictures 1 to 6 are cut from the painted Collections screen for now and are already in the game. New ones would replace them with cleaner, larger copies. Picture 10 would replace the festival background.

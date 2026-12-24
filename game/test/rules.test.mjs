@@ -131,7 +131,7 @@ for (let a = 0; a < 100; a += 10) if (!PART || a / 10 % PART[1] === PART[0] - 1)
 test('a thousand levels in a hundred areas, each area with its own name, and never the same shape twice in a row', () => {
   assert.equal(Object.keys(LEVELS).filter(n => n <= COUNT).length, 1000); assert.equal(AREAS.length, 100); assert.equal(new Set(AREAS.map(a => a.name)).size, 100); AREAS.slice(1).forEach((a, i) => assert.notEqual(a.place, AREAS[i].place));
   for (const k in PLACES) { assert.equal(LOOK[k].length, 5); for (const f of ['', 'map-']) assert.ok(existsSync(new URL(`../img/place/${f}${k}.webp`, import.meta.url)), k); }
-  let same = 0; for (let n = 32; n <= COUNT; n++) if (LEVELS[n].shape && LEVELS[n].shape === LEVELS[n - 1].shape && LEVELS[n].size === LEVELS[n - 1].size) same++; assert.ok(same === 0, `${same} repeats`); const used = new Set(); for (let n = 21; n <= COUNT; n++) if (LEVELS[n].shape) used.add(LEVELS[n].shape); assert.ok(used.size >= 40);
+  let same = 0; for (let n = 22; n <= COUNT; n++) if (LEVELS[n].shape && LEVELS[n].shape === LEVELS[n - 1].shape && LEVELS[n].size === LEVELS[n - 1].size) same++; assert.ok(same === 0, `${same} repeats`); const used = new Set(); for (let n = 21; n <= COUNT; n++) if (LEVELS[n].shape) used.add(LEVELS[n].shape); assert.ok(used.size >= 40);
   for (let a = 0; a < 100; a++) { const kinds = new Set(), sh = new Set(); for (let n = a * 10 + 1; n <= a * 10 + 10; n++) { sh.add(LEVELS[n].map?.join('/')); kinds.add(Object.keys(LEVELS[n].goals).sort().map(k => k.replace(/c\d/, 'c')).join() + (LEVELS[n].twist || '')); } assert.ok(kinds.size >= 5, `area ${a + 1}: only ${kinds.size} kinds`); }
   assert.ok(SHAPES.length >= 40); assert.equal(areaOf(1000).name, AREAS[99].name);
 });
