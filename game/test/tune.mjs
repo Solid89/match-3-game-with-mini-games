@@ -2,7 +2,7 @@
 import { Worker, isMainThread, workerData, parentPort } from 'node:worker_threads'; import { writeFileSync } from 'node:fs'; import { cpus } from 'node:os';
 import { LEVELS } from '../js/levels.js'; import { playOut, PACE } from './bot.mjs';
 const N = +process.argv[2] || 160, q = (a, p) => a[Math.min(a.length - 1, Math.floor(a.length * p))], up = (a, b) => a - b;
-const target = n => n <= 3 ? .95 : n <= 6 ? .88 : LEVELS[n].hard ? .52 : LEVELS[n].boss ? .74 : .75;      // how often the casual player should win without items
+const target = n => n > 100 ? .82 : n <= 3 ? .95 : n <= 6 ? .88 : LEVELS[n].hard ? .52 : LEVELS[n].boss ? .74 : .75;      // how often the casual player should win without items
 function tune(n) {
   const L = { ...LEVELS[n], moves: 999, stars: [1, 1, 1] }, o = {};
   const runs = lv => Array.from({ length: N }, (_, s) => playOut(lv, s * 7 + n, 5));

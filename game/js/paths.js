@@ -1,5 +1,5 @@
 // Garden Paths: drag blocks to the gates of their color.
-import { S, save } from './save.js'; import { PATHS } from './paths-data.js'; import { reach, gateFor } from './paths-rules.js'; import { $, $$, calm, define, go, sfx, wake, card, big, close, toast } from './ui.js'; import { giveItems, itemRow } from './rewards.js';
+import { S, save } from './save.js'; import { PATHS } from './paths-data.js'; import { reach, gateFor } from './paths-rules.js'; import { $, $$, calm, define, go, sfx, wake, card, big, close, toast } from './ui.js'; import { giveItems, itemRow } from './rewards.js'; import { track } from './track.js';
 const COLOR = ['#e0557f', '#e39a2b', '#1f8a88', '#3a8fd8', '#9a4fb0'], NAME = ['pink', 'amber', 'teal', 'blue', 'purple']; let n = -1, P, bs, slides, u, done, drag = null, t0 = 0, spentMs = 0, past = [];
 const lot = $('#lot'), open = i => i === 0 || S.paths[i - 1] || S.paths[i];
 function list() {
@@ -37,7 +37,7 @@ function drop(i, [x, y]) {
   tell(); if (bs.every(q => q.out)) { done = true; spentMs = performance.now() - t0; setTimeout(finish, 650); }
 }
 function finish() {
-  if (n < 0) return; const i = n, old = S.paths[i], neat = slides <= P.best; S.paths[i] = { s: Math.min(slides, old?.s ?? 1e9), t: Math.min(spentMs, old?.t ?? 1e9) }; const got = giveItems((old ? 0 : 1) + (neat && !(old && old.s <= P.best) ? 1 : 0)); save(); sfx.win(); const last = i === PATHS.length - 1;
+  if (n < 0) return; const i = n, old = S.paths[i], neat = slides <= P.best; S.paths[i] = { s: Math.min(slides, old?.s ?? 1e9), t: Math.min(spentMs, old?.t ?? 1e9) }; const got = giveItems((old ? 0 : 1) + (neat && !(old && old.s <= P.best) ? 1 : 0)); track({ garden: 1, neat: neat && !(old && old.s <= P.best) ? 1 : 0 }); sfx.win(); const last = i === PATHS.length - 1;
   card(`<img class="host" src="img/garden.webp" alt=""><h2>${neat ? 'Perfectly done!' : 'All home!'}</h2><p>${slides} slides in ${clock(spentMs)}<br>${neat ? 'As neat as can be' : `A gold star for ${P.best} slides or fewer`}</p>${itemRow(got)}${big('go', last ? 'All gardens' : 'Next garden')}<div class="links"><button class="link" id="again">Play again</button><button class="link" id="all">All gardens</button></div>`);
   $('#go').onclick = () => { close(); last ? list() : begin(i + 1); }; $('#again').onclick = () => { close(); begin(i); }; $('#all').onclick = () => { close(); list(); };
 }

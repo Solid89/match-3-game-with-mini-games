@@ -1,5 +1,5 @@
 // The wardrobe: tap to try on. Only things she owns can be worn; the rest show which level wins them.
-import { S, save } from './save.js'; import { $, $$, define, sfx, toast } from './ui.js'; import { OUTFITS, HAIR, ACC, has, canWear, canHair, isGown, putOn, worn, nameOf, body } from './wear.js'; import { PRIZE, thumb } from './rewards.js';
+import { S, save } from './save.js'; import { $, $$, define, sfx, toast } from './ui.js'; import { OUTFITS, HAIR, ACC, has, canWear, canHair, isGown, putOn, worn, nameOf, body } from './wear.js'; import { PRIZE, thumb } from './rewards.js'; import { track } from './track.js';
 const TABS = [['Outfits', OUTFITS], ['Hair', HAIR], ['Accessories', ACC]], from = Object.fromEntries(Object.entries(PRIZE).map(([n, k]) => [k, n])); let tab = 0;
 const dress = async () => { $('#fit').classList.add('wait'); try { (await body.show($('#fit')))?.kick(.9); } finally { $('#fit').classList.remove('wait'); } };
 function why(k) { const g = isGown(S.look.outfit); return HAIR.some(h => h[0] === k) ? (g ? 'The gowns have their own hair' : `${nameOf[k]} goes with the Teal Atelier outfit`) : g && S.look.full ? 'Turn off "Complete look" to mix your own' : ['iqhiya', 'intsimbi', 'cuffs', 'induku'].includes(k) ? (k === 'induku' && g ? 'The staff goes with the wedding gown' : 'This goes with the gowns') : 'That does not go with this look'; }
@@ -11,7 +11,7 @@ function show() {
     return `<button class="cell${mine ? '' : ' locked'}${mine && !ok ? ' off' : ''}" data-k="${k}" aria-pressed="${wearing}">${thumb(k)}<span>${mine ? n : 'Level ' + (from[k] || '?')}</span></button>`;
   }).join('');
   $$('#tabs button').forEach(b => { b.onclick = () => { tab = +b.dataset.t; sfx.tap(); show(); $('#rack').scrollTop = 0; }; });
-  $$('#rack .cell').forEach(b => { b.onclick = () => { const k = b.dataset.k; if (!has(k)) { sfx.nope(); toast(`Win level ${from[k]} for the ${nameOf[k]}`); return; } if (tab === 1 ? !canHair(k) : tab === 2 && !canWear(k)) { sfx.nope(); toast(why(k)); return; } putOn(k); sfx.make(); const y = $('#rack').scrollTop; show(); $('#rack').scrollTop = y; $(`#rack [data-k="${k}"]`)?.focus({ preventScroll: true }); dress(); }; });
+  $$('#rack .cell').forEach(b => { b.onclick = () => { const k = b.dataset.k; if (!has(k)) { sfx.nope(); toast(`Win level ${from[k]} for the ${nameOf[k]}`); return; } if (tab === 1 ? !canHair(k) : tab === 2 && !canWear(k)) { sfx.nope(); toast(why(k)); return; } putOn(k); sfx.make(); track({ look: 1 }); const y = $('#rack').scrollTop; show(); $('#rack').scrollTop = y; $(`#rack [data-k="${k}"]`)?.focus({ preventScroll: true }); dress(); }; });
 }
 $('#full').onclick = () => { S.look.full = !S.look.full; save(); sfx.tap(); show(); dress(); };
 define('wardrobe', () => { show(); return dress(); });

@@ -207,6 +207,7 @@ Mira does not move her mouth when she speaks (owner's choice); her words appear 
 - **Garden Paths:** 12 gardens found by `game/test/make-paths.mjs`; each is kept only if the solver finishes it.
 - **Studio:** seven repairs, 32 stars, three finishes each, switchable for free.
 - **Prizes:** `game/js/rewards-list.js`. Items also come from chests, hedges, first 3-star wins and gardens.
+- **Reasons to return, as built:** three daily goals (finished ones are collected for her if she forgets), a weekly prize for 5 goals, 15 treasures in 3 collections with 15 places on the map, 41 achievements (most give items, six give a treasure), and a Lantern Festival of 4 nights every Friday to Sunday and from December 20 to January 3. Two sets of nights take turns.
 - **Not in yet:** coins, music, a fairground screen (Garden Paths opens from home), levels hosted by the fox.
 - **Trying it out:** in Settings, hold the version line for 3 seconds to unlock everything.
 - **Releasing:** run `node --test game/test/rules.test.mjs`, then `node game/tools/pack.mjs`, then push. Phones fetch the new copy in the background and use it the next time the game opens.

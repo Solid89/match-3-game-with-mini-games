@@ -22,6 +22,8 @@ Not needed: Teal Atelier, which has every hairstyle already.
 
 ## Prompt 2: things and places
 
+Pictures 1 to 6 are cut from the painted Collections screen for now and are already in the game. New ones would replace them with cleaner, larger copies. Picture 10 would replace the festival background.
+
 Paste this once, with any two finished Patchwork Lane pictures attached as the style to match. Then type "next" for each one.
 
 > You are painting pictures for my mobile game, Patchwork Lane. Match the attached pictures exactly in style: hand-painted cozy storybook illustration, warm light from the upper left, soft painterly shading, visible fabric weave and wood grain, cream running stitches on cloth. Colors: burgundy, berry, deep teal, cream, brass, oak, leaf green, hydrangea pink and lilac. No black outlines, no glossy plastic, not photorealistic. Never add text, numbers, logos, buttons, bars or borders.

@@ -133,3 +133,25 @@ test('saving: two copies, the newest healthy one wins, and a backup comes back w
   assert.equal(restore('nope'), false); assert.equal(restore(pack({ ...blank(), stars: { 5: 2 } })), true);
 });
 test('prizes: each thing is won once, on a real level', () => { const v = Object.values(PRIZE); assert.equal(new Set(v).size, v.length); assert.ok(Object.keys(PRIZE).every(n => n >= 1 && n <= COUNT)); });
+/* goals, achievements, festival */
+import * as GR from '../js/goals-rules.js'; import { existsSync } from 'node:fs';
+const at0 = (y, m, d, h = 12) => new Date(y, m - 1, d, h).getTime();
+test('three goals a day, the same all day, and only ones she can already do', () => {
+  for (let won = 0; won <= 30; won++) for (let d = 20000; d < 20060; d++) { const g = GR.goalsFor(d, won); assert.equal(g.length, 3); assert.deepEqual(g, GR.goalsFor(d, won)); for (const x of g) assert.ok(GR.goalOfDay(x.g)[3] <= won); assert.equal(new Set(g.map(x => GR.goalOfDay(x.g)[0])).size, 3); }
+});
+test('a new day keeps what was finished: gifts, weekly count and the weekly prize', () => {
+  const S = blank(); GR.rollover(S, at0(2027, 1, 13)); assert.equal(S.daily.goals.length, 3); const [k, , need] = GR.goalOfDay(S.daily.goals[0].g); S.stats[k] = need; const again = GR.rollover(S, at0(2027, 1, 13, 23)); assert.equal(again.items, 0); assert.ok(GR.doneGoal(S, S.daily.goals[0]));
+  const r = GR.rollover(S, at0(2027, 1, 14)); assert.equal(r.items, 2); assert.equal(S.week.n, 1); assert.equal(GR.progress(S, S.daily.goals[0]), 0); S.week.n = 5; const m = GR.rollover(S, at0(2027, 1, 18)); assert.deepEqual(m.treasures, ['gazebo']); assert.ok(S.treasures.includes('gazebo')); assert.equal(S.week.n, 0);
+});
+test('weeks start on Monday', () => { const w = d => GR.weekOf(GR.dayOf(at0(2027, 1, d))); assert.equal(w(11), w(17)); assert.equal(w(18), w(17) + 1); assert.equal(GR.weekday(GR.dayOf(at0(2027, 1, 17))), 0); });
+test('the festival opens Friday to Sunday, and over the winter holidays', () => {
+  const o = (y, m, d, h) => GR.festival(at0(y, m, d, h)); assert.equal(o(2027, 1, 14, 23).open, false); assert.equal(o(2027, 1, 15, 0).open, true); assert.equal(o(2027, 1, 17, 23).open, true); assert.equal(o(2027, 1, 18, 0).open, false); assert.equal(o(2027, 1, 15).id, o(2027, 1, 17).id); assert.notEqual(o(2027, 1, 15).id, o(2027, 1, 22).id); assert.notEqual(o(2027, 1, 15).set, o(2027, 1, 22).set);
+  assert.equal(o(2026, 12, 24).id, o(2027, 1, 2).id); assert.equal(o(2026, 12, 24).ends, at0(2027, 1, 4, 0)); for (let d = 1; d < 400; d++) { const t = at0(2027, 1, 1) + d * 864e5, f = GR.festival(t); assert.ok(f.open ? f.ends > t : f.starts > t); assert.ok(LEVELS[GR.festLevel(f.set, 3)].fest === 4); }
+});
+test('every treasure can be won in exactly one way, has a picture, and every achievement can be reached', () => {
+  const ways = [...GR.WEEK_PRIZES, ...GR.FEST_PRIZES, ...GR.ACHIEVEMENTS.map(a => a[4]).filter(p => typeof p === 'string')]; assert.deepEqual([...ways].sort(), Object.keys(GR.TREASURE).sort()); for (const k of ways) assert.ok(existsSync(new URL(`../img/town/${k}.webp`, import.meta.url)), k);
+  const S = blank(); for (let n = 1; n <= COUNT; n++) S.stars[n] = 3; for (let i = 0; i < 12; i++) S.paths[i] = { s: 1, t: 1 }; for (let i = 0; i < 7; i++) S.repairs[i] = 0; S.town = { a: 0, b: 1, c: 2, d: 3, e: 4 }; const kinds = ['a', 'b', 'c', 'd', 'e', 'f']; S.own.push(...kinds); for (const k of 'special quilt pieces chain hydra lamb cow chest web moth timed neat daily light fest'.split(' ')) S.stats[k] = 1e6;
+  GR.ACHIEVEMENTS.forEach((a, i) => { assert.ok(GR.ready(S, i, kinds), a[0]); assert.ok(!GR.ready(blank(), i, kinds), a[0]); });
+});
+test('festival nights: random play keeps the board whole, and lanterns are always there to light', () => { for (let n = 101; n <= 108; n++) for (let s = 0; s < 20; s++) { const r = rng(s * 17 + n), g = createGame(LEVELS[n], r); let k = 0; while (g.status === 'play' && k++ < 60) { const m = legalMoves(g); assert.ok(m.length); trySwap(g, ...m[Math.floor(r() * m.length)]); assert.equal(new Set(g.grid.map(p => p.id)).size, 49); if (g.goals.chest) assert.ok(g.grid.some(p => p.ob === 'chest')); } } });
+test('a save from the first version keeps everything and gains the new parts', () => { const old = blank(); for (const k of ['stats', 'daily', 'week', 'ach', 'treasures', 'town', 'fest']) delete old[k]; old.stars = { 1: 3 }; const S = heal(JSON.parse(JSON.stringify(old))); assert.deepEqual(S.stars, { 1: 3 }); assert.deepEqual(S.treasures, []); assert.deepEqual(S.stats, {}); GR.rollover(S, Date.now()); assert.equal(S.daily.goals.length, 3); const bad = heal({ ...old, daily: { goals: 4 }, week: 'x', fest: 7, treasures: null, town: 3 }); assert.equal(bad.daily, null); assert.equal(bad.fest, null); GR.rollover(bad, Date.now()); });

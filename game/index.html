@@ -14,13 +14,15 @@
     <div class="bar"><div class="purse cream"><span><img src="img/gold-star.webp" alt="Stars to spend"><b></b></span></div><button id="gear" class="round cloth" aria-label="Settings"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></span></button></div>
     <h1 class="cloth name"><span>Patchwork Lane</span></h1>
     <div id="stand"></div><p class="hello"></p>
+    <div class="extras"><button data-go="goals" id="togoals"><img src="img/gift.webp" alt="">Goals<b hidden></b></button><button data-go="treasures" id="totreasures"><img src="img/town/fox-gold.webp" alt="">Treasures<b hidden></b></button><button data-go="festival" id="tofest"><img src="img/town/lantern.webp" alt="">Festival<b hidden></b></button></div>
     <nav><button id="play" class="big cloth"><span></span></button>
       <div class="doors"><button class="door cream" data-go="map"><span><img src="img/cottage.webp" alt="">Map</span></button><button class="door cream" id="tostudio" data-go="studio"><span><img src="img/hammer.webp" alt="">Studio<small></small></span></button><button class="door cream" data-go="wardrobe"><span><img src="img/form.webp" alt="">Wardrobe</span></button><button class="door cream" data-go="paths"><span><img src="img/garden.webp" alt="">Gardens</span></button></div></nav>
   </section>
 
   <section id="map" class="scr" hidden>
     <div class="bar"><button class="round cloth back" data-go="home" aria-label="Home"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></span></button><h1 class="cloth"><span>The Lane</span></h1><div class="purse cream"><span><img src="img/gold-star.webp" alt="Stars earned"><b></b></span></div></div>
-    <div id="mapscroll"><div id="mapart"><img src="img/map.webp" alt="" width="1000" height="2154"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polyline id="thread"/><polyline id="thread2"/></svg><div id="nodes"></div></div></div>
+    <div id="mapscroll"><div id="mapart"><img src="img/map.webp" alt="" width="1000" height="2154"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polyline id="thread"/><polyline id="thread2"/></svg><div id="town"></div><div id="nodes"></div></div></div>
+    <div id="hint" class="cream" role="status" hidden><div><span></span><button class="link">Cancel</button></div></div>
   </section>
 
   <section id="level" class="scr" hidden>
@@ -29,7 +31,7 @@
       <div id="mira"></div><div id="say" role="status"></div>
       <h1 class="cloth"><span></span></h1>
       <button id="menu" class="round cloth" aria-label="Pause"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg></span></button>
-      <section class="cream" id="goals" aria-label="Goals"><div>Goals<ul></ul></div></section>
+      <section class="cream" id="aims" aria-label="Goals"><div>Goals<ul></ul></div></section>
       <section class="cloth" id="moves"><div><span>Moves</span><b></b></div></section>
     </header>
     <div id="score" role="img"><div id="track"><i></i></div><img src="img/gold-star.webp" alt=""><img src="img/gold-star.webp" alt=""><img src="img/gold-star.webp" alt=""><b></b><div id="tip" role="status" hidden></div></div>
@@ -52,6 +54,20 @@
     <div class="bar"><button class="round cloth back" aria-label="Back"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></span></button><h1 class="cloth"><span></span></h1></div>
     <div id="pathlist"><img src="img/garden.webp" alt=""><div class="grid"></div></div>
     <div id="pathplay" hidden><p class="count">Slides <b id="slides"></b><span>Gold star: <b id="par"></b></span></p><div class="fence"><div id="lot"></div></div><div class="tools"><button id="undo" class="mini cloth"><span>Undo</span></button><button id="redo" class="mini cloth"><span>Start over</span></button></div></div>
+  </section>
+
+  <section id="goals" class="scr" hidden>
+    <div class="bar"><button class="round cloth back" data-go="home" aria-label="Home"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></span></button><h1 class="cloth"><span>Goals</span></h1></div>
+    <div id="goalslist"><div id="coach"><div class="who"></div><p></p></div><div id="daily" class="sheet"></div><div id="weekly" class="sheet"></div></div>
+  </section>
+  <section id="treasures" class="scr" hidden>
+    <div class="bar"><button class="round cloth back" data-go="home" aria-label="Home"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></span></button><h1 class="cloth"><span>Treasures</span></h1></div>
+    <div id="treasuretabs" role="tablist"></div><div id="shelves"></div><div id="about" class="cream"><div></div></div>
+  </section>
+
+  <section id="festival" class="scr" hidden>
+    <div class="bar"><button class="round cloth back" data-go="home" aria-label="Home"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></span></button><h1 class="cloth"><span>Lantern Festival</span></h1></div>
+    <p id="festclock"></p><div class="low"><p id="festsay"></p><ol id="feststeps"></ol><button id="enter" class="big cloth"><span></span></button></div>
   </section>
 
   <div id="toast" role="status"></div>

@@ -38,6 +38,18 @@ const D = {
   29: { goals: { chest: 2, cow: 1, lamb: 2 }, map: open({ 0: '.L...L.', 2: '...C-..', 3: '3..--.3' }), lambMax: 2, hard: 1 },
   30: { goals: {}, boss: [2, 2, 3, 3, 3, 8], queen: true, webs: 3, tip: 'The Moth Queen herself! Match beside her webs to clear them.' },
 };
+// The Lantern Festival: two sets of four nights, taking turns. Here 1 and 2 are lanterns to light, not chests.
+const F = [
+  { goals: { chest: 5 }, colors: 4, map: open({ 2: '.1...1.', 4: '.1.1.1.' }), tip: 'Match beside a lantern to light it.' },
+  { goals: { chest: 6, c0: 14 }, map: open({ 1: '.1...1.', 3: '1.....1', 5: '.1...1.' }) },
+  { goals: { chest: 6 }, map: open({ 2: '..2.2..', 3: '.1...1.', 4: '..2.2..' }), timed: 1 },
+  { goals: { chest: 7, hydra: 6 }, map: open({ 1: '...2...', 2: '..1.1..', 3: '.2...2.', 4: '..1.1..' }), hydraStart: 4, hydraMax: 5 },
+  { goals: { chest: 5 }, colors: 4, map: open({ 1: '...1...', 3: '.1.1.1.', 5: '...1...' }), tip: 'Match beside a lantern to light it.' },
+  { goals: { chest: 6, c4: 14 }, map: open({ 1: '1.....1', 3: '..1.1..', 5: '1.....1' }) },
+  { goals: { chest: 5, web: 6 }, map: open({ 2: '.W1.1W.', 3: '.W.2.W.', 4: '.W1.1W.' }), timed: 1 },
+  { goals: { chest: 6, lamb: 1 }, map: open({ 0: '...L...', 2: '.2...2.', 4: '.2...2.', 5: '..1.1..' }), lambMax: 1 }];
+F.forEach((d, i) => { D[101 + i] = { ...d, fest: i % 4 + 1 }; });
+export const nameOfLevel = L => L.fest ? `Lanterns ${L.fest}` : `Level ${L.n}`;
 export const LEVELS = Object.fromEntries(Object.entries(D).map(([n, d]) => {
   const t = TUNED[n] || {}, L = { n: +n, size: 7, stars: t.stars || [1, 5000, 8000], ...d };
   if (d.timed || d.boss) L.time = t.time || 90; else L.moves = t.moves || 20;

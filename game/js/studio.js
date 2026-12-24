@@ -1,5 +1,5 @@
 // Repairing the sewing studio: each repair sews one part of the restored painting into the broken one, in the finish she picks.
-import { S, save, starCount } from './save.js'; import { $, $$, calm, define, sfx, wake, card, big, close, toast } from './ui.js'; import { giveItems, itemRow } from './rewards.js';
+import { S, save, starCount } from './save.js'; import { $, $$, calm, define, sfx, wake, card, big, close, toast } from './ui.js'; import { giveItems, itemRow } from './rewards.js'; import { track } from './track.js';
 export const REPAIRS = [['Window and curtains', 2, 21, 24], ['Sewing table and yarn', 3, 21, 53], ['Hoop and ribbon rack', 3, 45, 20], ['Fabric shelves', 5, 68, 28], ['Dress form', 5, 88, 42], ['Work table and stool', 6, 50, 63], ['Rug, floor and walls', 8, 30, 90]];
 const FIN = [['Berry', '#7d2449', '#1f7f82'], ['Teal', '#1b8f9c', '#7c3f8c'], ['Golden', '#dda32b', '#6d4a96']], N = 900;
 export const spent = () => Object.keys(S.repairs).reduce((a, i) => a + REPAIRS[i][1], 0), purse = () => starCount() - spent(), fixed = () => Object.keys(S.repairs).length;
@@ -30,7 +30,7 @@ function show() {
 }
 async function choose(i, f) {
   wake(); const isNew = !(i in S.repairs); if (isNew && purse() < REPAIRS[i][1]) return; if (S.repairs[i] === f) return;
-  S.repairs[i] = f; save(); sfx.make(); show(); if (isNew) { sparkle(i); toast(`${REPAIRS[i][0]}: good as new!`); } await reveal(i);
+  S.repairs[i] = f; save(); sfx.make(); show(); if (isNew) { sparkle(i); toast(`${REPAIRS[i][0]}: good as new!`); track(); } await reveal(i);
   if (isNew && fixed() === REPAIRS.length) { sfx.win(); card(`<img class="host" src="img/mira-cheering.webp" alt="Mira cheering"><h2>The studio is open!</h2><p>Every corner is mended. A thank-you from the whole lane:</p>${itemRow(giveItems(4))}${big('go', 'Lovely')}`); $('#go').onclick = close; }
 }
 cv.width = cv.height = N;

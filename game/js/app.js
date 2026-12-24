@@ -5,12 +5,14 @@ import { LEVELS, COUNT, AREAS } from './levels.js';
 import { FILES, gotImage, dev as level } from './level.js';
 import { purse, fixed, REPAIRS } from './studio.js'; import './wardrobe.js'; import { dev as paths } from './paths.js';
 import { body, face, own, OUTFITS, HAIR, ACC, file, putOn } from './wear.js';
+import './goals.js'; import { town, placeOf } from './treasures.js'; import { festOpen, festInfo } from './festival.js'; import { goalsReady, achReady, time, track } from './track.js'; import { TREASURE } from './goals-rules.js';
 import { VERSION } from './version.js';
 
 /* ---------- home ---------- */
 const HELLO = ['Ready when you are!', 'What shall we wear today?', 'The lane looks better already.', 'I saved you a seat.', 'Pins, thread, go!'];
 define('home', async () => {
   const n = nextLevel(); $('#play span').innerHTML = n > COUNT ? 'Choose a level' : `Play<small>Level ${n}</small>`; $('#home .purse b').textContent = purse(); $('#tostudio small').textContent = `${fixed()} of ${REPAIRS.length}`;
+  const tag = (q, t) => { const e = $(q + ' b'); e.hidden = !t; e.textContent = t; }; tag('#togoals', goalsReady()); tag('#totreasures', achReady()); tag('#tofest', festOpen() ? festInfo().split(' ')[0] : '');
   const can = REPAIRS.some(([, c], i) => !(i in S.repairs) && c <= purse()); $('#tostudio').classList.toggle('ping', can);
   $('#home .hello').textContent = !Object.keys(S.stars).length ? "Hi, I'm Mira! Help me mend the lane." : can ? 'We have enough stars for a repair!' : HELLO[Math.floor(Math.random() * HELLO.length)];
   const p = await body.show($('#stand')); p?.kick(.8);
@@ -21,14 +23,15 @@ $$('[data-go]').forEach(b => { b.onclick = () => { wake(); sfx.tap(); go(b.datas
 
 /* ---------- the map: 30 stops along the painted path ---------- */
 const SPOTS = [[30, 94.6], [46, 91.6], [61, 87.6], [50.2, 81.9], [71.4, 77.1], [81, 71.9], [78.5, 66.3], [64.2, 63.7], [31, 57.4], [16.9, 55.4], [17.9, 49.5], [33, 45], [50, 42.6], [64, 44.3], [77.4, 45], [81.5, 41.2], [69.5, 39.1], [57, 37.2], [26, 38.2], [17.4, 33.8], [31, 27.7], [50.2, 25.5], [57.1, 21.6], [44, 18.6], [58, 16.8], [43, 14.4], [55, 12.4], [69, 12.2], [62, 9.2], [78, 8.4]];
-define('map', (won = 0) => {
+define('map', (arg = 0) => {
+  const placing = arg?.place, won = placing ? 0 : arg; town(placing);
   const next = nextLevel(), open = Math.min(next, COUNT), nodes = $('#nodes'); $('#map .purse b').textContent = starCount();
   $('#thread').setAttribute('points', SPOTS.slice(0, 4).map(p => p.join()).join(' ')); $('#thread2').setAttribute('points', SPOTS.slice(22).map(p => p.join()).join(' '));
   nodes.innerHTML = AREAS.map(([t, a], i) => `<span class="area cloth" style="top:${[97.4, 52.6, 31.2][i]}%"><span>${t}</span></span>`).join('') + SPOTS.map(([x, y], i) => {
     const n = i + 1, L = LEVELS[n], st = S.stars[n] || 0, lock = n > next; return `<button class="node${lock ? ' locked' : ''}${n === open && !st ? ' now' : ''}${L.boss ? ' boss' : ''}" style="left:${x}%;top:${y}%" data-n="${n}" ${lock ? 'disabled' : ''} aria-label="Level ${n}${lock ? ', locked' : st ? `, ${st} stars` : ''}${L.time ? ', timed' : ''}"><b>${n}</b>${L.boss ? `<img class="who" src="img/${L.queen ? 'queen' : 'moth-small'}.webp" alt="">` : L.time ? '<svg class="who clock" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 8.5v5l3 2M9.5 2.5h5"/></svg>' : ''}${st ? `<span class="pips">${[1, 2, 3].map(k => `<i class="${k <= st ? 'lit' : ''}"></i>`).join('')}</span>` : ''}</button>`;
   }).join('');
   $$('.node', nodes).forEach(b => { b.onclick = () => { wake(); sfx.tap(); go('level', +b.dataset.n); }; });
-  const box = $('#mapscroll'), art = $('#mapart'), to = n => ({ top: art.offsetHeight * SPOTS[n - 1][1] / 100 - box.clientHeight / 2, left: art.offsetWidth * SPOTS[n - 1][0] / 100 - box.clientWidth / 2 }); box.scrollTo(to(won || open)); if (won) box.scrollTo({ ...to(open), behavior: calm ? 'auto' : 'smooth' });
+  const box = $('#mapscroll'), art = $('#mapart'), to = n => ({ top: art.offsetHeight * SPOTS[n - 1][1] / 100 - box.clientHeight / 2, left: art.offsetWidth * SPOTS[n - 1][0] / 100 - box.clientWidth / 2 }); if (placing) { const [x, y] = placeOf(placing); return box.scrollTo({ left: art.offsetWidth * x / 100 - box.clientWidth / 2, top: art.offsetHeight * y / 100 - box.clientHeight / 2 }); } box.scrollTo(to(won || open)); if (won) box.scrollTo({ ...to(open), behavior: calm ? 'auto' : 'smooth' });
 });
 
 /* ---------- settings ---------- */
@@ -50,11 +53,11 @@ function bring() {
 }
 // For trying things out: hold the version line for three seconds
 function tryAll() { card(`<h2>Unlock everything?</h2><p>For trying the game out. All levels, outfits and plenty of stars. This cannot be undone, except with a backup.</p>${big('yes', 'Unlock')}<button class="link" id="x">No, thank you</button>`); $('#x').onclick = close; $('#yes').onclick = () => { unlockAll(); go('home'); toast('Everything is open'); }; }
-function unlockAll() { for (let n = 1; n <= COUNT; n++) S.stars[n] ||= 2; [...OUTFITS, ...HAIR, ...ACC].forEach(k => own(k[0])); save(); }
+function unlockAll() { for (let n = 1; n <= COUNT; n++) S.stars[n] ||= 2; [...OUTFITS, ...HAIR, ...ACC].forEach(k => own(k[0])); S.treasures = Object.keys(TREASURE); save(); }
 
 /* ---------- loading, then home ---------- */
 async function loading() {
-  const files = [...FILES, 'img/bg.webp', 'img/street.webp', 'img/hammer.webp', 'img/garden.webp'], t0 = performance.now(); let n = 0, all = files.length + 2; const step = () => { const p = Math.round(++n / all * 100); $('#bar').style.setProperty('--p', p); $('#bar').setAttribute('aria-valuenow', p); };
+  const files = [...FILES, 'img/bg.webp', 'img/street.webp', 'img/hammer.webp', 'img/garden.webp', 'img/gift.webp', 'img/town/fox-gold.webp'], t0 = performance.now(); let n = 0, all = files.length + 2; const step = () => { const p = Math.round(++n / all * 100); $('#bar').style.setProperty('--p', p); $('#bar').setAttribute('aria-valuenow', p); };
   const pics = files.map(src => new Promise(done => { const i = new Image(); i.onload = i.onerror = () => { if (i.width) gotImage(src, i); step(); done(); }; i.src = src; }));
   await Promise.all([...pics, face.show($('#mira')).catch(() => {}).then(step), body.show($('#stand')).catch(() => {}).then(step)]);
   await wait(Math.max(300, 1300 - (performance.now() - t0)));   // long enough to see, never long enough to mind
@@ -64,4 +67,4 @@ document.addEventListener('gesturestart', e => e.preventDefault());
 navigator.storage?.persist?.().catch(() => {});           // ask the phone not to clear her progress
 // Works with no internet after the first visit. A new version downloads quietly and starts the next time the game is opened.
 if ('serviceWorker' in navigator && location.protocol.startsWith('http') && window.top === window) navigator.serviceWorker.register('sw.js').catch(() => {});
-if (location.hostname === 'localhost') window.dev = { level, paths, go, S, save, unlockAll, putOn, file, body, face, get screen() { return screen; } };
+if (location.hostname === 'localhost') window.dev = { time, track, level, paths, go, S, save, unlockAll, putOn, file, body, face, get screen() { return screen; } };
