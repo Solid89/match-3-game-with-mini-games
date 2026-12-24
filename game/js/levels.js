@@ -49,10 +49,12 @@ const F = [
   { goals: { chest: 5, web: 6 }, map: open({ 2: '.W1.1W.', 3: '.W.2.W.', 4: '.W1.1W.' }), timed: 1 },
   { goals: { chest: 6, lamb: 1 }, map: open({ 0: '...L...', 2: '.2...2.', 4: '.2...2.', 5: '..1.1..' }), lambMax: 1 }];
 F.forEach((d, i) => { D[101 + i] = { ...d, fest: i % 4 + 1 }; });
-export const nameOfLevel = L => L.practice ? 'Practice' : L.fest ? `Lanterns ${L.fest}` : `Level ${L.n}`;
+// The Clock Tower: 201 against the clock, 202 with moves instead
+D[201] = { goals: {}, arcade: 'clock', endless: 1, timed: 1, stars: [7000, 14000, 24000] }; D[202] = { goals: {}, arcade: 'slow', endless: 1, stars: [7000, 13000, 20000] };
+export const nameOfLevel = L => L.arcade ? 'Clock Tower' : L.practice ? 'Practice' : L.fest ? `Lanterns ${L.fest}` : `Level ${L.n}`;
 export const LEVELS = Object.fromEntries(Object.entries(D).map(([n, d]) => {
   const t = TUNED[n] || {}, L = { n: +n, size: 7, stars: t.stars || [1, 5000, 8000], ...d };
-  if (d.timed || d.boss) L.time = t.time || 90; else L.moves = t.moves || 20;
+  if (d.timed || d.boss) L.time = t.time || (d.arcade ? 60 : 90); else L.moves = t.moves || (d.arcade ? 25 : 20);
   if (d.boss) L.moths = d.boss.map(w => Math.max(40, Math.round(w * (t.unit || 100) / 10) * 10));
   return [n, L];
 }));

@@ -3,7 +3,7 @@ import { S, save, pack, restore, starCount, nextLevel } from './save.js';
 import { $, $$, calm, wait, define, go, sfx, wake, card, close, big, toast, setMuted, screen } from './ui.js';
 import { LEVELS, COUNT, AREAS } from './levels.js';
 import { FILES, gotImage, book, dev as level } from './level.js';
-import { purse, fixed, REPAIRS } from './studio.js'; import './wardrobe.js'; import { dev as paths } from './paths.js';
+import { purse, fixed, REPAIRS } from './studio.js'; import './wardrobe.js'; import { dev as paths } from './paths.js'; import './games.js'; import { dev as letters } from './letters.js'; import { dev as tramp } from './tramp.js';
 import { body, face, own, OUTFITS, HAIR, ACC, file, putOn } from './wear.js';
 import './goals.js'; import { town, placeOf } from './treasures.js'; import { festOpen, festInfo } from './festival.js'; import { goalsReady, achReady, time, track } from './track.js'; import { TREASURE } from './goals-rules.js';
 import { VERSION } from './version.js';
@@ -67,4 +67,4 @@ document.addEventListener('gesturestart', e => e.preventDefault());
 navigator.storage?.persist?.().catch(() => {});           // ask the phone not to clear her progress
 // Works with no internet after the first visit. A new version downloads quietly and starts the next time the game is opened.
 if ('serviceWorker' in navigator && location.protocol.startsWith('http') && window.top === window) navigator.serviceWorker.register('sw.js').catch(() => {});
-if (location.hostname === 'localhost') window.dev = { time, track, level, paths, go, S, save, unlockAll, putOn, file, body, face, get screen() { return screen; } };
+if (location.hostname === 'localhost') window.dev = { time, track, level, paths, letters, tramp, go, S, save, unlockAll, putOn, file, body, face, get screen() { return screen; } };

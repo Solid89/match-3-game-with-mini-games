@@ -21,7 +21,7 @@ function show() {
 define('treasures', () => { show(); $('#shelves').scrollTop = 0; });
 
 /* ---------- on the map: spots that hold one treasure each ---------- */
-const PLACES = [[62, 82.6], [86, 82.6], [22, 80.2], [30, 53.2], [90, 44.8], [91.5, 38.6], [40, 23.8], [68, 20.9], [9, 31.6], [37, 31.6], [13, 97.8], [77.5, 87.2], [12, 72.2], [7.5, 42], [23, 89.4]];
+const PLACES = [[62, 82.6], [86, 82.6], [22, 80.2], [30, 53.2], [90, 44.8], [91.5, 38.6], [40, 23.8], [68, 20.9], [9, 31.6], [37, 31.6], [13, 97.8], [77.5, 87.2], [12, 72.2], [7.5, 42], [23, 89.4], [70.5, 94], [76, 50.3], [54, 62.6]];
 export function town(placing) {
   const used = Object.fromEntries(Object.entries(S.town).map(([k, i]) => [i, k])); $('#map').classList.toggle('placing', !!placing); $('#hint').hidden = !placing;
   $('#town').innerHTML = PLACES.map(([x, y], i) => { const k = used[i], at = `style="left:${x}%;top:${y}%"`; return (k ? `<button class="deco" ${at} data-deco="${k}" aria-label="${TREASURE[k].n}" ${placing ? 'disabled' : ''}><img src="img/town/${k}.webp" alt=""></button>` : '') + (placing && (!k || k === placing) ? `<button class="plot0" ${at} data-spot="${i}" aria-label="Place it here, spot ${i + 1}"></button>` : ''); }).join('');

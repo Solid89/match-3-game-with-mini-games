@@ -21,7 +21,7 @@ function tune(n) {
   return [n, o, Math.round(won.length / N * 100), Math.round(careful * 100)];
 }
 if (isMainThread) {
-  const todo = Object.keys(LEVELS).map(Number).filter(n => process.argv.length < 4 || process.argv.slice(3).map(Number).includes(n)).sort((a, b) => (LEVELS[b].boss ? 1 : 0) - (LEVELS[a].boss ? 1 : 0)), out = { ...(await import('../js/tuned.js')).TUNED };
+  const todo = Object.keys(LEVELS).map(Number).filter(n => n < 200).filter(n => process.argv.length < 4 || process.argv.slice(3).map(Number).includes(n)).sort((a, b) => (LEVELS[b].boss ? 1 : 0) - (LEVELS[a].boss ? 1 : 0)), out = { ...(await import('../js/tuned.js')).TUNED };
   await Promise.all(Array.from({ length: cpus().length }, () => new Promise(done => { const w = new Worker(new URL(import.meta.url), { argv: process.argv.slice(2), workerData: 1 }); const next = () => todo.length ? w.postMessage(todo.shift()) : w.terminate().then(done); w.on('message', ([n, o, a, b]) => { out[n] = o; console.log(String(n).padStart(2), 'casual', a + '%', 'careful', b + '%', JSON.stringify(o)); next(); }); w.on('error', e => { console.error(e); done(); }); next(); })));
   writeFileSync(new URL('../js/tuned.js', import.meta.url), '// Written by game/test/tune.mjs. Do not edit by hand.\nexport const TUNED = {\n' + Object.keys(out).map(n => `  ${n}: ${JSON.stringify(out[n])},`).join('\n') + '\n};\n');
 } else if (workerData) parentPort.on('message', n => parentPort.postMessage(tune(n)));

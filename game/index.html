@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>Patchwork Lane</title>
-<meta name="claude:search" content="Patchwork Lane, a cozy match-3 game about Mira, a dressmaker. 30 levels on a painted map with lamb and cow rescues, chests, hedges, timed levels and three moth bosses. Stars repair her sewing studio, wins fill her wardrobe with outfits, gowns and jewelry, and Garden Paths is a sliding block puzzle with gates and keys.">
+<meta name="claude:search" content="Patchwork Lane, a cozy match-3 game about Mira, a dressmaker. 30 levels on a painted map with lamb and cow rescues, chests, hedges, timed levels and three moth bosses. Stars repair her sewing studio, wins fill her wardrobe with outfits, gowns and jewelry, and the fairground has four small games: sliding blocks through gates, number-code letters, a trampoline and a race against the clock.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#4c122e"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Patchwork"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/icon-180.png"><link rel="icon" href="icons/icon-192.png">
@@ -16,7 +16,7 @@
     <div id="stand"></div><p class="hello"></p>
     <div class="extras"><button data-go="goals" id="togoals"><img src="img/gift.webp" alt="">Goals<b hidden></b></button><button data-go="treasures" id="totreasures"><img src="img/town/fox-gold.webp" alt="">Treasures<b hidden></b></button><button data-go="festival" id="tofest"><img src="img/town/lantern.webp" alt="">Festival<b hidden></b></button></div>
     <nav><button id="play" class="big cloth"><span></span></button>
-      <div class="doors"><button class="door cream" data-go="map"><span><img src="img/cottage.webp" alt="">Map</span></button><button class="door cream" id="tostudio" data-go="studio"><span><img src="img/hammer.webp" alt="">Studio<small></small></span></button><button class="door cream" data-go="wardrobe"><span><img src="img/form.webp" alt="">Wardrobe</span></button><button class="door cream" data-go="paths"><span><img src="img/garden.webp" alt="">Gardens</span></button></div></nav>
+      <div class="doors"><button class="door cream" data-go="map"><span><img src="img/cottage.webp" alt="">Map</span></button><button class="door cream" id="tostudio" data-go="studio"><span><img src="img/hammer.webp" alt="">Studio<small></small></span></button><button class="door cream" data-go="wardrobe"><span><img src="img/form.webp" alt="">Wardrobe</span></button><button class="door cream" data-go="games"><span><img src="img/town/clock.webp" alt="">Games</span></button></div></nav>
   </section>
 
   <section id="map" class="scr" hidden>
@@ -37,7 +37,7 @@
     </header>
     <div id="score" role="img"><div id="track"><i></i></div><img src="img/gold-star.webp" alt=""><img src="img/gold-star.webp" alt=""><img src="img/gold-star.webp" alt=""><b></b><div id="tip" role="status" hidden></div></div>
     <div id="board"><canvas aria-label="Game board. Swipe a piece to swap it with its neighbor."></canvas><div id="lane" hidden><img src="img/form.webp" alt="Mira's wardrobe"><div id="moths"></div></div></div>
-    <footer id="items"></footer>
+    <footer id="items"></footer><div id="rush" hidden><div><i></i><span></span></div></div>
     <svg id="finger" viewBox="0 0 64 64" aria-hidden="true" hidden><path d="M24 34V11a5.5 5.5 0 0 1 11 0v15l13.500 3.200a7 7 0 0 1 5.300 7.800l-2 13A11 11 0 0 1 41 59H31.500a11 11 0 0 1-8.700-4.300L10.600 38.500a5 5 0 0 1 7.500-6.500z"/></svg>
   </section>
 
@@ -50,6 +50,20 @@
     <div class="bar"><button class="round cloth back" data-go="home" aria-label="Home"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></span></button><h1 class="cloth"><span>Wardrobe</span></h1></div>
     <div id="fit"></div><div class="side"><p id="fitname"></p><button id="full" class="chip" aria-pressed="true" hidden>Complete look</button></div>
     <div class="closet cream"><div><div id="tabs" role="tablist"></div><div id="rack"></div></div></div>
+  </section>
+
+  <section id="games" class="scr" hidden>
+    <div class="bar"><button class="round cloth back" data-go="home" aria-label="Home"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></span></button><h1 class="cloth"><span>Fairground</span></h1></div><div id="stalls"></div>
+  </section>
+
+  <section id="letters" class="scr" hidden>
+    <div class="bar"><button class="round cloth back" aria-label="Back"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></span></button><h1 class="cloth"><span></span></h1><div id="lettertop" class="cream"><span><i id="slips"></i><b id="lettertime"></b></span></div></div>
+    <div id="lettergrid"></div><div id="note"></div><p id="nudge" role="status" hidden></p><div id="keys"></div>
+  </section>
+
+  <section id="tramp" class="scr" hidden>
+    <canvas aria-label="Trampoline. Tap as Mira lands to bounce higher, tap in the air to flip."></canvas>
+    <div class="bar"><button class="round cloth back" aria-label="Pause"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></span></button><div class="cream" id="trampbox"><span><i id="trampstars"></i><b id="trampscore">0</b></span></div><b id="trampx">x1</b><div class="cloth" id="trampclock"><span><b id="tramptime"></b></span></div></div><p id="trampsay" role="status" hidden></p>
   </section>
 
   <section id="paths" class="scr" hidden>

@@ -19,11 +19,11 @@ async function reveal(i) {
 }
 function sparkle(i) { if (calm) return; const [, , x, y] = REPAIRS[i]; for (let j = 0; j < 12; j++) { const e = new Image(); e.src = 'img/gold-star.webp'; e.className = 'spark'; e.style.left = x + '%'; e.style.top = y + '%'; $('#room').append(e); const a = j / 12 * 6.3, d = 60 + Math.random() * 60; e.animate([{ transform: 'translate(-50%,-50%) scale(.2)', opacity: 1 }, { transform: `translate(calc(-50% + ${Math.cos(a) * d}px),calc(-50% + ${Math.sin(a) * d}px)) scale(1)`, opacity: 0 }], { duration: 900 + Math.random() * 300, easing: 'ease-out' }).onfinish = () => e.remove(); } }
 function show() {
-  const have = purse(); $('#studio .purse b').textContent = have; $('#studio .done').textContent = `${fixed()} of ${REPAIRS.length} repaired`;
+  const have = purse(); $('#studio .purse b').textContent = have; $('#studio .done').textContent = `${fixed()} of ${REPAIRS.length} repaired${pick < 0 ? '. Tap one to begin' : ''}`;
   $('#spots').innerHTML = REPAIRS.map(([n, c, x, y], i) => `<button class="spot${i in S.repairs ? ' ok' : ''}" style="left:${x}%;top:${y}%" data-i="${i}" aria-label="${n}" aria-pressed="${pick === i}">${i in S.repairs ? '' : '<img src="img/hammer.webp" alt="">'}</button>`).join('');
   $('#jobs').innerHTML = REPAIRS.map(([n, c], i) => {
     const f = S.repairs[i], done = i in S.repairs, on = pick === i;
-    return `<div class="job${on ? ' on' : ''}"><button class="name" data-i="${i}" aria-expanded="${on}"><span>${n}</span>${done ? `<i class="dot" style="background:${FIN[f][1]}"></i>` : `<span class="cost"><img src="img/gold-star.webp" alt="Stars">${c}</span>`}</button>${on ? `<div class="fins">${done || have >= c ? FIN.map(([t, a, b], j) => `<button data-f="${j}" aria-pressed="${done && f === j}"><i style="background:linear-gradient(120deg,${a} 55%,${b} 55%)"></i>${t}</button>`).join('') : `<p>${c - have} more star${c - have > 1 ? 's' : ''} needed. Win levels to earn them.</p>`}</div>` : ''}</div>`;
+    return `<div class="job${on ? ' on' : ''}"><button class="name" data-i="${i}" aria-expanded="${on}"><span>${n}</span>${done ? `<i class="dot" style="background:${FIN[f][1]}"></i>` : `<span class="cost"><img src="img/gold-star.webp" alt="Stars">${c}</span>`}<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>${on ? `${done || have >= c ? `<p class="ask">${done ? 'Change its look for free:' : 'Choose a look to repair it:'}</p>` : ''}<div class="fins">${done || have >= c ? FIN.map(([t, a, b], j) => `<button data-f="${j}" aria-pressed="${done && f === j}"><i style="background:linear-gradient(120deg,${a} 55%,${b} 55%)"></i>${t}</button>`).join('') : `<p>${c - have} more star${c - have > 1 ? 's' : ''} needed. Win levels to earn them.</p>`}</div>` : ''}</div>`;
   }).join('');
   $$('#studio [data-i]').forEach(b => { b.onclick = () => { const i = +b.dataset.i; pick = pick === i && b.className === 'name' ? -1 : i; sfx.tap(); show(); $('#jobs .on')?.scrollIntoView({ block: 'nearest', behavior: calm ? 'auto' : 'smooth' }); }; });
   $$('#jobs [data-f]').forEach(b => { b.onclick = () => choose(pick, +b.dataset.f); });
@@ -34,4 +34,4 @@ async function choose(i, f) {
   if (isNew && fixed() === REPAIRS.length) { sfx.win(); card(`<img class="host" src="img/mira-cheering.webp" alt="Mira cheering"><h2>The studio is open!</h2><p>Every corner is mended. A thank-you from the whole lane:</p>${itemRow(giveItems(4))}${big('go', 'Lovely')}`); $('#go').onclick = close; }
 }
 cv.width = cv.height = N;
-define('studio', () => { pick = REPAIRS.findIndex((_, i) => !(i in S.repairs)); show(); return paint().catch(() => toast('The picture could not load')); }, () => { job++; });
+define('studio', () => { pick = -1; show(); $('#jobs').scrollTop = 0; return paint().catch(() => toast('The picture could not load')); }, () => { job++; });

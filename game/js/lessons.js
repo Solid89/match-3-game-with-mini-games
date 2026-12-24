@@ -49,6 +49,7 @@ export function practice(key) {
 // What to teach before this level: everything new in it, or, for someone who is already further along, one older lesson at a time
 export function due(L, seen) {
   const all = Object.entries(LESSONS).filter(([k]) => !seen['t:' + k]), here = all.filter(([, l]) => l.fest ? L.fest : l.thing ? l.thing in L.goals && !(L.fest && l.thing === 'chest') || (l.thing === 'web' && L.webs) : l.at === L.n).map(([k]) => k);
+  if (L.arcade) return seen['t:match'] ? [] : ['match'];
   if (L.fest) return seen['t:match'] ? here : ['match', ...here];
   if (here.length) return here; const old = all.find(([, l]) => l.at && l.at < L.n); return old ? [old[0]] : [];
 }

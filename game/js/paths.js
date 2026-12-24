@@ -52,6 +52,6 @@ function finish() {
   $('#go').onclick = () => { close(); last ? list() : begin(i + 1); }; $('#again').onclick = () => { close(); begin(i); }; $('#all').onclick = () => { close(); list(); };
 }
 $('#undo').onclick = () => { if (!past.length || done) return; bs = past.pop(); slides--; bs.forEach((b, i) => { const e = $(`[data-b="${i}"]`, lot); if (!b.out) { e.firstElementChild.getAnimations().forEach(a => a.cancel()); e.style.clipPath = ''; } e.classList.toggle('gone', !!b.out); e.classList.toggle('going', !!b.out); if (!b.out) setAt(e, b.x, b.y); }); sfx.tap(); tell(); lock(); };
-$('#redo').onclick = () => begin(n); $('#paths .back').onclick = () => { if (n >= 0) list(); else go('home'); };
+$('#redo').onclick = () => begin(n); $('#paths .back').onclick = () => { if (n >= 0) list(); else go('games'); };
 define('paths', list, () => { drag = null; n = -1; });
 export const dev = { get P() { return P; }, get bs() { return bs; }, begin, drop };

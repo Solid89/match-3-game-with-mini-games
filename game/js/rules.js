@@ -145,7 +145,7 @@ function count(g, key) { if (g.goals[key]) g.goals[key]--; }
 function tally(g, gone, chain, fx = []) {
   let pts = 0;
   for (const { p, quiet } of gone) { if (quiet) continue; const key = goalOf(p); count(g, key); pts += p.ob ? 60 : p.sp ? 60 : 20; }
-  pts *= Math.min(chain, 5); g.score += pts;
+  pts *= Math.min(chain, 5); g.score += pts *= g.mult || 1;
   return { pts, hits: g.moths.length ? sting(g, gone, fx) : [] };
 }
 // Moths: every piece does 10 to the one in front, double in a big clear. Pincushions reach three moths, quilt stars all of them.
@@ -218,7 +218,7 @@ function shuffle(g, steps) {
   snap(g, steps, 'shuffle');
 }
 
-export const isDone = g => g.moths.length ? g.moths.every(m => m.hp <= 0) : Object.values(g.goals).every(v => v === 0);
+export const isDone = g => g.level.endless ? false : g.moths.length ? g.moths.every(m => m.hp <= 0) : Object.values(g.goals).every(v => v === 0);
 function finish(g, steps) {
   if (isDone(g)) {
     g.status = 'won';

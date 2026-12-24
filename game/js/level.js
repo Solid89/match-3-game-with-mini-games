@@ -5,7 +5,7 @@ import { LESSONS, practice, due, act, ITEM_AT } from './lessons.js';
 import { S, save, nextLevel } from './save.js';
 import { $, $$, calm, wait, sfx, wake, big, card, close, cardOpen, screen, define, go, setMuted } from './ui.js';
 import { face as mira } from './wear.js';
-import { won as reward } from './rewards.js'; import { track } from './track.js'; import { festWon } from './festival.js';
+import { won as reward } from './rewards.js'; import { track } from './track.js'; import { festWon } from './festival.js'; import { results } from './games.js';
 
 const N = 7, ITEMS = [['prism', 'Color Prism', 'Tap a piece to clear its color'], ['ripper', 'Seam Ripper', 'Tap an obstacle to snip it away'], ['puff', 'Powder Puff', 'Tap the middle of a 5 by 5 puff'], ['swap', "Tailor's Swap", 'Tap the color to change']];
 export const PICS = { light: 'town/lantern', c0: 'p0', c1: 'p1', c2: 'p2', c3: 'p3', c4: 'p4', hydra: 'hydra', lamb: 'lamb', cow: 'cow', hedge: 'hedge', web: 'web', moth: 'moth-small' };
@@ -16,7 +16,7 @@ export const gotImage = (src, i) => { const n = src.slice(4, -5); if (names.incl
 function dim(i) { const c = document.createElement('canvas'), x = c.getContext('2d'); c.width = c.height = Math.max(i.naturalWidth, i.naturalHeight); x.drawImage(i, (c.width - i.naturalWidth) / 2, (c.height - i.naturalHeight) / 2); x.globalCompositeOperation = 'source-atop'; x.fillStyle = '#33204a66'; x.fillRect(0, 0, c.width, c.height); return c; }   // a lantern before it is lit
 let L = LEVELS[1], g, busy = false, tool = null, first = null, sel = null, hint = null, lastTouch = performance.now(), sprites = new Map(), fxs = [], dots = [], texts = [], pup = null, alive = 0, drill = null, spot = null;
 const chestPic = () => 'chest' + ((L.map || []).join('').match(/[123]/)?.[0] || 1), pic = k => k === 'chest' ? L.fest ? PICS.light : chestPic() : PICS[k], label = k => LABEL[k === 'chest' && L.fest ? 'light' : k];
-const now = () => performance.now();
+const now = () => performance.now(), pace = () => L.arcade ? .6 : 1, beat = ms => wait(ms * pace());
 
 /* ---------- drawing ---------- */
 const cv = $('#board canvas'), cx = cv.getContext('2d'); let W = 0, C = 0, live = true;
@@ -24,7 +24,7 @@ function size() { const w = cv.clientWidth, d = Math.min(devicePixelRatio || 1, 
 new ResizeObserver(size).observe(cv);
 const back = t => 1 + 2.2 * (t - 1) ** 3 + 1.2 * (t - 1) ** 2, ease = t => 1 - (1 - t) ** 3;
 const drop = t => t < .72 ? (t / .72) ** 2 : 1 - .07 * Math.sin((t - .72) / .28 * Math.PI);
-function tween(s, to, ms, f = ease, delay = 0) { if (!s) return; s.tw = { from: { x: s.x, y: s.y, s: s.s, a: s.a }, to, t0: now() + delay, ms: Math.max(1, calm ? ms * .4 : ms), f }; live = true; }
+function tween(s, to, ms, f = ease, delay = 0) { if (!s) return; s.tw = { from: { x: s.x, y: s.y, s: s.s, a: s.a }, to, t0: now() + delay, ms: Math.max(1, (calm ? ms * .4 : ms) * pace()), f }; live = true; }
 const xy = i => ({ x: i % N, y: Math.floor(i / N) });
 const flat = p => p.ob === 'hole' || (p.ob === 'hedge' && p.part);   // nothing to draw
 function sprite(p, i) { const s = { p, ...xy(i), s: 1, a: 1, id: p.id }; sprites.set(p.id, s); return s; }
@@ -83,11 +83,12 @@ function effect(f, t) {
 let shown = {};
 const put = (e, v) => { if (e.textContent !== String(v)) { const was = e.textContent; e.textContent = v; if (was) { e.classList.remove('pop'); void e.offsetWidth; e.classList.add('pop'); } } };
 function setGoals() {
+  $('#aims>div').firstChild.data = L.arcade ? 'Next star' : 'Goals'; if (L.arcade) { $('#aims').dataset.n = 1; $('#aims ul').innerHTML = '<li id="nextstar"><img src="img/gold-star.webp" alt=""><b></b></li>'; return; }
   const keys = L.boss ? ['moth'] : Object.keys(L.goals); $('#aims').dataset.n = keys.length;
   $('#aims ul').innerHTML = keys.map(k => `<li data-g="${k}"><img src="img/${pic(k)}.webp" alt="${label(k)} left"><b></b></li>`).join('');
 }
 function hud(o = g) {
-  for (const li of $$('#aims li')) { const k = li.dataset.g, v = k === 'moth' ? g.moths.filter(m => m.hp > 0).length : o.goals[k]; put($('b', li), v || '✓'); li.classList.toggle('done', !v); }
+  if (L.arcade) { const e = $('#nextstar b'); if (e) e.textContent = (L.stars.find(s => o.score < s) || o.score).toLocaleString('en-US'); } else for (const li of $$('#aims li')) { const k = li.dataset.g, v = k === 'moth' ? g.moths.filter(m => m.hp > 0).length : o.goals[k]; put($('b', li), v || '✓'); li.classList.toggle('done', !v); }
   if (!L.time) { put($('#moves b'), o.moves); $('#moves').classList.toggle('low', o.moves <= 5); }
   const top = L.stars[2] * 1.04; $('#track i').style.width = Math.min(100, o.score / top * 100) + '%'; $('#score b').textContent = o.score.toLocaleString('en-US'); $('#score').setAttribute('aria-label', `Score ${o.score}`);
   $$('#score>img').forEach((e, i) => { e.style.left = L.stars[i] / top * 100 + '%'; const lit = o.score >= L.stars[i]; if (lit && !e.classList.contains('lit') && shown.s) sfx.star(i); e.classList.toggle('lit', lit); }); shown.s = 1;
@@ -95,6 +96,13 @@ function hud(o = g) {
 }
 $('#items').innerHTML = ITEMS.map(([k, n]) => `<button class="it cloth" data-k="${k}" aria-label="${n}" aria-pressed="false"><span><img src="img/${k}.webp" alt=""></span><b></b></button>`).join('');
 $$('.it').forEach(b => { b.onclick = () => { if (busy || spot || g.status !== 'play') return; wake(); if (drill) { if (drill.item !== b.dataset.k) return; sfx.tap(); setTool(b.dataset.k); return forward(); } setTool(tool === b.dataset.k ? null : b.dataset.k); }; });
+/* the Clock Tower's rush bar: 45 pieces fill it, then 8 seconds of double points */
+let fever = 0, hot = 0, queued = null; const FULL = 45;
+function rush(n = 0) {
+  if (!L.arcade) return; if (!hot && n) { fever = Math.min(FULL, fever + n); if (fever >= FULL) { hot = L.time ? 8 : 4; g.mult = 2; sfx.unlock(); say('Double points!', 'cheering'); } }
+  const k = hot ? hot / (L.time ? 8 : 4) : fever / FULL; $('#rush i').style.width = k * 100 + '%'; $('#rush').classList.toggle('hot', hot > 0); $('#rush span').textContent = hot ? 'Double points!' : 'Rush';
+}
+function cool(n) { if (!hot) return; hot = Math.max(0, hot - n); if (!hot) { fever = 0; g.mult = 1; } rush(); }
 function setTool(k) { tool = k; first = sel = hint = null; lastTouch = now(); live = true; const t = ITEMS.find(x => x[0] === k); $('#tip').hidden = !t || !!drill; if (t) $('#tip').textContent = t[2]; hud(); }
 let faceT; const worry = () => g?.status === 'play' && !isDone(g) && (L.time ? left < 11 : g.moves <= 5) ? 'worried' : 'idle';
 function face(f = worry(), ms = 0) { pup?.set(f); clearTimeout(faceT); if (ms) faceT = setTimeout(() => face(), ms); }
@@ -132,14 +140,14 @@ function tally(steps) {                                // everything one move di
   if (down.size) add('moth', down.size); if (chain) track(o, { chain });
 }
 async function play(steps) {
-  if (!steps.length) return; const me = alive; busy = true; if (!drill) { S.items = { ...g.items }; keep(); tally(steps); } hint = sel = null;   // saved at once, so closing mid-fall loses nothing
+  if (!steps.length) return; const me = alive; busy = true; if (L.arcade && !L.time && steps.some(s => s.type === 'swap')) cool(1); if (!drill) { S.items = { ...g.items }; keep(); tally(steps); } hint = sel = null;   // saved at once, so closing mid-fall loses nothing
   $('#tip').hidden = true; let best = 0;
   for (const st of steps) {
     if (me !== alive) return;
-    if (st.type === 'nope') { const a = sprites.get(g.grid[st.a].id), b = sprites.get(g.grid[st.b].id), A = xy(st.a), Bq = xy(st.b); sfx.nope(); tween(a, Bq, 110); tween(b, A, 110); await wait(120); tween(a, A, 130); tween(b, Bq, 130); await wait(140); const o = g.grid[st.a].ob || g.grid[st.b].ob; if (o) say({ hydra: 'Make a match beside the purple ones', lamb: 'Clear a path down for the lamb', web: 'Make a match beside the web' }[o] || 'Make a match beside it'); else if (++misses % 3 === 0) say('Line up 3 of a kind'); continue; }
-    if (st.type === 'swap') { sfx.swap(); st.grid.forEach((p, i) => { const s = sprites.get(p.id), q = xy(i); if (s && (s.x !== q.x || s.y !== q.y)) tween(s, q, 150); }); hud(st); await wait(160); }
-    if (st.type === 'bonus') { if (g.status === 'won') { say('Finishing touches!', 'cheering'); hud(st); } sfx.make(); reconcile(st.grid); await wait(420); }
-    if (st.type === 'web') { sfx.nope(); reconcile(st.grid); freshen(st.grid); st.grid.forEach(p => { if (p.ob === 'web') sprites.get(p.id).shake = now(); }); live = true; await wait(260); }
+    if (st.type === 'nope') { const a = sprites.get(g.grid[st.a].id), b = sprites.get(g.grid[st.b].id), A = xy(st.a), Bq = xy(st.b); sfx.nope(); tween(a, Bq, 110); tween(b, A, 110); await beat(120); tween(a, A, 130); tween(b, Bq, 130); await beat(140); const o = g.grid[st.a].ob || g.grid[st.b].ob; if (o) say({ hydra: 'Make a match beside the purple ones', lamb: 'Clear a path down for the lamb', web: 'Make a match beside the web' }[o] || 'Make a match beside it'); else if (++misses % 3 === 0) say('Line up 3 of a kind'); continue; }
+    if (st.type === 'swap') { sfx.swap(); st.grid.forEach((p, i) => { const s = sprites.get(p.id), q = xy(i); if (s && (s.x !== q.x || s.y !== q.y)) tween(s, q, 150); }); hud(st); await beat(160); }
+    if (st.type === 'bonus') { if (g.status === 'won') { say('Finishing touches!', 'cheering'); hud(st); } sfx.make(); reconcile(st.grid); await beat(420); }
+    if (st.type === 'web') { sfx.nope(); reconcile(st.grid); freshen(st.grid); st.grid.forEach(p => { if (p.ob === 'web') sprites.get(p.id).shake = now(); }); live = true; await beat(260); }
     if (st.type === 'clear') {
       best = Math.max(best, st.chain); const loud = st.fx.filter(f => f.kind !== 'rustle'), boom = loud.length > 0; pup?.kick(boom ? 1.1 : .35); sfx.match(st.chain - 1 + (st.gone.length > 4 ? 1 : 0)); if (boom) { sfx.boom(); navigator.vibrate?.(25); }
       st.fx.forEach((f, j) => fxs.push({ ...f, t0: now() + Math.min(j, 6) * 35, ms: f.kind === 'all' ? 700 : 430 }));
@@ -148,20 +156,22 @@ async function play(steps) {
       const far = loud[0] ? xy(loud[0].i) : null; let sx = 0, sy = 0;
       for (const { i, p, stays } of st.gone) { const s = sprites.get(p.id), q = xy(i), d = far ? Math.hypot(q.x - far.x, q.y - far.y) * 28 : 0; sx += q.x; sy += q.y; if (s && !stays) { s.dead = true; tween(s, { s: 0, a: .2 }, 210, t => t * t, d); } setTimeout(() => burst(i, p), d); }
       if (L.fest) st.gone.forEach(({ i, p }) => p.ob === 'chest' && glow(i)); freshen(st.grid); fly(st.gone); if (st.pts) texts.push({ v: '+' + st.pts, x: sx / st.gone.length + .5, y: sy / st.gone.length + .5, s: Math.min(.8, .42 + st.gone.length * .02), t0: now() });
+      if (L.arcade) { rush(st.gone.length); const plus = L.time ? st.made.reduce((a, { p }) => a + (p.sp === 'star' ? 3 : p.sp === 'pin' ? 2 : 1), 0) : 0; if (plus) { left += plus; whole = Math.max(whole, left); const q = xy(st.made[0].i); texts.push({ v: `+${plus} s`, x: q.x + .5, y: q.y, s: .7, t0: now() }); } }
       if (st.made.length) { sfx.make(); for (const { i, p } of st.made) { const s = sprite(p, i); s.s = 0; tween(s, { s: 1 }, 320, back, 60); } }
       const ids = new Set(st.grid.filter(Boolean).map(p => p.id)); for (const s of sprites.values()) if (!ids.has(s.id) && !s.dead) { s.dead = true; tween(s, { s: 0 }, 120); }
-      if (st.hits?.length) strike(st.hits, st.gone); hud(st); await wait(boom ? 380 : 250);
+      if (st.hits?.length) strike(st.hits, st.gone); hud(st); await beat(boom ? 380 : 250);
     }
-    if (st.type === 'home') { sfx.home(); say('Home safe!', 'happy'); for (const { i, p } of st.gone) { const s = sprites.get(p.id), q = xy(i); if (s) { s.dead = true; tween(s, { y: q.y + 1.1, a: 0 }, 420, t => t * t); } } fly(st.gone); hud(st); await wait(360); }
-    if (st.type === 'fall') { let far = 0; st.grid.forEach((p, i) => { const q = xy(i); let s = sprites.get(p.id); if (!s) { s = sprite(p, i); s.y = st.from[p.id] ?? q.y; s.top = st.top[p.id] || 0; } const d = q.y - s.y; if (d) { far = Math.max(far, d); tween(s, q, 170 + d * 52, drop, q.x * 8); } }); await wait(200 + far * 48); }
-    if (st.type === 'shuffle') { say('Shuffling the basket', 'surprised'); reconcile(st.grid); st.grid.forEach((p, i) => tween(sprites.get(p.id), xy(i), 420)); await wait(480); }
+    if (st.type === 'home') { sfx.home(); say('Home safe!', 'happy'); for (const { i, p } of st.gone) { const s = sprites.get(p.id), q = xy(i); if (s) { s.dead = true; tween(s, { y: q.y + 1.1, a: 0 }, 420, t => t * t); } } fly(st.gone); hud(st); await beat(360); }
+    if (st.type === 'fall') { let far = 0; st.grid.forEach((p, i) => { const q = xy(i); let s = sprites.get(p.id); if (!s) { s = sprite(p, i); s.y = st.from[p.id] ?? q.y; s.top = st.top[p.id] || 0; } const d = q.y - s.y; if (d) { far = Math.max(far, d); tween(s, q, 170 + d * 52, drop, q.x * 8); } }); await beat(200 + far * 48); }
+    if (st.type === 'shuffle') { say('Shuffling the basket', 'surprised'); reconcile(st.grid); st.grid.forEach((p, i) => tween(sprites.get(p.id), xy(i), 420)); await beat(480); }
   }
   if (me !== alive) return;
   const boom = steps.some(s => s.fx?.some(f => 'big star all'.includes(f.kind)));
   if (best > 1 && g.status !== 'won') say(PRAISE[Math.min(best, 6)], best > 3 ? 'cheering' : boom ? 'surprised' : 'happy'); else if (g.status === 'play') { if (boom) say('Oh my!', 'surprised'); else if (!$('#say').classList.contains('on')) face(); }
   sprites.clear(); g.grid.forEach((p, i) => sprite(p, i)); live = true;   // the rules are the truth: line up exactly
   if (!drill) { S.items = { ...g.items }; keep(); } busy = false; hud(); lastTouch = now(); if (drill) return forward();
-  if (g.status === 'won') { await wait(L.boss ? 900 : 500); if (me === alive) finish(); } else if (g.status === 'lost') { await wait(500); if (me === alive) lost(); } else meet();
+  if (queued) { const [a, b] = queued; queued = null; if (g.status === 'play' && legalMoves(g).some(m => m.includes(a) && m.includes(b))) return attempt(a, b); }
+  if (g.status === 'won') { await beat(L.boss ? 900 : 500); if (me === alive) finish(); } else if (g.status === 'lost') { await beat(500); if (me === alive) lost(); } else meet();
 }
 function reconcile(grid) { const ids = new Set(grid.map(p => p.id)); for (const id of sprites.keys()) if (!ids.has(id)) sprites.delete(id); grid.forEach((p, i) => { if (!sprites.has(p.id)) { const s = sprite(p, i); s.s = .3; tween(s, { s: 1 }, 320, back, (i % N) * 15); } }); }
 
@@ -171,7 +181,7 @@ const RING = 2 * Math.PI * 46;
 setInterval(() => {
   const t = now(), dt = Math.min(1, (t - tick) / 1000); tick = t;
   if (screen !== 'level' || !L.time || !g || g.status !== 'play' || cardOpen() || spot || drill || document.hidden) return;
-  const was = left; left = Math.max(0, left - dt); g.timeLeft = left; clock(); march();
+  const was = left; left = Math.max(0, left - dt); g.timeLeft = left; clock(); march(); cool(dt);
   if (Math.ceil(left) !== Math.ceil(was) && left <= 10 && left > 0) { sfx.tick(); if (Math.ceil(left) === 10) say(L.boss ? 'Hold them back!' : 'Ten seconds!', 'worried'); }
   if (busy) return;
   if (left <= 0) { giveUp(g); busy = true; keep(); if (L.boss) march(true); setTimeout(() => { busy = false; lost(); }, L.boss ? 900 : 350); return; }
@@ -211,16 +221,16 @@ let down = null;
 const cell = e => { const b = cv.getBoundingClientRect(), x = Math.floor((e.clientX - b.left) / b.width * N), y = Math.floor((e.clientY - b.top) / b.height * N); return x < 0 || y < 0 || x >= N || y >= N ? -1 : y * N + x; };
 const near = (a, b) => Math.abs(a % N - b % N) + Math.abs(Math.floor(a / N) - Math.floor(b / N)) === 1;
 const refuse = (a, b) => { const o = g.grid[a]?.ob === 'hedge' || g.grid[b]?.ob === 'hedge'; if (o) { sfx.nope(); say('Make a match beside the hedge'); } };
-const attempt = (a, b) => { if (drill) { const w = drill.swap; if (!w || !w.includes(a) || !w.includes(b)) { sfx.nope(); return point(); } finger(false); } const s = trySwap(g, a, b); if (s.length) play(s); else refuse(a, b); };
+const attempt = (a, b) => { if (busy) { if (L.arcade && !drill) queued = [a, b]; return; } if (drill) { const w = drill.swap; if (!w || !w.includes(a) || !w.includes(b)) { sfx.nope(); return point(); } finger(false); } const s = trySwap(g, a, b); if (s.length) play(s); else refuse(a, b); };
 cv.addEventListener('pointerdown', e => {
-  wake(); lastTouch = now(); hint = null; live = true; const i = cell(e); if (i >= 0) pup?.look((i % N - 1) / 4); if (busy || spot || i < 0 || g.status !== 'play' || g.grid[i].ob === 'hole') return;
+  wake(); lastTouch = now(); hint = null; live = true; const i = cell(e); if (i >= 0) pup?.look((i % N - 1) / 4); if (busy && L.arcade && !drill && i >= 0 && g.status === 'play') { down = { i, x: e.clientX, y: e.clientY }; sel = null; return; } if (busy || spot || i < 0 || g.status !== 'play' || g.grid[i].ob === 'hole') return;
   if (drill && !drill.swap) return drill.tap === i ? tapDrill() : drill.tap !== undefined && sfx.nope();
   if (tool) return useTool(i);
   if (sel !== null && near(sel, i)) { const a = sel; sel = null; down = null; attempt(a, i); return; }
   sel = sel === i ? null : i; down = { i, x: e.clientX, y: e.clientY }; try { cv.setPointerCapture(e.pointerId); } catch { /* fine */ }
 });
 cv.addEventListener('pointermove', e => {
-  if (!down || busy) return; const dx = e.clientX - down.x, dy = e.clientY - down.y; if (Math.max(Math.abs(dx), Math.abs(dy)) < C * .32) return;
+  if (!down || (busy && !L.arcade)) return; const dx = e.clientX - down.x, dy = e.clientY - down.y; if (Math.max(Math.abs(dx), Math.abs(dy)) < C * .32) return;
   const { x, y } = xy(down.i), side = Math.abs(dx) > Math.abs(dy), X = x + (side ? Math.sign(dx) : 0), Y = y + (side ? 0 : Math.sign(dy)), a = down.i; down = null; sel = null; live = true;
   if (X >= 0 && Y >= 0 && X < N && Y < N) attempt(a, Y * N + X);
 });
@@ -261,7 +271,7 @@ const pals = ([a, b]) => { const h = { ...g, grid: [...g.grid], goals: { ...g.go
 function tapDrill() { const d = drill, s = LESSONS[d.key].steps[d.step], steps = act(g, d.key, s); sfx.tap(); if (!steps.length) return forward(); finger(false); tool = null; hud(); play(steps); }
 // She made something special by chance, before its lesson: stop and point it out
 function meet() {
-  if (L.practice) return;
+  if (L.practice || L.arcade) return;
   const i = g.grid.findIndex(p => { const k = kindOf(p); return k && !S.seen['t:' + k] && !S.seen['m:' + k]; }); if (i < 0) return; const p = g.grid[i], k = kindOf(p); S.seen['m:' + k] = 1; save();
   const cells = p.sp === 'star' ? [i] : glowing(p.sp === 'h' ? 'row' : p.sp === 'v' ? 'col' : 'near', i); spot = { cells, focus: [i, ...cells] }; hint = null; live = true; sfx.unlock(); face('surprised', 1600);
   coach({ needle: 'A golden needle, from 4 in a row! Match it with 2 more of its color to clear this line.', pin: 'A pincushion, from an L or T shape! Match it with 2 more of its color for a big blast.', star: 'A quilt star, from 5 in a row! Swap it with any piece to clear all of that color.' }[k], ['Got it', () => { spot = null; $('#level').classList.remove('taught'); live = true; lastTouch = now(); }]);
@@ -276,6 +286,7 @@ export function book() {                               // everything she has met
 /* ---------- cards ---------- */
 const goalRow = o => `<div class="row">${(L.boss ? [['moth', g.moths.filter(m => m.hp > 0).length]] : Object.entries(o)).map(([k, v]) => `<div><img src="img/${pic(k)}.webp" alt="${label(k)}">${v || '✓'}</div>`).join('')}</div>`;
 function start() {
+  if (L.arcade) { say(L.time ? 'Go, go, go!' : 'Take your time', 'cheering'); return; }
   card(`<h2>${nameOfLevel(L)}</h2><p>${L.boss ? `Chase off the moths in ${L.time} seconds` : L.time ? `Collect these in ${L.time} seconds` : `Collect these in ${L.moves} moves`}</p>${goalRow(L.goals)}<p>${L.tip || (L.hard ? 'This one is tricky. Take your time.' : 'Match 4 or more to make something special.')}</p>${big('go', 'Play')}<button class="link" id="tomap">${L.fest ? 'Back to the festival' : 'Back to the map'}</button>`);
   $('#go').onclick = () => { wake(); close(); say(L.boss ? 'Not my dresses!' : "Let's sew!", L.boss ? 'surprised' : 'happy'); }; $('#tomap').onclick = () => { drop0(); away(); };
 }
@@ -287,9 +298,13 @@ export function pause() {
   $('#go').onclick = () => { wake(); close(); }; $('#again').onclick = () => { fresh(); close(); }; $('#tomap').onclick = away;
 }
 $('#menu').onclick = pause;
-const away = () => go(L.fest ? 'festival' : 'map');
+const away = () => go(L.arcade ? 'games' : L.fest ? 'festival' : 'map');
+function bell() {                                      // the Clock Tower is over
+  g.status = 'over'; face('cheering'); alive++; const stars = L.stars.filter(s => g.score >= s).length, n = L.n; track({ clock: 1 }); results(L.arcade, { title: L.time ? 'Ding, ding, ding!' : 'Nicely matched!', score: g.score, stars, need: L.stars, again: () => go('level', n) });
+}
 function finish() { sfx.win(); alive++; (L.fest ? festWon : reward)(L, { score: g.score, stars: starsFor(g), prizes: Math.floor(g.prizes) }); }
 function lost() {
+  if (L.arcade) return bell();
   const n = g.counted ? S.losses[L.n] || 1 : (S.losses[L.n] || 0) + 1, help = n >= 3 && !g.helped, gift = n >= 5 && !g.counted; g.counted = true; S.losses[L.n] = n; if (gift) { S.items.puff++; } S.game = null; save(); sfx.lose(); face('worried');
   const sum = o => Object.values(o).reduce((a, b) => a + b, 0), close1 = !L.boss && sum(g.goals) <= sum(L.goals) * .25;
   card(`${help || gift ? '<img class="host" src="img/fox.webp" alt="The fox">' : ''}${help ? '<p>The fox found you something!</p>' : ''}<h2>${L.boss ? 'They got past!' : close1 ? 'So close!' : L.time ? "Time's up" : 'Out of moves'}</h2><p>${L.boss ? 'All your clothes are safe. Still to chase off:' : 'Still to collect'}</p>${goalRow(g.goals)}${help ? big('more', L.time ? '15 more seconds, free' : '5 more moves, free') : ''}${gift ? '<p>The fox left you an extra Powder Puff.</p>' : ''}${help ? '<button class="link" id="go">Try again</button>' : big('go', 'Try again')}<button class="link" id="tomap">${L.fest ? 'Back to the festival' : 'Back to the map'}</button>`);
@@ -298,12 +313,13 @@ function lost() {
 }
 
 /* ---------- starting, and coming back to a level in progress ---------- */
-function keep() { if (L.practice) return; if (g.status !== 'play') { save(); return; } const { level, rng, ...rest } = g; S.game = { ...rest, n: g.n, lv: L.n, left }; save(); }
+function keep() { if (L.practice) return; if (g.status !== 'play' || L.arcade) { save(); return; } const { level, rng, ...rest } = g; S.game = { ...rest, n: g.n, lv: L.n, left }; save(); }
 function fresh() { g = createGame(L); g.items = { ...S.items }; left = L.time || 0; whole = left; web = 0; setTool(null); load(); keep(); }
 function load() {
   $('#level').classList.toggle('taught', !!drill); finger(false); spot = null; alive++; busy = false; shown = {}; sprites.clear(); fxs = []; dots = []; texts = []; g.grid.forEach((p, i) => { const s = sprite(p, i), { y } = xy(i); s.y = y - N; tween(s, { y }, 480, drop, (N - y) * 30); });
   $('#level').dataset.area = Math.ceil(L.n / 10); $('#level h1 span').textContent = nameOfLevel(L); document.body.dataset.fest = L.fest ? 1 : ''; $('#moves span').textContent = L.time ? 'Seconds' : 'Moves'; $('#ring').toggleAttribute('hidden', !L.time); $('#ring .go').style.strokeDasharray = RING;
-  $('#aims li b') && $('#aims ul').replaceChildren(); $('#moves b').textContent = ''; if (!drill) setGoals(); else $('#aims ul').replaceChildren(); if (L.time) clock(); setMoths(); hud(); face(); lastTouch = tick = now(); setTimeout(size);
+  fever = hot = 0; queued = null; $('#items').hidden = !!L.arcade; $('#rush').hidden = !L.arcade; rush();
+  $('#aims li b') && $('#aims ul').replaceChildren(); $('#moves b').textContent = ''; if (!drill) setGoals(); else { $('#aims>div').firstChild.data = 'Goals'; $('#aims ul').replaceChildren(); } if (L.time) clock(); setMoths(); hud(); face(); lastTouch = tick = now(); setTimeout(size);
 }
 const sound = (o, n) => o?.grid?.length === N * N && o.lv === n && o.grid.every(p => p && Number.isInteger(p.id)) && o.status === 'play' && Array.isArray(o.moths) && (LEVELS[n].time ? o.left > 0 : o.moves > 0);
 define('level', async n => {

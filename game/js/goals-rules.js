@@ -9,7 +9,7 @@ const mix = n => { let a = n + 0x6D2B79F5 | 0; a = Math.imul(a ^ a >>> 15, a | 1
 export const DAILY = [
   [['win', n => `Win ${n} levels`, [3, 4, 5], 0], ['score', n => `Score ${n.toLocaleString('en-US')} points`, [12000, 20000, 30000], 0]],
   [['c0', n => `Gather ${n} pink flowers`, [40, 70, 100], 0], ['c1', n => `Gather ${n} amber buttons`, [40, 70, 100], 0], ['c2', n => `Gather ${n} teal spools`, [40, 70, 100], 0], ['c3', n => `Gather ${n} blue drops`, [40, 70, 100], 0], ['c4', n => `Gather ${n} purple bows`, [40, 70, 100], 5], ['special', n => `Make ${n} special pieces`, [6, 10, 15], 2], ['hydra', n => `Pick ${n} hydrangeas`, [12, 18, 25], 3], ['quilt', n => n > 1 ? `Make ${n} quilt stars` : 'Make a quilt star', [1, 2, 3], 4]],
-  [['star3', n => n > 1 ? `3 stars on ${n} levels` : 'Win a level with 3 stars', [1, 2, 3], 0], ['garden', n => n > 1 ? `Solve ${n} gardens` : 'Solve a garden', [1, 2, 3], 0], ['timed', n => n > 1 ? `Win ${n} timed levels` : 'Win a timed level', [1, 2, 3], 7]]];
+  [['star3', n => n > 1 ? `3 stars on ${n} levels` : 'Win a level with 3 stars', [1, 2, 3], 0], ['garden', n => n > 1 ? `Solve ${n} gardens` : 'Solve a garden', [1, 2, 3], 0], ['timed', n => n > 1 ? `Win ${n} timed levels` : 'Win a timed level', [1, 2, 3], 7], ['letter', n => n > 1 ? `Solve ${n} secret letters` : 'Solve a secret letter', [1, 2, 3], 1], ['flip', n => `Land ${n} trampoline flips`, [8, 15, 25], 2], ['clock', n => n > 1 ? `Play the Clock Tower ${n} times` : 'Play the Clock Tower', [1, 2, 3], 3]]];
 export const goalOfDay = ([slot, i, tier = 0]) => { const [k, words, n] = DAILY[slot][i] || DAILY[slot][0]; return [k, words(n[tier]), n[tier]]; };
 export const goalsFor = (day, won) => DAILY.map((list, s) => { const ok = list.map((g, i) => i).filter(i => list[i][3] <= won); return { g: [s, ok[Math.floor(mix(day * 31 + s * 7) * ok.length)], won >= 20 ? 2 : won >= 10 ? 1 : 0], got: false }; });
 // The weekly prize takes 15 goals, which is five full days. A first week that starts late asks for less. Two small gifts come along the way.
@@ -34,11 +34,12 @@ export const nextOf = (S, list) => list.find(k => !S.treasures.includes(k)) || n
 export const SETS = [
   ['Fashion Heritage', [['fox-gold', 'Golden Fox', 'The lane\'s oldest friend, cast in gold.'], ['banner', 'Thread Banner', 'It hung over the very first shop.'], ['lamb-flower', 'Flower Lamb', 'With a blossom for every lamb walked home.'], ['cloche', 'Hydrangea Cloche', 'A studio bloom that never fades.'], ['scissors', 'Golden Scissors', 'They have opened every fair since the first.'], ['pins', 'Royal Pincushion', 'Fit for a queen, but not the Moth Queen.']]],
   ['Village Treasures', [['gazebo', 'Rose Gazebo', 'The best seat for a summer evening.'], ['planter', 'Hydrangea Urn', 'It overflows all year round.'], ['clock', 'Little Clock Tower', 'Always right, twice a day at least.'], ['crate', 'Market Crate', 'Lavender, linen and thread from the market.'], ['carousel', 'Patchwork Carousel', 'Every horse has its own quilt.'], ['hat', 'The Runway Hat', 'It stole the show, and then the shop window.']]],
-  ['Festival Keepsakes', [['arch', 'Lantern Arch', 'Walk under it and make a wish.'], ['lantern', 'Wishing Lantern', 'The last light of the festival.'], ['mirror', 'Brass Mirror', 'It only shows your best side.']]]];
+  ['Festival Keepsakes', [['arch', 'Lantern Arch', 'Walk under it and make a wish.'], ['lantern', 'Wishing Lantern', 'The last light of the festival.'], ['mirror', 'Brass Mirror', 'It only shows your best side.']]],
+  ['Fairground Prizes', [['letter-chest', 'Letter Chest', 'Every secret in it is a kind one.'], ['trampoline', 'Little Trampoline', 'The hedgehogs use it after dark.'], ['bell-sheep', 'Bell Sheep', 'She rings on the hour, more or less.']]]];
 export const TREASURE = Object.fromEntries(SETS.flatMap(([, l]) => l.map(([k, n, t]) => [k, { n, t }])));
 
 /* ---------- achievements: name, words, how many, what counts, and what it gives (a treasure, or a number of items) ---------- */
-const stat = k => S => S.stats[k] || 0, wins = S => Object.keys(S.stars).length, stars = S => Object.values(S.stars).reduce((a, b) => a + b, 0), threes = S => Object.values(S.stars).filter(n => n === 3).length, gardens = S => Object.keys(S.paths).length, repairs = S => Object.keys(S.repairs).length;
+const stat = k => S => S.stats[k] || 0, wins = S => Object.keys(S.stars).length, stars = S => Object.values(S.stars).reduce((a, b) => a + b, 0), threes = S => Object.values(S.stars).filter(n => n === 3).length, gardens = S => Object.keys(S.paths).length, repairs = S => Object.keys(S.repairs).length, letters = S => Object.keys(S.letters || {}).length, arcade = k => S => S.arcade?.[k]?.stars || 0;
 export const ACHIEVEMENTS = [
   ['First Stitch', 'Win 3 levels', 3, wins, 2], ['Royal Appointment', 'Win 5 levels', 5, wins, 'pins'], ['Walking the Lane', 'Win 15 levels', 15, wins, 3], ['The Whole Lane', 'Win all 30 levels', 30, wins, 6],
   ['Stargazer', 'Earn 15 stars', 15, stars, 2], ['Star Collector', 'Earn 35 stars', 35, stars, 3], ['Golden Fox', 'Earn 60 stars', 60, stars, 'fox-gold'], ['Every Last Star', 'Earn all 90 stars', 90, stars, 8],
@@ -55,7 +56,9 @@ export const ACHIEVEMENTS = [
   ['Handy with a Hammer', 'Make 3 studio repairs', 3, repairs, 2], ['Open for Business', 'Finish the studio', 7, repairs, 'banner'],
   ['Full Wardrobe', 'Own 6 outfits', 6, (S, o) => S.own.filter(k => o.includes(k)).length, 3],
   ['Good Habits', 'Finish 10 daily goals', 10, stat('daily'), 3], ['Part of the Lane', 'Finish 50 daily goals', 50, stat('daily'), 6],
-  ['Lantern Lighter', 'Light 20 lanterns', 20, stat('light'), 3], ['Lucky Night', 'Finish a Lantern Festival', 1, stat('fest'), 3], ['Making it Home', 'Place 5 treasures in town', 5, S => Object.keys(S.town).length, 3]];
+  ['Lantern Lighter', 'Light 20 lanterns', 20, stat('light'), 3], ['Lucky Night', 'Finish a Lantern Festival', 1, stat('fest'), 3], ['Making it Home', 'Place 5 treasures in town', 5, S => Object.keys(S.town).length, 3],
+  ['Pen Pal', 'Solve 4 secret letters', 4, letters, 2], ['Letter Chest', 'Solve 12 secret letters', 12, letters, 'letter-chest'], ['Every Last Word', 'Solve all 24 secret letters', 24, letters, 6],
+  ['Head over Heels', 'Land 40 trampoline flips', 40, stat('flip'), 3], ['Triple Twirl', '3 flips in one jump', 3, stat('triple'), 3], ['Little Trampoline', '3 stars on the Trampoline', 3, arcade('tramp'), 'trampoline'], ['Beat the Bell', '3 stars at the Clock Tower', 3, arcade('clock'), 'bell-sheep']];
 export const reached = (S, i, outfits) => Math.min(ACHIEVEMENTS[i][2], ACHIEVEMENTS[i][3](S, outfits)), ready = (S, i, outfits) => !S.ach[i] && reached(S, i, outfits) >= ACHIEVEMENTS[i][2];
 
 /* ---------- the Lantern Festival: every weekend from Friday to Sunday, and for the winter holidays ---------- */

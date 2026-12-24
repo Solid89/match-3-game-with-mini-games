@@ -2,7 +2,7 @@
 
 A cozy, fashion-themed match-3 game that installs from the Home Screen and plays offline. The first version, with 30 levels, is in `game/`.
 
-- `game/`: the game. Run `python3 -m http.server -d game` and open http://localhost:8000. Tests: `node --test game/test/rules.test.mjs`. Balance the levels: `node game/test/tune.mjs 400`. Before every release: `node game/tools/pack.mjs`.
+- `game/`: the game. Run `python3 -m http.server -d game` and open http://localhost:8000. Tests: `node --test game/test/rules.test.mjs game/test/games.test.mjs`. Balance the levels: `node game/test/tune.mjs 400`. Before every release: `node game/tools/pack.mjs`.
 - `docs/`: the game design, the art style guide and `art-requests.md`, the pictures still to make
 - `art/`: Python scripts that model and render the art in Blender
 - `samples/`: the art sample page and its images

@@ -125,7 +125,7 @@ Ten attractions. The rules are my reading of each name and icon, so correct any 
 | Attraction | How it plays |
 |---|---|
 | **Garden Paths** | Slide blocks out through gates of their color. Some carry keys that unlock others. This is the brick-and-gate puzzle. |
-| **Clock Tower** | 60 seconds of nonstop matching. |
+| **Clock Tower** | 60 seconds of nonstop matching. Specials add 1, 2 or 3 seconds, and 45 cleared pieces give 8 seconds of double points. Or 25 moves with no clock. |
 | **Pattern Spin** | Turn the rings until the quilt pattern lines up. |
 | **Ribbon Run** | Jump and duck along a ribbon course. |
 | **Market Sort** | Sort goods into the right crates before the stall fills. |
@@ -137,8 +137,8 @@ Ten attractions. The rules are my reading of each name and icon, so correct any 
 
 Two more get their own places:
 
-- **Trampoline**, in the back garden: timed bounces, flips and combos.
-- **Secret Letters**, in the entry: cryptograms. Decode a hidden quote letter by letter, with hints.
+- **Trampoline**, in the back garden: tap as her feet touch the mat to go higher, tap in the air to flip. 60 seconds, or just bounce with no clock.
+- **Secret Letters**: cryptograms. 24 messages where each number stands for a letter. Wrong guesses and hints cost stars, never the puzzle.
 
 Timed games also have an untimed choice.
 
@@ -211,7 +211,9 @@ Mira does not move her mouth when she speaks (owner's choice); her words appear 
 - **Lessons:** 16 small practice boards. Mira explains, a finger shows the move, and she makes it herself. Each comes just before the first level that needs it. Items join one at a time: Seam Ripper at level 5, Powder Puff 6, Color Prism 8, Tailor's Swap 9. A special piece made by chance before its lesson is pointed out on the spot. "How to play" in Settings and on the pause card lists everything met so far, to read or practice again.
 - **Mira in a level:** she is painted down past her hips and stands behind the score bar and the board, so her picture never ends in mid-air.
 - **Hair:** every outfit has curls, head wrap, curly puff and box braids. The gowns have the low bun, loose curls, curly puff and box braids; the Iqhiya goes with the low bun.
+- **Fairground:** Garden Paths, Secret Letters, Trampoline and Clock Tower open from Games on the home screen. Each new star gives a gift, and so does the first timed round of the day. Three prizes for the town: Letter Chest, Little Trampoline, Bell Sheep.
+- **Studio:** every repair starts closed. Tapping one opens its three looks.
 - **Garden Paths:** a block that reaches its own gate is taken from the finger and pulled through; its gate glows while the block is held.
-- **Not in yet:** coins, music, a fairground screen (Garden Paths opens from home), levels hosted by the fox.
+- **Not in yet:** coins, music, levels hosted by the fox.
 - **Trying it out:** in Settings, hold the version line for 3 seconds to unlock everything.
 - **Releasing:** run `node --test game/test/rules.test.mjs`, then `node game/tools/pack.mjs`, then push. Phones fetch the new copy in the background and use it the next time the game opens.
