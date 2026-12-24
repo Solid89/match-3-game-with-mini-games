@@ -191,8 +191,10 @@ Simple objects can be made here as stand-ins, so no step waits for art.
 
 ## Moving characters
 
-Characters are the owner's paintings, bent live by `game/js/puppet.js`: one picture on a fine net, pulled by joints. Mira breathes, blinks, turns to the touch, talks and has one motion per expression; the moth soldier flaps and marches. `game/alive.html` is the test stage. If a device can't run it, the still picture stays. Blender is kept for things that need real depth and never for Mira.
+Characters are the owner's paintings, bent live by `game/js/puppet.js`: one picture on a fine net, pulled by joints. Mira breathes, blinks, turns to the touch and has one motion per expression; the moth soldier flaps and marches. `game/alive.html` is the test stage. If a device can't run it, the still picture stays. Blender is kept for things that need real depth and never for Mira.
 
 Raised hands have their own layer (`*-hand.webp` masks), so waving and cheering never pull her hair.
 
 Accessories are fitted to every look by `art/lane/wear.py`: it finds her face and hands in each picture, places the accessory, hides the parts that belong behind her neck, chin, hair or collar, and adds a soft shadow. A new outfit in the usual pose needs one line there. The two purple gowns are complete looks, without extra accessories or hairstyles.
+
+Mira does not move her mouth when she speaks (owner's choice); her words appear in the speech bubble beside her.

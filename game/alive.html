@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>Mira comes alive</title>
-<meta name="claude:search" content="An animation test for the game Patchwork Lane. Mira, a painted storybook dressmaker, breathes, blinks, follows your finger with her head and waves, cheers, gasps, worries and talks when you press the buttons. A little moth soldier marches past flapping his wings.">
+<meta name="claude:search" content="An animation test for the game Patchwork Lane. Mira, a painted storybook dressmaker, breathes, blinks, follows your finger with her head and waves, cheers, gasps and worries when you press the buttons. A little moth soldier marches past flapping his wings.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:wght@700;800&display=swap">
 <style>
@@ -16,10 +16,10 @@ button{min-height:46px;padding:0 19px;border:2px solid #e0ab55;border-radius:23p
 <script type="module">
 import { mira, moth } from './js/puppet.js';
 const $ = q => document.querySelector(q), M = await mira($('#m'));
-const B = [['idle', 'Relax'], ['happy', 'Wave'], ['cheering', 'Cheer'], ['surprised', 'Gasp'], ['worried', 'Worry'], ['talk', 'Talk']];
+const B = [['idle', 'Relax'], ['happy', 'Wave'], ['cheering', 'Cheer'], ['surprised', 'Gasp'], ['worried', 'Worry']];
 $('#b').innerHTML = B.map(([k, n]) => `<button data-k="${k}" aria-pressed="${k === 'idle'}">${n}</button>`).join('');
 const mark = k => document.querySelectorAll('#b button').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === k));
-document.querySelectorAll('#b button').forEach(b => b.onclick = () => { const k = b.dataset.k; if (k === 'talk') { M.talk(3200); return; } if (M.pose === k) M.kick(1.4); else M.set(k); mark(k); });
+document.querySelectorAll('#b button').forEach(b => b.onclick = () => { const k = b.dataset.k; if (M.pose === k) M.kick(1.4); else M.set(k); mark(k); });
 addEventListener('pointermove', e => { const r = $('#m').getBoundingClientRect(); M.look((e.clientX - r.left - r.width / 2) / (r.width * .4)); });
 window.stage = M;
 try { await moth($('#s')); const go = t => { const w = innerWidth + 180; $('#s').style.transform = `translateX(${t / 1000 * 62 % w - 150}px)`; requestAnimationFrame(go); }; if (!matchMedia('(prefers-reduced-motion:reduce)').matches) requestAnimationFrame(go); } catch (e) { console.warn(e); }
