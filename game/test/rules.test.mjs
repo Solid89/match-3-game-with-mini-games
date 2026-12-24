@@ -23,14 +23,23 @@ test('a swap with no match costs nothing', () => {
   const g = board(quiet()), before = [...g.grid]; const s = trySwap(g, at(0, 0), at(0, 1));
   assert.deepEqual(s.map(x => x.type), ['nope']); assert.equal(g.moves, 22); assert.deepEqual(g.grid, before);
 });
-test('far swaps, hydrangea swaps and row wrap are refused', () => {
-  const g = board(quiet({ '3,3': 'H' }));
-  assert.deepEqual(trySwap(g, 0, 2), []); assert.deepEqual(trySwap(g, at(3, 3), at(3, 4)), []); assert.deepEqual(trySwap(g, 6, 7), []);
+test('far swaps and row wrap are refused', () => {
+  const g = board(quiet());
+  assert.deepEqual(trySwap(g, 0, 2), []); assert.deepEqual(trySwap(g, 6, 7), []);
 });
 test('match 3 clears, counts flowers and collects a hydrangea beside it', () => {
   const g = board(quiet({ '3,0': '0010', '2,2': '0', '2,1': 'H' })); g.rng = rng(5); // move the 0 above into the gap
   const s = trySwap(g, at(2, 2), at(3, 2)), c = first(s);
   assert.ok(c.gone.some(x => x.p.ob === 'hydra')); assert.ok(c.goals.flower <= 17); assert.equal(c.goals.hydra, 17); assert.equal(g.moves, 21);
+});
+test('a piece can trade places with a hydrangea when that makes a match, and picks it', () => {
+  for (const flip of [0, 1]) {
+    const g = board(quiet({ '3,0': '00H', '2,2': '0' })), s = trySwap(g, ...(flip ? [at(3, 2), at(2, 2)] : [at(2, 2), at(3, 2)]));
+    assert.equal(g.moves, 21); assert.ok(first(s).gone.some(x => x.p.ob && x.i === at(2, 2))); assert.equal(first(s).goals.hydra, 17);
+  }
+  const g = board(quiet({ '3,3': 'H*', '5,3': 'HH' }));   // no match: slides back, free, even beside a quilt star
+  for (const [a, b] of [[at(3, 3), at(3, 4)], [at(3, 3), at(3, 2)], [at(5, 3), at(5, 4)]]) assert.deepEqual(trySwap(g, a, b).map(x => x.type), ['nope']);
+  assert.equal(g.moves, 22);
 });
 const makes = (rows, a, b) => { const g = board(rows); return first(trySwap(g, a, b)).made; };
 test('4 in a row makes a needle where you swapped', () => { const m = makes(quiet({ '3,0': '00104', '2,2': '0' }), at(2, 2), at(3, 2)); assert.equal(m[0].p.sp, 'v'); assert.equal(m[0].i, at(3, 2)); assert.equal(m[0].p.k, 0); });

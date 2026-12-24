@@ -104,11 +104,12 @@ function burst(i, p) { if (calm) return; const { x, y } = xy(i), c = p.ob ? '#9d
 
 /* ---------- playing the steps ---------- */
 const PRAISE = ['', '', 'Lovely!', 'Gorgeous!', 'Stunning!', 'Show-stopper!', 'Haute couture!'];
+let misses = 0;
 async function play(steps) {
   if (!steps.length) return; busy = true; hint = sel = null; $('#tip').hidden = true;
   let best = 0;
   for (const st of steps) {
-    if (st.type === 'nope') { const a = sprites.get(g.grid[st.a].id), b = sprites.get(g.grid[st.b].id), A = xy(st.a), B = xy(st.b); sfx.nope(); tween(a, B, 110); tween(b, A, 110); await wait(120); tween(a, A, 130); tween(b, B, 130); await wait(140); continue; }
+    if (st.type === 'nope') { const a = sprites.get(g.grid[st.a].id), b = sprites.get(g.grid[st.b].id), A = xy(st.a), B = xy(st.b); sfx.nope(); tween(a, B, 110); tween(b, A, 110); await wait(120); tween(a, A, 130); tween(b, B, 130); await wait(140); if (g.grid[st.a].ob || g.grid[st.b].ob) say('Make a match beside the purple ones'); else if (++misses % 3 === 0) say('Line up 3 of a kind'); continue; }
     if (st.type === 'swap') { sfx.swap(); st.grid.forEach((p, i) => { const s = sprites.get(p.id), q = xy(i); if (s && (s.x !== q.x || s.y !== q.y)) tween(s, q, 150); }); hud(st); await wait(160); }
     if (st.type === 'bonus') { if (g.status === 'won') { say('Finishing touches!', '-cheering'); hud(st); } sfx.make(); reconcile(st.grid); await wait(420); }
     if (st.type === 'clear') {
@@ -140,7 +141,6 @@ cv.addEventListener('pointerdown', e => {
   wake(); lastTouch = performance.now(); hint = null; live = true; const i = cell(e); if (busy || i < 0 || g.status !== 'play') return;
   if (tool) return useTool(i);
   if (sel !== null && near(sel, i)) { const a = sel; sel = null; down = null; play(trySwap(g, a, i)); return; }
-  if (g.grid[i].ob) { sel = null; say('Match beside me'); return; }
   sel = sel === i ? null : i; down = { i, x: e.clientX, y: e.clientY }; try { cv.setPointerCapture(e.pointerId); } catch { /* fine */ }
 });
 cv.addEventListener('pointermove', e => {
@@ -191,12 +191,18 @@ function lost() {
 function save() { if (g.status === 'play') { const { level, rng, ...rest } = g; store.set({ game: rest }); } }
 function fresh(extra = {}) { g = createGame(L); for (const k in extra) g.items[k] += extra[k]; setTool(null); load(); save(); }
 function load() { face(); sprites.clear(); fxs = []; dots = []; texts = []; g.grid.forEach((p, i) => { const s = sprite(p, i), { y } = xy(i); s.y = y - N; tween(s, { y }, 480, drop, (N - y) * 30); }); shown = {}; hud(); lastTouch = performance.now(); }
+async function loading() {
+  const files = [...names.map(n => `img/${n}.webp`), ...Object.values(FACES).map(i => i.src), 'img/bg.webp', 'img/fox.webp', 'img/gold-star.webp', ...ITEMS.map(i => `img/${i[0]}.webp`)], t0 = performance.now(); let n = 0;
+  await Promise.all(files.map((src, j) => new Promise(done => { const i = new Image(); i.onload = i.onerror = () => { if (j < names.length && i.width) art[names[j]] = i; const p = Math.round(++n / files.length * 100); $('#bar').style.setProperty('--p', p); $('#bar').setAttribute('aria-valuenow', p); done(); }; i.src = src; })));
+  await wait(Math.max(450, 1300 - (performance.now() - t0)));   // long enough to see, never long enough to mind
+  $('#load').classList.add('gone'); setTimeout(() => $('#load').remove(), 500);
+}
+await loading();
 const old = store.get().game;
 if (old?.grid?.length === N * N && old.grid.every(p => p && Number.isInteger(p.id)) && old.status === 'play' && old.moves > 0) {
   // New pieces must never reuse a saved id, so saved ones move to negative numbers.
   g = { ...old, level: L, rng: Math.random, grid: old.grid.map((p, i) => ({ ...p, id: -1 - i })) }; load(); say('Welcome back!', '-happy');
 } else { fresh(); start(); }
-names.forEach(n => { const i = new Image(); i.onload = () => { art[n] = i; live = true; }; i.src = `img/${n}.webp`; });
 document.addEventListener('gesturestart', e => e.preventDefault());
 requestAnimationFrame(draw);
 if (location.hostname === 'localhost') window.dev = { say, trySwap, useItem, get g() { return g; }, get busy() { return busy; }, legalMoves, play, hud };

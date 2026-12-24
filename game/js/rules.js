@@ -67,10 +67,10 @@ export function findMatches(g) {
 }
 
 const swapped = (g, a, b) => { [g.grid[a], g.grid[b]] = [g.grid[b], g.grid[a]]; };
-const combo = (p, q) => p.sp === 'star' || q.sp === 'star' || (p.sp && q.sp);
+const combo = (p, q) => movable(p) && movable(q) && (p.sp === 'star' || q.sp === 'star' || (p.sp && q.sp));
 function works(g, a, b) {
   const p = g.grid[a], q = g.grid[b];
-  if (!movable(p) || !movable(q)) return false;
+  if (!p || !q || (p.ob && q.ob)) return false;   // a hydrangea may trade places when the other piece makes a match
   if (combo(p, q)) return true;
   swapped(g, a, b); const ok = findMatches(g).some(m => m.cells.includes(a) || m.cells.includes(b)); swapped(g, a, b);
   return ok;
@@ -193,7 +193,7 @@ export const starsFor = g => Math.max(1, g.level.stars.filter(s => g.score >= s)
 
 export function trySwap(g, a, b) {
   const steps = [];
-  if (g.status !== 'play' || !neighbors(g, a).includes(b) || !movable(g.grid[a]) || !movable(g.grid[b])) return steps;
+  if (g.status !== 'play' || !neighbors(g, a).includes(b) ) return steps;
   if (!works(g, a, b)) { steps.push({ type: 'nope', a, b }); return steps; }
   const p = g.grid[a], q = g.grid[b], kinds = [p.sp, q.sp];
   g.moves--; swapped(g, a, b); snap(g, steps, 'swap');     // p now sits at b, q at a

@@ -51,7 +51,7 @@ if __name__=='__main__':
     X='../original/expansion/'
     for n,cx,fy in(('Cheering',516,187),('Happy',519,185),('Surprised',523,192),('Worried',516,203)):  # face placed as in mira.webp, so she doesn't jump between pictures
         q=clean(X+f'Mira_Expressions/Mira_{n}.png',False); save(q.crop((cx-436,fy-176,cx+435,fy+625)).resize((594,546),3),'mira-'+n.lower(),90)
-    g=Image.open(X+'Backgrounds/Level_Clean.png').convert('RGB').resize((650,1400),3); save(g,'bg',72)
+    g=Image.open(X+'Backgrounds/Level_Clean.png').convert('RGB').resize((650,1400),3); save(g,'bg',72); save(Image.open(X+'Backgrounds/Street_Clean.png').convert('RGB').resize((780,1680),3),'street',74)
     s=Image.new('RGB',(192*6,192*3+300),'#e2d6c6'); 
     for i in range(5): s.paste(base[i],(i*192,0),base[i]); s.paste(pins[i],(i*192,192),pins[i]); q=base[i].copy(); q.alpha_composite(nd if i%2 else nd.rotate(90)); s.paste(q,(i*192,384),q)
     s.paste(st,(960,0),st); s.paste(nd,(960,192),nd); t=m.copy(); t.thumbnail((330,300)); s.paste(t,(0,576),t); g.thumbnail((200,300)); s.paste(g,(400,576)); s.save('/tmp/claude-0/s/185457699903/scratchpad/ga.png') if __import__('os').path.isdir('/tmp/claude-0/s/185457699903/scratchpad') else None

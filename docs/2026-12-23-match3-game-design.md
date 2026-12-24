@@ -75,7 +75,7 @@ Swapping two of these together combines them:
 | Obstacle | How it clears |
 |---|---|
 | Hedge (2 by 2) | Match beside it 4 times. A prize, a chest or an animal is hiding inside. |
-| Hydrangea | Match beside it to collect it. |
+| Hydrangea | Match beside it to collect it. A piece can trade places with one if that makes a match. |
 | Chest: bronze, silver, gold | Match beside it 1, 2 or 3 times to open it. |
 
 ### Animal rescues
