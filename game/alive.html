@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Mira comes alive</title>
+<meta name="claude:search" content="An animation test for the game Patchwork Lane. Mira, a painted storybook dressmaker, breathes, blinks, follows your finger with her head and waves, cheers, gasps, worries and talks when you press the buttons. A little moth soldier marches past flapping his wings.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:wght@700;800&display=swap">
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#4c122e;font:700 18px/1.2 Alegreya,Georgia,serif;color:#fdf0cf}
+main{position:relative;height:100dvh;overflow:hidden;background:url(img/bg.webp) center bottom/cover;touch-action:none;user-select:none;-webkit-user-select:none}
+h1{position:absolute;top:14px;left:0;right:0;margin:0;text-align:center;font-size:clamp(30px,8vw,46px);line-height:1;text-shadow:0 2px 6px #35122a}
+#m{--w:min(104vw,calc((100dvh - 262px)*1.06),700px);position:absolute;left:50%;bottom:200px;width:calc(var(--w)*1.2);height:calc(var(--w)*1.2*.9196);translate:-50% calc(var(--w)*.0766)}
+#desk{position:absolute;inset:auto 0 0;height:202px;background:repeating-linear-gradient(90deg,#0000 0 118px,#3a1d1055 118px 120px),linear-gradient(#a9713f,#7a4826);box-shadow:inset 0 7px #d6a05e,0 -5px 14px #2a0d2077}
+#b{position:absolute;inset:auto 0 18px;display:flex;flex-wrap:wrap;gap:9px;justify-content:center;padding:0 10px}
+button{min-height:46px;padding:0 19px;border:2px solid #e0ab55;border-radius:23px;background:linear-gradient(#8a2a53,#4c122e);color:#fcebc8;font:inherit;cursor:pointer}button[aria-pressed=true]{background:linear-gradient(#2f9a98,#17686b)}:focus-visible{outline:3px solid #7fe0de;outline-offset:2px}
+#s{position:absolute;bottom:134px;left:0;width:132px;height:132px;filter:drop-shadow(0 4px 3px #2a0d2077);pointer-events:none}
+</style></head><body><main><h1>Mira comes alive</h1><canvas id="m" role="img" aria-label="Mira, moving"></canvas><div id="desk"></div><canvas id="s" role="img" aria-label="A moth soldier marching"></canvas><div id="b"></div></main>
+<script type="module">
+import { mira, moth } from './js/puppet.js';
+const $ = q => document.querySelector(q), M = await mira($('#m'));
+const B = [['idle', 'Relax'], ['happy', 'Wave'], ['cheering', 'Cheer'], ['surprised', 'Gasp'], ['worried', 'Worry'], ['talk', 'Talk']];
+$('#b').innerHTML = B.map(([k, n]) => `<button data-k="${k}" aria-pressed="${k === 'idle'}">${n}</button>`).join('');
+const mark = k => document.querySelectorAll('#b button').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === k));
+document.querySelectorAll('#b button').forEach(b => b.onclick = () => { const k = b.dataset.k; if (k === 'talk') { M.talk(2200); return; } if (M.pose === k) M.kick(1.4); else M.set(k); mark(k); });
+addEventListener('pointermove', e => { const r = $('#m').getBoundingClientRect(); M.look((e.clientX - r.left - r.width / 2) / (r.width * .4)); });
+window.stage = M;
+try { await moth($('#s')); const go = t => { const w = innerWidth + 180; $('#s').style.transform = `translateX(${t / 1000 * 62 % w - 150}px)`; requestAnimationFrame(go); }; if (!matchMedia('(prefers-reduced-motion:reduce)').matches) requestAnimationFrame(go); } catch (e) { console.warn(e); }
+</script></body></html>

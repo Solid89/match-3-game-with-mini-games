@@ -188,3 +188,7 @@ Simple objects can be made here as stand-ins, so no step waits for art.
 - Levels are data files, so adding one needs no new code.
 - Hosted free on GitHub Pages from this repository. Anyone with the address could open it. **(my call)**
 - Animation timing, sound, level layouts and prices are left to the builder.
+
+## Moving characters
+
+Characters are the owner's paintings, bent live by `game/js/puppet.js`: one picture on a fine net, pulled by joints. Mira breathes, blinks, turns to the touch, talks and has one motion per expression; the moth soldier flaps and marches. `game/alive.html` is the test stage. If a device can't run it, the still picture stays. Blender is kept for things that need real depth and never for Mira.

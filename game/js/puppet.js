@@ -1,0 +1,115 @@
+// Turns one painted picture into a living puppet. The picture is laid on a fine net; "joints" pull parts of the net
+// every frame, so paint bends smoothly: breathing, head turns, swinging hair, waving. Blinks are drawn in the painting's own skin color.
+const VS = `attribute vec2 p,t;varying vec2 u;void main(){u=t;gl_Position=vec4(p,0,1);}`;
+const FS = `precision mediump float;varying vec2 u;uniform sampler2D A,B;uniform float m,b;uniform vec4 ea,eb;uniform vec2 ha,hb;
+vec4 lid(sampler2D T,vec4 c,vec2 e,float h){vec2 r=vec2(.0275,h);vec2 d=(u-e)/r;float s=d.y<0.?1.75:1.25;float k=dot(vec2(d.x,d.y/s),vec2(d.x,d.y/s));if(k>1.||b<.02)return c;
+ float w=sqrt(max(0.,1.-d.x*d.x));float edge=mix(-1.75*w,.8*w,b);vec4 skin=mix(texture2D(T,vec2(e.x+d.x*r.x*.55,e.y-h*2.15)),texture2D(T,vec2(e.x+d.x*r.x*.5,e.y+h*2.9)),.45);float soft=1.-smoothstep(.82,1.,k);
+ vec3 lash=vec3(.13,.06,.06);vec4 o=c;if(d.y<edge)o=vec4(skin.rgb*(1.-.10*b*(1.+d.y*.4)),1.);o.rgb=mix(o.rgb,lash,(1.-smoothstep(.12,.42,abs(d.y-edge)))*.92);return mix(c,o,soft*smoothstep(0.,.15,b));}
+vec4 face(sampler2D T,vec4 e,vec2 h){vec4 c=texture2D(T,u);if(h.x>0.){c=lid(T,c,e.xy,h.x);c=lid(T,c,e.zw,h.x);}return c;}
+void main(){vec4 a=face(A,ea,ha),z=face(B,eb,hb);gl_FragColor=mix(a,z,m);if(u.x<0.||u.y<0.||u.x>1.||u.y>1.)gl_FragColor=vec4(0.);}`;
+const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+
+export async function picture(src) {   // through a blob, so the drawing chip may always read it
+  const i = new Image(); let url = src;
+  try { const r = await fetch(src); if (r.ok) url = URL.createObjectURL(await r.blob()); } catch { /* use the plain address */ }
+  i.src = url; await i.decode(); return i;
+}
+
+// poses: {name: {src, eyes: [lx, ly, rx, ry, half height], joints: (now, state) => [...]}}
+// joint: {x, y, rx, ry, soft, px, py, turn, sx, sy, mx, my} in parts of the picture, 0 to 1
+export async function puppet(canvas, poses, start, { pad = .1, N = 34 } = {}) {
+  const gl = canvas.getContext('webgl2', { premultipliedAlpha: true, alpha: true }) || canvas.getContext('webgl', { premultipliedAlpha: true, alpha: true });
+  if (!gl) throw Error('no webgl');
+  const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(o)); return o; };
+  const pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(pr); gl.useProgram(pr);
+  const U = n => gl.getUniformLocation(pr, n), un = Object.fromEntries(['A', 'B', 'm', 'b', 'ea', 'eb', 'ha', 'hb'].map(n => [n, U(n)]));
+  let aspect = 1;
+  await Promise.all(Object.values(poses).map(async q => {
+    const i = await picture(q.src); aspect = i.width / i.height; q.tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, q.tex);
+    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, i);
+    for (const w of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, w, gl.CLAMP_TO_EDGE);
+    const two = typeof WebGL2RenderingContext !== 'undefined' && gl instanceof WebGL2RenderingContext; if (two) gl.generateMipmap(gl.TEXTURE_2D);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, two ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR);
+  }));
+  const V = (N + 1) ** 2, uv = new Float32Array(V * 2), pos = new Float32Array(V * 2), ix = [];
+  for (let y = 0; y <= N; y++) for (let x = 0; x <= N; x++) { const i = y * (N + 1) + x; uv[i * 2] = x / N; uv[i * 2 + 1] = y / N; if (x < N && y < N) ix.push(i, i + 1, i + N + 1, i + 1, i + N + 2, i + N + 1); }
+  const buf = (n, data, use) => { const o = gl.createBuffer(), l = gl.getAttribLocation(pr, n); gl.bindBuffer(gl.ARRAY_BUFFER, o); gl.bufferData(gl.ARRAY_BUFFER, data, use); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, 2, gl.FLOAT, false, 0, 0); return o; };
+  buf('t', uv, gl.STATIC_DRAW); const pb = buf('p', pos, gl.DYNAMIC_DRAW);
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(ix), gl.STATIC_DRAW);
+  gl.uniform1i(un.A, 0); gl.uniform1i(un.B, 1);
+  const size = () => { const d = Math.min(devicePixelRatio || 1, 3), w = Math.round(canvas.clientWidth * d), h = Math.round(canvas.clientHeight * d); if (w && h && (canvas.width !== w || canvas.height !== h)) { canvas.width = w; canvas.height = h; gl.viewport(0, 0, w, h); } };
+  new ResizeObserver(size).observe(canvas); size();
+
+  // st: things that spring and settle on their own. Each has a value, a speed, a goal, a stiffness and a damping.
+  const spring = (k, c) => ({ v: 0, d: 0, to: 0, k, c }), st = { head: spring(60, 9), hair: spring(38, 4.2), bounce: spring(190, 9), look: 0, talk: 0, since: performance.now() };
+  let cur = start, old = start, swapAt = -1e9, blinkAt = performance.now() + 1500, last = performance.now(), dead = false;
+  const step = (s, dt) => { s.d += ((s.to - s.v) * s.k - s.d * s.c) * dt; s.v += s.d * dt; };
+  function frame(now) {
+    if (dead) return; requestAnimationFrame(frame);
+    if (document.hidden || !canvas.width || !canvas.offsetParent) { last = now; return; }
+    const dt = Math.min(.034, (now - last) / 1000); last = now; const t = now / 1000, P = poses[cur], since = (now - st.since) / 1000;
+    if (!calm) {
+      st.head.to = st.look * .07 + Math.sin(t * .9) * .018 + Math.sin(t * .43 + 1) * .02 + (P.tilt || 0);
+      for (let i = 0; i < 2; i++) { step(st.head, dt / 2); st.hair.to = st.head.v; step(st.hair, dt / 2); step(st.bounce, dt / 2); }
+    }
+    const J = calm ? [] : P.joints(t, st, since, now), b = st.bounce.v, scale = 1 / (1 + 2 * pad);
+    for (let i = 0; i < V; i++) {
+      const x = uv[i * 2], y = uv[i * 2 + 1]; let dx = 0, dy = 0;
+      for (const j of J) {
+        const w = j.all ? 1 : 1 - smooth(j.soft ?? .4, 1, Math.hypot((x - j.x) / j.rx, (y - j.y) / j.ry)); if (w <= 0) continue;
+        const X = (x - (j.px ?? j.x ?? .5)) * aspect, Y = y - (j.py ?? j.y ?? .5), a = j.turn || 0, c = Math.cos(a), s = Math.sin(a), sx = j.sx ?? 1, sy = j.sy ?? 1;
+        dx += w * (((X * sx) * c - (Y * sy) * s - X) / aspect + (j.mx || 0)); dy += w * ((X * sx) * s + (Y * sy) * c - Y + (j.my || 0));
+      }
+      const fx = .5 + (x + dx - .5) * (1 - b * .5), fy = 1 + (y + dy - 1) * (1 + b);
+      pos[i * 2] = ((fx - .5) * scale) * 2; pos[i * 2 + 1] = -((fy - .5) * scale) * 2;
+    }
+    const k = (now - swapAt) / 1000; let bl = 0;
+    if (k < .34) bl = smooth(0, .09, k) * (1 - smooth(.2, .34, k));       // she blinks through a change of face
+    else if (now > blinkAt) { const q = (now - blinkAt) / 1000; bl = smooth(0, .07, q) * (1 - smooth(.1, .2, q)); if (q > .2) blinkAt = now + 1600 + Math.random() * 3200 - (Math.random() < .2 ? 1450 : 0); }
+    if (st.lid != null) bl = st.lid;
+    const O = poses[old], e0 = [0, 0, 0, 0, 0];
+    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, O.tex); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, P.tex);
+    gl.uniform1f(un.m, smooth(.05, .2, k)); gl.uniform1f(un.b, calm ? 0 : bl);
+    const E = O.eyes || e0, F = P.eyes || e0; gl.uniform4f(un.ea, ...E.slice(0, 4)); gl.uniform4f(un.eb, ...F.slice(0, 4)); gl.uniform2f(un.ha, E[4], 0); gl.uniform2f(un.hb, F[4], 0);
+    gl.bindBuffer(gl.ARRAY_BUFFER, pb); gl.bufferSubData(gl.ARRAY_BUFFER, 0, pos); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.drawElements(gl.TRIANGLES, ix.length, gl.UNSIGNED_SHORT, 0);
+  }
+  requestAnimationFrame(frame);
+  return { st, get pose() { return cur; }, look(x) { st.look = Math.max(-1, Math.min(1, x)); }, kick(v = 1) { st.bounce.d += v; st.head.d += (Math.random() - .5) * v * .5; }, talk(ms = 1100) { st.talk = performance.now() + ms; }, blink() { blinkAt = performance.now(); }, stop() { dead = true; },
+    set(p) { if (p === cur) return; const now = performance.now(); old = cur; cur = p; swapAt = now; st.since = now; st.bounce.d += poses[p].hop ?? 1; } };
+}
+
+/* ---------- Mira ---------- */
+const S = Math.sin;
+function body(t, st, now) {
+  const br = S(t * 1.75), h = st.head.v, lag = st.hair.v - h, tk = now < st.talk ? Math.abs(S(t * 13)) * .75 + Math.abs(S(t * 8.3)) * .4 : 0;
+  return [
+    { x: .5, y: .64, rx: .46, ry: .32, soft: .25, sx: 1 + .012 * br, my: -.004 * br },                                    // breathing
+    { x: .5, y: .16, rx: .75, ry: .42, soft: .55, my: -.007 * br, mx: h * .1 },                                            // shoulders lift, weight shifts
+    { x: .51, y: .2, rx: .42, ry: .36, soft: .5, px: .51, py: .39, turn: h },                                             // head
+    { x: .3, y: .33, rx: .17, ry: .25, soft: .2, px: .45, py: .08, turn: lag * 1.7 + S(t * 1.3) * .012 },                   // curls, left and right, swing late
+    { x: .73, y: .33, rx: .17, ry: .25, soft: .2, px: .57, py: .08, turn: lag * 1.7 + S(t * 1.3 + .8) * .012 },
+    { x: .51, y: .02, rx: .25, ry: .1, soft: .2, mx: -lag * .16 },
+    ...(tk ? [{ x: .511, y: .3, rx: .075, ry: .05, soft: .35, py: .285, sy: 1 + .2 * tk, sx: 1 - .05 * tk }] : []),          // lips and chin while talking
+  ];
+}
+const DIR = 'img/mira';
+export const MIRA = {
+  idle: { src: DIR + '.webp', eyes: [.4694, .2085, .5578, .2085, .0115], hop: .5, joints: (t, st, s, now) => body(t, st, now) },
+  happy: { src: DIR + '-happy.webp', eyes: [.4655, .211, .5585, .209, .0115], hop: .9, tilt: .03, joints: (t, st, s, now) => [...body(t, st, now),
+    { x: .835, y: .455, rx: .15, ry: .19, soft: .5, px: .79, py: .62, turn: s < 2.3 ? S(s * 11) * .2 * smooth(0, .25, s) * (1 - smooth(1.7, 2.3, s)) : S(t * 1.4) * .025 }] },
+  cheering: { src: DIR + '-cheering.webp', eyes: [.463, .2175, .56, .209, .0125], hop: 1.7, joints: (t, st, s, now) => { const p = Math.abs(S(s * 7.5)) * (s < 3 ? 1 : .35); return [...body(t, st, now),
+    { all: 1, my: -.028 * p }, { x: .09, y: .5, rx: .19, ry: .3, soft: .45, px: .1, py: .75, my: -.045 * p, turn: -.07 * p }, { x: .86, y: .5, rx: .19, ry: .3, soft: .45, px: .85, py: .75, my: -.045 * p, turn: .07 * p }]; } },
+  surprised: { src: DIR + '-surprised.webp', eyes: [.4585, .209, .5515, .209, .0155], hop: 1.9, joints: (t, st, s, now) => { const g = Math.exp(-s * 2.2); return [...body(t, st, now), { x: .51, y: .2, rx: .45, ry: .4, soft: .5, py: .4, sx: 1 + .05 * g, sy: 1 + .06 * g }, { x: .5, y: .56, rx: .13, ry: .09, soft: .4, my: -.01 * Math.abs(S(t * 5)) * (s < 2 ? 1 : .3) }]; } },
+  worried: { src: DIR + '-worried.webp', eyes: [.4495, .2215, .552, .207, .012], hop: -.8, tilt: -.035, joints: (t, st, s, now) => [...body(t, st, now), { x: .51, y: .22, rx: .42, ry: .36, soft: .5, mx: S(t * 2.1) * .006 }, { x: .47, y: .425, rx: .08, ry: .05, soft: .3, py: .47, turn: Math.max(0, S(t * 6)) * .09 }] },
+};
+export const mira = canvas => puppet(canvas, MIRA, 'idle');
+
+/* ---------- Moth soldier: marches on the spot; the page moves him along ---------- */
+export const MOTH = { march: { src: 'img/moth.webp', joints: t => { const w = t * 9, f = S(t * 21), a = S(w), up = Math.abs(S(w)); return [
+  { all: 1, my: -.03 * up, turn: a * .035, px: .5, py: .9 },
+  { x: .2, y: .41, rx: .27, ry: .21, soft: .55, px: .45, py: .47, sx: .84 + .16 * f, turn: f * .13 }, { x: .2, y: .7, rx: .24, ry: .14, soft: .5, px: .42, py: .64, sx: .86 + .14 * f, turn: -f * .1 },
+  { x: .44, y: .13, rx: .13, ry: .11, soft: .4, px: .55, py: .25, turn: S(w - 1) * .16 }, { x: .72, y: .15, rx: .09, ry: .12, soft: .4, px: .73, py: .27, turn: S(w - 1.4) * .16 },
+  { x: .36, y: .89, rx: .13, ry: .13, soft: .5, px: .43, py: .76, turn: a * .5 }, { x: .7, y: .88, rx: .14, ry: .12, soft: .5, px: .6, py: .76, turn: -a * .42 },
+  { x: .87, y: .42, rx: .15, ry: .5, soft: .6, px: .8, py: .5, turn: a * .07, my: -.02 * up }]; } } };
+export const moth = canvas => puppet(canvas, MOTH, 'march');

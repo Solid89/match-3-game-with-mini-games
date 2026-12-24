@@ -1,6 +1,7 @@
 // Draws the board, plays the steps that rules.js returns, and handles touch, sound and the cards.
 import { createGame, trySwap, useItem, legalMoves, addMoves, starsFor } from './rules.js';
 import { LEVEL_24 as L } from './level24.js';
+import { mira } from './puppet.js';
 
 const $ = q => document.querySelector(q), N = L.size, KEY = 'patchwork-24';
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -25,7 +26,7 @@ const SCALE = [392, 440, 523, 587, 659, 784, 880, 1047, 1175, 1319], sfx = {
 const wake = () => { try { ac ??= new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); } catch { /* no sound here */ } };
 
 /* ---------- drawing ---------- */
-const cv = $('canvas'), cx = cv.getContext('2d'); let S = 0, C = 0, live = true;
+const cv = $('#board canvas'), cx = cv.getContext('2d'); let S = 0, C = 0, live = true;
 function size() { const w = cv.clientWidth, d = Math.min(devicePixelRatio || 1, 3); if (!w) return; S = w; C = w / N; cv.width = cv.height = Math.round(w * d); cx.setTransform(cv.width / w, 0, 0, cv.width / w, 0, 0); cx.imageSmoothingQuality = 'high'; live = true; }
 new ResizeObserver(size).observe(cv);
 const back = t => 1 + 2.2 * (t - 1) ** 3 + 1.2 * (t - 1) ** 2, ease = t => 1 - (1 - t) ** 3;
@@ -89,10 +90,10 @@ function hud(o = g) {
 $('#items').innerHTML = ITEMS.map(([k, n]) => `<button class="it cloth" data-k="${k}" aria-label="${n}" aria-pressed="false"><span><img src="img/${k}.webp" alt=""></span><b></b></button>`).join('');
 document.querySelectorAll('.it').forEach(b => b.onclick = () => { if (busy || g.status !== 'play') return; wake(); setTool(tool === b.dataset.k ? null : b.dataset.k); });
 function setTool(k) { tool = k; first = sel = hint = null; lastTouch = performance.now(); live = true; const t = ITEMS.find(x => x[0] === k); $('#tip').hidden = !t; if (t) $('#tip').textContent = t[2]; hud(); }
-let faceT; const FACES = {}; for (const f of ['', '-happy', '-cheering', '-surprised', '-worried']) { FACES[f] = new Image(); FACES[f].src = `img/mira${f}.webp`; }
+let pup = null, faceT; const FACES = {}; for (const f of ['', '-happy', '-cheering', '-surprised', '-worried']) { FACES[f] = new Image(); FACES[f].src = `img/mira${f}.webp`; }
 const calmFace = () => g?.status === 'play' && g.moves <= 5 && g.goals.flower + g.goals.hydra > 0 ? '-worried' : '';
-function face(f = calmFace(), ms = 0) { const e = $('#mira img'), s = FACES[f].src; if (e.src !== s) e.src = s; clearTimeout(faceT); if (ms) faceT = setTimeout(() => face(), ms); }
-let sayT; function say(t, f) { if (f) face(f, 1900); const e = $('#say'); e.textContent = t; e.classList.add('on'); clearTimeout(sayT); sayT = setTimeout(() => e.classList.remove('on'), 1500); if (!calm) $('#mira').animate([{ transform: 'none' }, { transform: 'translateY(-4%) rotate(-2deg) scale(1.03)' }, { transform: 'rotate(1.5deg)' }, { transform: 'none' }], { duration: 520, easing: 'ease-out' }); }
+function face(f = calmFace(), ms = 0) { if (pup) pup.set(f.slice(1) || 'idle'); else { const e = $('#mira img'), s = FACES[f].src; if (e.src !== s) e.src = s; } clearTimeout(faceT); if (ms) faceT = setTimeout(() => face(), ms); }
+let sayT; function say(t, f) { if (f) face(f, 1900); const e = $('#say'); e.textContent = t; e.classList.add('on'); clearTimeout(sayT); sayT = setTimeout(() => e.classList.remove('on'), 1500); if (pup) { pup.talk(Math.min(1300, 250 + t.length * 55)); pup.kick(.5); } else if (!calm) $('#mira').animate([{ transform: 'none' }, { transform: 'translateY(-4%) rotate(-2deg) scale(1.03)' }, { transform: 'rotate(1.5deg)' }, { transform: 'none' }], { duration: 520, easing: 'ease-out' }); }
 function fly(gone) {
   if (calm) return; const b = cv.getBoundingClientRect(), c = b.width / N; let n = 0;
   for (const { i, p } of gone) { const to = p.ob ? '#gh' : p.k === 0 ? '#gf' : null; if (!to || $(to).classList.contains('done') || n > 9) continue; const e = new Image(); e.className = 'fly'; e.src = `img/${p.ob ? 'hydra' : 'p0'}.webp`; const t = $(to + ' img').getBoundingClientRect(), { x, y } = xy(i), X = b.left + x * c, Y = b.top + y * c;
@@ -113,7 +114,7 @@ async function play(steps) {
     if (st.type === 'swap') { sfx.swap(); st.grid.forEach((p, i) => { const s = sprites.get(p.id), q = xy(i); if (s && (s.x !== q.x || s.y !== q.y)) tween(s, q, 150); }); hud(st); await wait(160); }
     if (st.type === 'bonus') { if (g.status === 'won') { say('Finishing touches!', '-cheering'); hud(st); } sfx.make(); reconcile(st.grid); await wait(420); }
     if (st.type === 'clear') {
-      best = Math.max(best, st.chain); const big = st.fx.length > 0; sfx.match(st.chain - 1 + (st.gone.length > 4 ? 1 : 0)); if (big) { sfx.boom(); navigator.vibrate?.(25); }
+      best = Math.max(best, st.chain); const big = st.fx.length > 0; pup?.kick(big ? 1.1 : .35); sfx.match(st.chain - 1 + (st.gone.length > 4 ? 1 : 0)); if (big) { sfx.boom(); navigator.vibrate?.(25); }
       st.fx.forEach((f, j) => fxs.push({ ...f, t0: performance.now() + Math.min(j, 6) * 35, ms: f.kind === 'all' ? 700 : 430 }));
       if (st.fx.some(f => 'big all pin'.includes(f.kind)) && !calm) $('#board').animate([{ transform: 'none' }, { transform: 'translate(3px,-3px)' }, { transform: 'translate(-3px,2px)' }, { transform: 'none' }], 220);
       const far = st.fx[0] ? xy(st.fx[0].i) : null; let sx = 0, sy = 0;
@@ -138,7 +139,7 @@ let down = null;
 const cell = e => { const b = cv.getBoundingClientRect(), x = Math.floor((e.clientX - b.left) / b.width * N), y = Math.floor((e.clientY - b.top) / b.height * N); return x < 0 || y < 0 || x >= N || y >= N ? -1 : y * N + x; };
 const near = (a, b) => Math.abs(a % N - b % N) + Math.abs(Math.floor(a / N) - Math.floor(b / N)) === 1;
 cv.addEventListener('pointerdown', e => {
-  wake(); lastTouch = performance.now(); hint = null; live = true; const i = cell(e); if (busy || i < 0 || g.status !== 'play') return;
+  wake(); lastTouch = performance.now(); hint = null; live = true; const i = cell(e); if (i >= 0) pup?.look((i % N - 1) / 4); if (busy || i < 0 || g.status !== 'play') return;
   if (tool) return useTool(i);
   if (sel !== null && near(sel, i)) { const a = sel; sel = null; down = null; play(trySwap(g, a, i)); return; }
   sel = sel === i ? null : i; down = { i, x: e.clientX, y: e.clientY }; try { cv.setPointerCapture(e.pointerId); } catch { /* fine */ }
@@ -194,6 +195,7 @@ function load() { face(); sprites.clear(); fxs = []; dots = []; texts = []; g.gr
 async function loading() {
   const files = [...names.map(n => `img/${n}.webp`), ...Object.values(FACES).map(i => i.src), 'img/bg.webp', 'img/fox.webp', 'img/gold-star.webp', ...ITEMS.map(i => `img/${i[0]}.webp`)], t0 = performance.now(); let n = 0;
   await Promise.all(files.map((src, j) => new Promise(done => { const i = new Image(); i.onload = i.onerror = () => { if (j < names.length && i.width) art[names[j]] = i; const p = Math.round(++n / files.length * 100); $('#bar').style.setProperty('--p', p); $('#bar').setAttribute('aria-valuenow', p); done(); }; i.src = src; })));
+  try { const c = $('#mira canvas'); c.hidden = false; pup = await mira(c); $('#mira').classList.add('live'); } catch { $('#mira canvas').hidden = true; /* keep the still picture */ }
   await wait(Math.max(450, 1300 - (performance.now() - t0)));   // long enough to see, never long enough to mind
   $('#load').classList.add('gone'); setTimeout(() => $('#load').remove(), 500);
 }

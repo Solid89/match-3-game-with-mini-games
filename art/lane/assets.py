@@ -15,6 +15,7 @@ if __name__=='__main__':
             im=clean(f); w=im.width//2; put(im.crop((0,0,w,im.height)),n+'-l'); put(im.crop((w,0,im.width,im.height)),n+'-r')
         put(clean(f,d!='wardrobe'),n.lower().replace('_','-'))
     X=S+'expansion/'
-    for f in glob.glob(X+'New_Outfits/*.png')+glob.glob(X+'Hairstyles/*.png'): put(clean(f,False).resize((532,1044),3),f.split('/')[-1][:-4].lower().replace('_','-'))
-    for a,b in(('Bedroom','bedroom'),('Front_Yard','cottage'),('Kitchen','kitchen'),('Sitting_Room','living'),('Back_Garden','garden'),('Dressing_Room','dressing'),('Entryway','hall')): put(Image.open(X+f'Broken_Rooms/{a}_Broken.png').convert('RGB'),'b_'+b,82)
+    for f in glob.glob(X+'New_Outfits/*.png')+glob.glob(X+'Hairstyles/*.png')+glob.glob(X+'Head_Wrap_Outfits/*.png'): put(clean(f,False).resize((532,1044),3),f.split('/')[-1][:-4].lower().replace('_','-'))
+    for a,b in(('Studio','sewing'),('Bedroom','bedroom'),('Front_Yard','cottage'),('Kitchen','kitchen'),('Sitting_Room','living'),('Back_Garden','garden'),('Dressing_Room','dressing'),('Entryway','hall')): put(Image.open(X+f'Broken_Rooms/{a}_Broken.png').convert('RGB'),'b_'+b,82)
+    for n in('Gate','Key'): im=clean(X+f'Garden_Paths/Garden_Paths_{n}.png'); im.thumbnail((420,420)); put(im,'paths-'+n.lower())
     for n in('lamb','hydra','fox'): im=Image.open(S+n+'.png'); im.thumbnail((300,300)); put(im,n)
