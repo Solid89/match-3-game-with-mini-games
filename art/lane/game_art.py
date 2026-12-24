@@ -37,6 +37,13 @@ def star():
                 A,B=q[j],q[(j+1)%3]; n=max(3,int(math.dist(A,B)/26))
                 for k in range(n): d.line([(A[0]+(B[0]-A[0])*(k+.2)/n,A[1]+(B[1]-A[1])*(k+.2)/n),(A[0]+(B[0]-A[0])*(k+.75)/n,A[1]+(B[1]-A[1])*(k+.75)/n)],fill=st,width=6)
     b=clean(P+'amber-button.png').resize((190,190),3); sh=Image.new('RGBA',(S,S)); sh.paste('#3a1424',(385,398),b.getchannel('A').point(lambda v:v//2)); o.alpha_composite(sh.filter(ImageFilter.GaussianBlur(8))); o.alpha_composite(b,(385,385)); return o.resize((192,192),3)
+HANDS={'Happy':(470,[(700,420)]),'Cheering':(455,[(130,400),(720,400)])}   # cut line above the cuff, a point on each raised hand
+def hands(im,cut,pts):
+    """Mask for the puppet. Red: paint that moves with the hand. Green: paint left out of the body (a little less, so no gap shows at the cut)."""
+    from scipy.ndimage import label,distance_transform_edt as edt
+    a=np.asarray(im.getchannel('A')).astype(float); on=a>40; on[cut:]=0; l,_=label(on); mine=np.isin(l,[l[y,x] for x,y in pts]); other=(a>40)&~mine; other[cut:]=0
+    r=(edt(~mine)<edt(~other))&(edt(~mine)<14); r[cut:]=0; g=r.copy(); g[cut-6:]=0
+    return Image.fromarray(np.dstack([r*255,g*255,r*0,r*0+255]).astype('uint8'))
 if __name__=='__main__':
     L=['pink-flower','amber-button','teal-spool','blue-drop','purple-bow']; base=[]
     for i,n in enumerate(L): q=square(clean(P+n+'.png')); save(q,f'p{i}'); base.append(q)
@@ -50,7 +57,8 @@ if __name__=='__main__':
     m=clean('../original/pack/wardrobe/Mira_Teal_Atelier.png',False).crop((52,15,482,410)).resize((871,801),3).filter(ImageFilter.UnsharpMask(1.8,80,2)); save(m,'mira',90)
     X='../original/expansion/'
     for n,cx,fy in(('Cheering',516,187),('Happy',519,185),('Surprised',523,192),('Worried',516,203)):  # face placed as in mira.webp, so she doesn't jump between pictures
-        q=clean(X+f'Mira_Expressions/Mira_{n}.png',False); save(q.crop((cx-436,fy-176,cx+435,fy+625)),'mira-'+n.lower(),88)
+        q=clean(X+f'Mira_Expressions/Mira_{n}.png',False); q=q.crop((cx-436,fy-176,cx+435,fy+625)); save(q,'mira-'+n.lower(),88)
+        if n in HANDS: hands(q,*HANDS[n]).save(O+'mira-'+n.lower()+'-hand.webp',lossless=True)
     mo=clean(X+'Moths_And_Web/Moth_Soldier.png',False); save(mo.resize((800,800),3),'moth',88)
     g=Image.open(X+'Backgrounds/Level_Clean.png').convert('RGB').resize((650,1400),3); save(g,'bg',72); save(Image.open(X+'Backgrounds/Street_Clean.png').convert('RGB').resize((780,1680),3),'street',74)
     s=Image.new('RGB',(192*6,192*3+300),'#e2d6c6'); 
